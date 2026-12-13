@@ -29,7 +29,8 @@ typedef enum {
 	BK4819_AF_FM   = 1,
 	BK4819_AF_BEEP = 3,
 	BK4819_AF_BB2  = 5,  /* the second baseband, which with the IF at 0 is what single sideband sounds like */
-	BK4819_AF_AM   = 6,  /* stock value on this radio (0x6640) */
+	BK4819_AF_AM   = 7,  /* AM: stock ORs its AM base 0x6640 with FM's 0x100 (sub_01E40AA0). 6 is the CTCSS
+	                      * low-frequency line: muffled, popping airband (issue #60) */
 } BK4819_AF_t;
 
 typedef enum { BK4819_TONE_OFF = 0, BK4819_TONE_CTCSS, BK4819_TONE_DCS_N, BK4819_TONE_DCS_I } BK4819_Tone_t;
