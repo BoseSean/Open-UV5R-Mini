@@ -279,6 +279,8 @@ for (const id of ['ft-h', 'ft-w', 'ft-t', 'ft-b', 'ft-s']) {
 $('ft-file').addEventListener('change', async () => {
   const f = $('ft-file').files[0];
   if (!f) return;
+  $('ft-list').value = '';
+  $('ft-forget').hidden = true;
   if (/\.fnt$/i.test(f.name) || f.size === 2048) {          // a font saved from a slot
     const p = parseFont(new Uint8Array(await f.arrayBuffer()));
     if (!p.ok) return fontMsg('That is not a saved font: ' + p.why, 'bad');
@@ -370,6 +372,72 @@ function showSlotFont(p, text) {
   fontMsg(text + ' Edit it below, or upload it to a slot.', 'good');
   buttons();
 }
+// The fonts to pick from: the repository's ready-made ones (fonts/, web/tools/mksite.py) and those uploaded from this
+// browser, kept in localStorage as the .fnt bytes under the font's name. The list stays hidden while there are none.
+const MINE = 'uv5r-fonts';
+const repoFonts = new Map();                                 // file name -> its bytes
+const myFonts = () => { try { return JSON.parse(localStorage.getItem(MINE)) || {}; } catch { return {}; } };
+const b64 = bytes => btoa(String.fromCharCode(...bytes));
+function fillFontList(selected = '') {
+  const sel = $('ft-list'), mine = Object.keys(myFonts()).sort();
+  sel.textContent = '';
+  sel.append(new Option('Pick a font', ''));
+  const group = (label, items) => {
+    if (!items.length) return;
+    const g = document.createElement('optgroup');
+    g.label = label;
+    g.append(...items.map(([text, value]) => new Option(text, value)));
+    sel.append(g);
+  };
+  group('Saved in this browser', mine.map(n => [n, 'mine:' + n]));
+  group('From the repository', [...repoFonts].map(([file, bytes]) => {
+    const p = parseFont(bytes);
+    return [`${p.name} (${p.width}x${p.height})`, 'repo:' + file];
+  }));
+  sel.value = selected;
+  $('ft-forget').hidden = !sel.value.startsWith('mine:');
+  $('ft-list-row').hidden = sel.options.length < 2;
+}
+// A font on its way to the radio is kept here too. One of the repository's, unchanged, is in the list already.
+function rememberFont(bytes) {
+  const text = b64(bytes), p = parseFont(bytes);
+  if (!p.ok || [...repoFonts.values()].some(r => b64(r) === text)) return;
+  const name = p.name || 'FONT';
+  try { localStorage.setItem(MINE, JSON.stringify({ ...myFonts(), [name]: text })); } catch { return; }
+  fillFontList('mine:' + name);
+}
+async function listRepoFonts() {
+  const r = await fetch('fonts/index.json');
+  if (!r.ok) return;
+  for (const file of await r.json()) {
+    const b = await fetch('fonts/' + encodeURIComponent(file));
+    if (!b.ok) continue;
+    const bytes = new Uint8Array(await b.arrayBuffer());
+    if (parseFont(bytes).ok) repoFonts.set(file, bytes);
+  }
+  fillFontList($('ft-list').value);
+}
+fillFontList();
+listRepoFonts().catch(() => {});
+$('ft-list').addEventListener('change', () => {
+  const v = $('ft-list').value, name = v.slice(v.indexOf(':') + 1);
+  $('ft-forget').hidden = !v.startsWith('mine:');
+  if (!v) return;
+  const bytes = v.startsWith('mine:') ? Uint8Array.from(atob(myFonts()[name] || ''), c => c.charCodeAt(0))
+    : repoFonts.get(name);
+  const p = bytes && parseFont(bytes);
+  if (!p?.ok) return fontMsg('That font could not be read.', 'bad');
+  $('ft-file').value = '';
+  clearTimeout(ftTimer);
+  showSlotFont(p, v.startsWith('mine:') ? `Loaded ${name} from this browser.` : `Loaded ${name} from the repository.`);
+});
+$('ft-forget').addEventListener('click', () => {
+  const name = $('ft-list').value.slice('mine:'.length), all = myFonts();
+  if (!confirm(`Forget ${name}? It is removed from this browser, not from the radio.`)) return;
+  delete all[name];
+  localStorage.setItem(MINE, JSON.stringify(all));
+  fillFontList();
+});
 const CELL = 16;
 function drawEditor() {
   const c = $('ft-edit'), { width: w, height: h, glyphs } = ftFont, g = glyphs[edChar], bpc = bpcOf(h);
@@ -400,6 +468,7 @@ $('ft-pull').addEventListener('click', () => fontJob('Reading the slot', async l
   const n = +$('ft-slot').value, p = parseFont(await readFontSlot(l, n));
   if (!p.ok) throw new Error(`Slot ${n} has no font (${p.why}).`);
   showSlotFont(p, `Read slot ${n}.`);
+  keepFont();                                               // and in the list, under its name
 }));
 $('ft-dl').addEventListener('click', () => {
   if (!ftFont) return;
@@ -412,6 +481,9 @@ $('ft-dl').addEventListener('click', () => {
   URL.revokeObjectURL(a.href);
 });
 const pack = () => packFont({ width: ftFont.width, height: ftFont.height, name: $('ft-name').value, glyphs: ftFont.glyphs });
+const keepFont = () => { try { rememberFont(pack()); } catch {} };   // the job says what is wrong
+$('ft-up').addEventListener('click', keepFont);
+$('ft-use').addEventListener('click', keepFont);
 $('ft-up').addEventListener('click', () => fontJob('Uploading', async l => {
   await writeFont(l, +$('ft-slot').value, pack(), { progress: fprogress });
   fontMsg(`Saved in slot ${$('ft-slot').value}. Pick it in THEME on the radio, or press Upload and use.`, 'good');

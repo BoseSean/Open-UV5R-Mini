@@ -5,6 +5,7 @@
 
 What goes in (all of it may be published; nothing from Baofeng):
   web/                    the page and its scripts (ours)
+  fonts/                  assets/fonts/uploadable/*.fnt and index.json: the fonts the Tools page offers
   versions/               the firmware sources (ours) of each release (tag) and recent commits, read from git:
                           index.json (what there is), <sha>.json (that commit's build files: Makefile, *.mk, src/).
                           Any other commit the page fetches from GitHub itself.
@@ -221,6 +222,21 @@ def make_apps(out, src):
     print('apps: %d from %s' % (len(apps), sha[:7] or 'a folder'))
 
 
+def make_fonts(out, src):
+    """fonts/: the ready-made .fnt files (one font slot each) and index.json, their names."""
+    fd = os.path.join(out, 'fonts')
+    os.makedirs(fd)
+    names = []
+    for p in sorted(glob.glob(os.path.join(src, '*.fnt'))):
+        if os.path.getsize(p) != 2048:                  # a font slot (src/ui/userfont.h)
+            sys.exit('%s is not a 2048-byte font' % p)
+        names.append(os.path.basename(p))
+        shutil.copy(p, os.path.join(fd, names[-1]))
+    with open(os.path.join(fd, 'index.json'), 'w', encoding='utf-8') as f:
+        json.dump(names, f)
+    print('fonts: %d' % len(names))
+
+
 def fw_build():
     try:
         return subprocess.run(['git', 'describe', '--always', '--dirty', '--abbrev=7'], cwd=ROOT,
@@ -262,6 +278,8 @@ def main():
     for rel in ('remote.html', 'style.css', 'app.webmanifest', 'cps.js', 'lib/cps.js', 'img/app-192.png'):
         if not os.path.exists(os.path.join(out, rel)):
             sys.exit('the page is missing %s' % rel)
+
+    make_fonts(out, os.path.join(ROOT, 'assets', 'fonts', 'uploadable'))
 
     # the wiki (wiki/*.md): Markdown to pages at wiki/, shaped like the page
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
