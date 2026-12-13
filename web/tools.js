@@ -279,6 +279,7 @@ for (const id of ['ft-h', 'ft-w', 'ft-t', 'ft-b', 'ft-s']) {
 $('ft-file').addEventListener('change', async () => {
   const f = $('ft-file').files[0];
   if (!f) return;
+  $('ft-repo').value = '';
   if (/\.fnt$/i.test(f.name) || f.size === 2048) {          // a font saved from a slot
     const p = parseFont(new Uint8Array(await f.arrayBuffer()));
     if (!p.ok) return fontMsg('That is not a saved font: ' + p.why, 'bad');
@@ -370,6 +371,29 @@ function showSlotFont(p, text) {
   fontMsg(text + ' Edit it below, or upload it to a slot.', 'good');
   buttons();
 }
+// The repository's ready-made fonts (fonts/, web/tools/mksite.py). The list stays hidden when the site has none.
+const repoFonts = new Map();
+async function listRepoFonts() {
+  const r = await fetch('fonts/index.json');
+  if (!r.ok) return;
+  for (const file of await r.json()) {
+    const b = await fetch('fonts/' + encodeURIComponent(file));
+    if (!b.ok) continue;
+    const p = parseFont(new Uint8Array(await b.arrayBuffer()));
+    if (!p.ok) continue;
+    repoFonts.set(file, p);
+    $('ft-repo').append(new Option(`${p.name} (${p.width}x${p.height})`, file));
+  }
+  $('ft-repo-row').hidden = !repoFonts.size;
+}
+listRepoFonts().catch(() => {});
+$('ft-repo').addEventListener('change', () => {
+  const file = $('ft-repo').value, p = repoFonts.get(file);
+  if (!p) return;
+  $('ft-file').value = '';
+  clearTimeout(ftTimer);
+  showSlotFont(p, `Loaded ${file} from the repository.`);
+});
 const CELL = 16;
 function drawEditor() {
   const c = $('ft-edit'), { width: w, height: h, glyphs } = ftFont, g = glyphs[edChar], bpc = bpcOf(h);
