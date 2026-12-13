@@ -623,8 +623,11 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [ ] The font is still there after switching the radio off and on
 - [ ] Use built-in: the radio's own font is back, and the slot keeps its font
 - [ ] Remove from slot: the slot says empty, and the font in use falls back to the built-in one
-- [ ] Tools page, Fonts, From the repository (shown once a .fnt file is in assets/fonts/uploadable): pick a font,
-      the preview and the pixel grid show it; Upload and use puts it on the radio's screen
+- [ ] Tools page, Fonts, Saved fonts, From the repository (once a .fnt file is in assets/fonts/uploadable): pick a
+      font, the preview and the pixel grid show it; Upload and use puts it on the radio's screen
+- [ ] After Upload or Upload and use, the font is in Saved fonts under its name, also after reloading the page; picking
+      it shows it again; Forget removes it from the list and leaves the radio's slot alone
+- [ ] Read from slot also puts the font in Saved fonts, under its name
 - [ ] Read from slot: the preview and the pixel grid show the font that was uploaded, with its name; an empty slot
       gives a message
 - [ ] Download .fnt after a read: a file is saved; opening it with the Font box shows the same font; Upload puts it in

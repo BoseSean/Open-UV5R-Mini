@@ -396,8 +396,9 @@
             <canvas id="ft-menu-pic" width="300" height="58" class="pic" aria-label="Menu preview" hidden></canvas>
           </div>
           <div>
-            <div class="set" id="ft-repo-row" hidden><label class="set-name" for="ft-repo">From the repository</label>
-              <div class="set-ctl"><select id="ft-repo"><option value="">Pick a font</option></select></div></div>
+            <div class="set" id="ft-list-row" hidden><label class="set-name" for="ft-list">Saved fonts</label>
+              <div class="set-ctl"><select id="ft-list"></select>
+                <button id="ft-forget" type="button" hidden>Forget</button></div></div>
             <div class="file-row">
               <label for="ft-file">Font<span class="fname">.otf, .ttf, .woff, .woff2 (5 MB at most) or a saved .fnt</span></label>
               <input type="file" id="ft-file" accept=".otf,.ttf,.woff,.woff2,.fnt">
@@ -435,7 +436,7 @@
               <button id="ft-dl" type="button" disabled>Download .fnt</button>
             </div>
             <p class="small">Read from slot loads the font that is in the chosen slot, to save it as a file, to copy it to
-              the other slot or to edit it. A saved .fnt file opens with the Font box above.</p>
+              the other slot or to edit it. A font you upload or read is kept in this browser, under Saved fonts. A saved .fnt file opens with the Font box above.</p>
             <div id="ft-editor" hidden>
               <div class="set"><label class="set-name" for="ft-char">Edit a character</label>
                 <div class="set-ctl"><select id="ft-char"></select></div></div>
