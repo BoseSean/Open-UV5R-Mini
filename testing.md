@@ -171,6 +171,7 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] 840–1300 MHz: type `1296*5` MENU, 915000, 840000; UP over 660 goes to 840; something strong is heard (a 900 MHz signal near by); PTT there is refused
 - [ ] The same in SPECTRUM and WATERFALL; 18–660 MHz is as before
 - [ ] MENU: BANDWIDTH, MODULATION, SCAN MODE, TSCAN SAVE, RX TONE and TX TONE step through all values, both ways
+- [ ] Airband AM (issue #60): an ATIS or AWOS is clear, without popping, with AM FIX on and off
 - [ ] AM FIX (SYSTEM): airband, near and far stations, on and off: which sounds better; the squelch still opens and closes; the S-meter doesn't jump
 - [ ] MODULATION, USB: an SSB station on 2 m or 70 cm (or another radio's carrier, which gives a tone that changes as you tune) with squelch 0; is speech understood
 - [ ] USB: UP and DOWN tune by 0.1 to 4 kHz (a 25th of STEP); PTT says NO TX IN AM/USB
