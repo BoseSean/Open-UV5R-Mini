@@ -40,7 +40,7 @@ static void keys_load(const uint8_t *codes);
 static void EXTFLASH_Read(uint32_t addr, void *out, unsigned len) {
     assert(addr + len <= sizeof record); memcpy(out, record + addr, len);
 }
-int STORE_Put(uint32_t addr, const uint8_t *in) {
+int STORE_Put(uint32_t addr, const uint8_t in[CHANNEL_SIZE]) {
     assert(addr == MODE_REC); memcpy(record, in, 32); writes++; return 0;
 }
 uint32_t SYSTEM_Ms(void) { return now; }
