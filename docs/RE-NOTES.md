@@ -869,6 +869,10 @@ once at power-on (`UFONT_SysInit`, 384 bytes of `.bss`), so drawing a character 
 
 ### Channel-name fonts
 
+Optional UI+ 9x12 and 6x6 assets are in [assets/fonts/uploadable](../assets/fonts/uploadable/README.md).
+`tools/export_ui_plus_fonts.py` converts the original row-based artwork to the column-based FNT1 format below,
+including the blank right column and bottom row. These downloads are not linked into the firmware.
+
 The sector at `0x0C8000` holds two fonts of 2048 bytes, slot 1 at `0x0C8000` and slot 2 at `0x0C8800`, written only by
 the monitor link (`REMSET_Font`, `app/remset.c`) through `program.c`'s sector buffer. A slot is a 32-byte header and
 its glyphs:
