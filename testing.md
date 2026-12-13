@@ -596,6 +596,13 @@ Needs a zone table in the radio (MM9PDY's MMZ1 format, written over the programm
 
 ## Theme
 
+Optional [UI+ font downloads](assets/fonts/uploadable/README.md), host-checked against the FNT1 browser parser
+and C reader; the upload path has not been tried on a radio with these files:
+
+- [ ] Upload UI+ 9x12 for channel names: a 12-character name fits; inspect both sides and the single-VFO view
+- [ ] Upload UI+ 6x6 for menus and settings: glyphs remain legible within the existing 6x8 cells
+- [ ] Both selections survive restart; Use built-in restores each role independently
+
 System with the theme table (the colors of the radio's own screens) and the THEME app from the Apps page. Tried so far
 only through the cable monitor and screenshots on one NRF radio (2026-12-11), not by a person holding it.
 
