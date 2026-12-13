@@ -996,3 +996,9 @@ Stock V0.27's `uboot.boot` (ENC key `0xFFFF`; 16-byte bank header, one bank of 8
 | --- | --- |
 | `sub_00004D8A` | finds the app: CRC16 of the flash header, of the `app_dir_head` entry (and `app_dir_head2`), and of the 30-byte `app_area_head` entry at flash `0x3000`; takes the run address `0x01E00100` from it |
 | The app's data CRC | never checked: the app slot's bytes may differ from the entry's CRC |
+
+## Skip duration record
+
+Temporary skip uses bytes 27–28 of the existing 32-byte `MODE_REC`: duration selector 0–3, then marker `T`.
+Absent/invalid fields select SESSION. This extends the existing mode/zone/button-map record; no new flash
+sector or write range is needed. Only the preference is saved. Exclusions and timers remain in RAM.
