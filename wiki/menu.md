@@ -5,7 +5,7 @@ its items, the current value is shown on the right, and the item's number sits i
 Items are numbered on from one section to the next, so a number typed on any page goes straight to that
 item: two digits, or one digit then `MENU`.
 
-> Note: CHANNEL is items 1 to 14, SCAN is 15 to 24 and TRANSMIT is 25 to 36. Everything after them
+> Note: CHANNEL is items 1 to 14, SCAN is 15 to 25 and TRANSMIT is 26 to 37. Everything after them
 > moves as apps are installed, because the APPS and BLUETOOTH sections have one row per app.
 
 A menu left alone closes after the time set in MENU EXIT. Hold the flashlight key on any page to see what
@@ -50,6 +50,7 @@ main screen then shows the stations it hears.
 | TONE SCAN | | Finds the CTCSS or DCS tone a signal carries |
 | TSCAN SAVE | RX+TX, RX, TX | Where the tone found goes |
 | ZONE | ALL, or a zone's name | UP, DOWN and the channel scan stay in the zone. Each side has its own |
+| SKIP TIME | SESSION, 5 MIN, 10 MIN, 15 MIN | Duration for new temporary skips; SESSION lasts until power-off or clearing skips |
 
 Zones are groups of channels, set up in the web page's [CPS](computer.md). A channel typed by number still
 works from outside the zone. The line under the channel shows its number and the zone's name.
@@ -127,7 +128,7 @@ and what each one does.
 
 A page of its own under SYSTEM. It sets what these do on the main screen: `=` pressed, `=` pressed
 twice, `=` held, the flashlight key pressed, and `A/B`, `V/M` and `MENU` held. The choices are the
-actions and every app in the radio. [Keys and shortcuts](keys.md) lists them.
+actions, including TEMP SKIP, and every app in the radio. [Keys and shortcuts](keys.md) lists them.
 
 ## ABOUT
 

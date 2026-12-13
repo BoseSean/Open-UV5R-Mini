@@ -149,3 +149,8 @@ firmware: they are never in the repo.
 2. The everyday radio's gaps: priority scan, the official Baofeng updater and faster cable updates (1.4).
 3. Bluetooth with phones (5.5), then CHIRP over it.
 4. What [K5-FEATURES](K5-FEATURES.md) lists under Next.
+
+## Temporary skip
+
+Session/5/10/15-minute temporary skip and a TEMP SKIP button-map action are implemented locally.
+[Behavior, capacity and validation](TEMPORARY-SKIP.md). Physical-radio testing is pending.

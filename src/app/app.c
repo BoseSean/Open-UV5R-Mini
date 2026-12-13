@@ -49,6 +49,7 @@
 #include "radio/dtmfseq.h"
 #include "radio/morse.h"
 #include "radio/scan.h"
+#include "radio/scanskip.h"
 #include "radio/vox.h"
 #include "store/settings.h"
 #include "radio/tones.h"
@@ -250,6 +251,7 @@ static int ch_next(int n, int dir)       /* CHANNEL_Next, within the active side
  * Bytes 6-12 of it: BUTTON MAP's seven keys as a whole byte each (the action + 1, 0 = the default), and 'K' at 13 once they
  * are there (1.0.18): the settings' own bytes have 6 bits for each, which ended app ids at 39. */
 #define MODE_REC (STORE_LO + 8u * 32u)
+static uint8_t  s_skip_time;             /* 0 session, 1/2/3 = 5/10/15 minutes; MODE_REC 27-28 */
 static bool     s_one;                   /* WATCH MODE SINGLE VFO: the main screen shows the active side only (MODE_REC 25) */
 static uint16_t s_mode[2];               /* each side's mode now: the VFO's, or its channel's */
 static uint16_t s_vfo_mode[2];           /* each side's VFO mode, kept in MODE_REC */
@@ -355,6 +357,8 @@ static void mode_load(void)
 		uint8_t v[2];
 		EXTFLASH_Read(MODE_REC + 25u, v, sizeof v);
 		s_one = v[1] == 'V' && v[0] == 1u;
+		EXTFLASH_Read(MODE_REC + 27u, v, sizeof v);
+		s_skip_time = v[1] == 'T' && v[0] <= 3u ? v[0] : 0u;
 	}
 	{
 		uint8_t z[3];
@@ -980,6 +984,7 @@ static const char *const L_ONOFF[] = { "OFF", "ON" };
 /* WATCH MODE: the stock setting says whether both sides are watched, s_one whether only one is shown. A system or a
  * programmer that turns dual watch on shows both again: nothing is ever heard from a side that is not on the screen. */
 static const char *const L_WATCH[] = { "SINGLE VFO", "SINGLE WATCH", "DUAL WATCH" };
+static const char *const L_SKIP_TIME[] = { "SESSION", "5 MIN", "10 MIN", "15 MIN" };
 static const char *const L_BACKLIGHT[] = { "ALWAYS", "5S", "10S", "15S", "20S" };
 static const char *const L_PTTID[] = { "OFF", "BOT", "EOT", "BOTH" };
 static const char *const L_DISP[] = { "NAME", "FREQ", "NUMBER" };
@@ -991,12 +996,12 @@ static const char *const L_MENU_EXIT[] = { "5S", "10S", "15S", "20S", "25S", "30
  * are SPECTRUM, SIG METER, FREQ COPY and WEATHER from before any app could be picked (start_from_stock). MONITOR on a key
  * that is held: open while it is; else on until pressed again. While transmitting, = held always sends 1750 Hz. */
 enum { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA_BW, KA_POWER, KA_LAMP, KA_DW, KA_LOCK, KA_SQL_UP = 12, KA_SQL_DOWN,
-       KA_REVERSE = 15, KA_TOVFO, KA_APP0 = 23, KA_MAX = 63 };
+       KA_REVERSE = 15, KA_TOVFO, KA_TEMP_SKIP = 18, KA_APP0 = 23, KA_MAX = 63 };
 static const char *const L_KEYACT[] = { "NONE", "MONITOR", "SCAN", "A/B", "VFO/MR", "W/N", "POWER",
                                         "LAMP", "WATCH MODE", "KEY LOCK",
-                                        "SQUELCH +", "SQUELCH -", "REVERSE", "CH TO VFO" };
+                                        "SQUELCH +", "SQUELCH -", "REVERSE", "CH TO VFO", "TEMP SKIP" };
 static const uint8_t KA_IDS[] = { KA_NONE, KA_MONITOR, KA_SCAN, KA_AB, KA_VM, KA_BW, KA_POWER, KA_LAMP, KA_DW, KA_LOCK,
-                                  KA_SQL_UP, KA_SQL_DOWN, KA_REVERSE, KA_TOVFO };   /* as L_KEYACT */
+                                  KA_SQL_UP, KA_SQL_DOWN, KA_REVERSE, KA_TOVFO, KA_TEMP_SKIP };   /* as L_KEYACT */
 #define KA_N ((int)sizeof KA_IDS)
 enum { K_EQ, K_EQ2, K_EQHOLD, K_LAMP, K_AB, K_VM, K_MENU, K_COUNT };
 static uint8_t s_key_act[K_COUNT] = { [K_EQHOLD] = KA_MONITOR, [K_LAMP] = KA_LAMP };
@@ -1062,6 +1067,7 @@ static const SetItem_t SET_ITEMS[] = {
 	NUMBER("MIC GAIN",    &gRadioMicTrim,    31,   1,  15, "",   SET_SIGNED),   /* row 31: what is sent: -15..+15 chip steps (0.5 dB each) off the calibrated gain */
 	CHOICES("MIC METER",  &s_mic_on,          2, L_ONOFF),           /* row 32: the bar on the bottom line while transmitting */
 	CHOICES("AWAKE LED",  &s_awake_led,       2, L_ONOFF),           /* row 33: the green LED blinks every 5 s while the radio is awake */
+	CHOICES("SKIP TIME",  &s_skip_time,       4, L_SKIP_TIME),       /* row 34: applies to newly skipped entries */
 };
 #undef NUMBER
 #undef BUTTON
@@ -1103,7 +1109,7 @@ static bool s_menu_hidden;               /* the hidden items are in the list */
 #define BT_ROW (MON_ENABLE && BT_LE_ENABLE)  /* BLUETOOTH ON/OFF, before the Bluetooth apps */
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
-static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE };
+static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE, SI(34) };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
 static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(0), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
                                    SI(14), M_NAME, M_BTNMAP, M_TASKS,
@@ -1225,7 +1231,7 @@ static void mode_save(void)
 {
 #if SETTINGS_ENABLE_SAVE
 	uint8_t a = (uint8_t)s_vfo_mode[0], b = (uint8_t)s_vfo_mode[1];
-	uint8_t r[CHANNEL_SIZE] = { 'M', a, b, (uint8_t)('M' + a + b), (uint8_t)(s_vfo_mode[0] >> 8), (uint8_t)(s_vfo_mode[1] >> 8) }, was[27];
+	uint8_t r[CHANNEL_SIZE] = { 'M', a, b, (uint8_t)('M' + a + b), (uint8_t)(s_vfo_mode[0] >> 8), (uint8_t)(s_vfo_mode[1] >> 8) }, was[29];
 	bool same = true;
 
 	for (unsigned i = 0; i < K_COUNT; i++)
@@ -1239,6 +1245,8 @@ static void mode_save(void)
 	r[17u + K_COUNT] = 'S';
 	r[25] = s_one;
 	r[26] = 'V';
+	r[27] = s_skip_time;
+	r[28] = 'T';
 	EXTFLASH_Read(MODE_REC, was, sizeof was);
 	for (unsigned i = 0; i < sizeof was; i++)
 		same = same && was[i] == r[i];
@@ -2240,19 +2248,13 @@ static void scan_range_set(bool low, uint32_t mhz)
 static bool    s_sweep;                  /* looking from one to the next, the receiver held by RADIO_Probe* */
 static uint8_t s_scan_map[CHANNEL_COUNT / 8u + 1u] __attribute__((section(".ram2.scanmap")));
 static uint16_t s_scan_wait;             /* ms waited for a tone on a carrier */
-/* skipped while scanning (0; 1 takes them all back), until the radio is switched off */
-#define SKIP_F 16u
-static struct {
-	uint8_t  map[CHANNEL_COUNT / 8u + 1u];
-	uint32_t f[SKIP_F];
-	uint8_t  n;
-} s_skip __attribute__((section(".ram2.scanskip")));
+/* Session channel bitmap and a shared 10-slot pool for VFO skips / timed channels.
+ * Keep map/f/n in the scan's hot path; timer work runs separately once a second. */
+static ScanSkip_t s_skip __attribute__((section(".ram2.scanskip")));
 
 static void skip_clear(void)
 {
-	for (unsigned i = 0; i < sizeof s_skip.map; i++)
-		s_skip.map[i] = 0;
-	s_skip.n = 0;
+	SCANSKIP_Clear(&s_skip, SYSTEM_Ms());
 }
 
 static bool skipped(uint32_t f)
@@ -2263,18 +2265,12 @@ static bool skipped(uint32_t f)
 	return false;
 }
 
-static void skip_this(void)
+static bool skip_this(void)
 {
-	if (s_mr && s_ch >= 0)
-		s_skip.map[s_ch >> 3] |= (uint8_t)(1u << (s_ch & 7));
-	else if (!s_mr && !skipped(gVfo.freq)) {
-		if (s_skip.n == SKIP_F) {        /* full: the oldest comes back */
-			for (unsigned i = 0; i + 1u < SKIP_F; i++)
-				s_skip.f[i] = s_skip.f[i + 1u];
-			s_skip.n--;
-		}
-		s_skip.f[s_skip.n++] = gVfo.freq;
-	}
+	unsigned minutes = s_skip_time * 5u;
+	uint32_t now = SYSTEM_Ms();
+	return s_mr ? s_ch >= 0 && SCANSKIP_Channel(&s_skip, (unsigned)s_ch, minutes, now)
+	            : SCANSKIP_Frequency(&s_skip, gVfo.freq, minutes, now);
 }
 
 static void sweep_end(void)
@@ -2354,6 +2350,22 @@ static void scan_hop(void)
 	}
 }
 
+/* Shared by keypad 0 and BUTTON MAP, including = PRESS and = DOUBLE. */
+static void temp_skip(void)
+{
+	if (!SCAN_Holding()) {
+		note("SCAN NOT HOLDING", COLOR_INFO);
+		return;
+	}
+	if (!skip_this()) {
+		note("SKIP LIST FULL", COLOR_WARN);
+		return;
+	}
+	SCAN_Skip();
+	scan_hop();
+	note("SKIPPED (1 UNDOES)", COLOR_INFO);
+}
+
 static uint32_t s_scan_from;             /* where the scan started: frequency, and channel (-1 in VFO mode) */
 static int      s_scan_from_ch = -1;
 
@@ -2361,6 +2373,7 @@ static void scan_start(int dir)
 {
 	uint8_t m = gStock.raw[SET_SCAN_MODE];
 
+	SCANSKIP_Tick(&s_skip, SYSTEM_Ms()); /* catch up after sleep/TX, before the first candidate */
 	if (!SCAN_Active()) {
 		if (s_mr)
 			scan_map();
@@ -2492,13 +2505,8 @@ static void key_main(KEY_Code_t k)
 	if (SCAN_Active()) {                 /* any key ends the scan; UP/DOWN turn it round */
 		if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
 			scan_start(k == KEY_ACT_UP ? +1 : -1);
-		else if (k == KEY_0) {           /* stopped on one: not this one again */
-			if (SCAN_Holding()) {
-				skip_this();
-				SCAN_Skip();
-				scan_hop();
-				note("SKIPPED (1 UNDOES)", COLOR_INFO);
-			}
+		else if (k == KEY_0) {           /* same action as a mapped side button */
+			temp_skip();
 		} else if (k == KEY_1) {
 			skip_clear();
 			note("SKIPS CLEARED", COLOR_INFO);
@@ -4394,6 +4402,7 @@ static void key_action(uint8_t a)
 {
 	switch (a) {
 	case KA_MONITOR: RADIO_Monitor(!RADIO_MonitorOn()); break;
+	case KA_TEMP_SKIP: temp_skip(); break;
 	case KA_SCAN:
 		if (SCAN_Active())
 			SCAN_Stop();
@@ -5598,6 +5607,7 @@ void APP_Tick(void)
 		uint32_t sum = WIRE_On() && gAppsUptimeMs % 10000u >= 1500u && BATTERY_Raw() ? (uint32_t)BATTERY_Raw() * 128u
 		             : ADC_Sum(ADC_CH_BATTERY, 32);
 		s_batt_ticks = 0;
+		SCANSKIP_Tick(&s_skip, SYSTEM_Ms());
 		BATTERY_Set(sum == 0xFFFFFFFFu ? 0xFFFF : (uint16_t)(sum / 32u));
 		/* what draws current: while a station is heard or an app plays it changes all the time */
 		bool was = BATTERY_Charging();

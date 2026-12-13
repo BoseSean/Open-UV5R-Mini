@@ -60,7 +60,7 @@ Every key was checked on a radio (KEY TEST ROWS readout, then each key pressed, 
 | UP (6) / DOWN (7) | step up / down; menu up / down |
 | EXIT (8) | cancel entry; leave the menu |
 | `*` (12) | wide / narrow; held 1 s: key lock (the lock printed on the key); F then `*`: tone scan |
-| `0` / `1` while scanning | stopped on a signal: `0` skips it until power-off; `1` takes all skips back |
+| `0` / `1` while scanning | holding on a signal: `0` skips it for SKIP TIME (SESSION, 5/10/15 min); `1` clears all skips. BUTTON MAP offers TEMP SKIP for the same action |
 | F then A/B | reverse: receive and transmit frequencies (and tones) swapped; again: back |
 | F then V/M | the channel into the VFO, to tune or change |
 | F then 4 | FREQ COPY |

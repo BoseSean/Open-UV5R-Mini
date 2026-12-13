@@ -671,3 +671,14 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [ ] Key help (hold the flashlight key) on the main screen, the menu and some apps: a table of keys and actions; UP/DOWN scroll it, EXIT goes back. Buttons set in BUTTON MAP are listed at the top on the main screen, and at the end in the app they open.
 - [ ] RADIO_TxPitch (RICKROLL, on a second radio): the melody and the second voice are heard, notes change cleanly, EXIT ends the transmission, voice PTT works normally afterwards. A DTMF key during it does not leave it silent.
 - [ ] MENU, SYSTEM, AWAKE LED (under CHG SLEEP), off by default. Off: only the sleeping radio shows a LED, a red flash every 5 s. On: the green LED also flashes briefly every 5 s while the radio is awake and listening; it does not flash during a transmission or while a signal is open. The setting is still there after a restart. (Sean on one NRF radio, 2026-12-09: "that works"; which parts of this box were tried was not said.)
+
+## Timed temporary skip
+
+- [ ] SCAN → SKIP TIME: SESSION, 5 MIN, 10 MIN, 15 MIN; selection survives power-off
+- [ ] While scanning holds on a signal, keypad 0 skips it; keypad 1 restores every skip
+- [ ] SYSTEM → BUTTON MAP → = PRESS / = DOUBLE → TEMP SKIP: each gesture skips once without stopping scan
+- [ ] Each timed channel returns after its own duration, including across stop/restart and sleep
+- [ ] SESSION survives scan stop/restart and clears on power-off; skips do not alter SCAN ADD or zones
+- [ ] Locked keys, transmitting, menu use and an actively sweeping scanner do not skip a random channel
+- [ ] A full shared pool reports SKIP LIST FULL and keeps the existing exclusions
+- [ ] Scan speed with timed skips is unchanged in an on-radio comparison

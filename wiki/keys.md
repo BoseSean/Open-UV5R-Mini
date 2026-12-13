@@ -59,9 +59,13 @@ tune it. F then `4` opens FREQ COPY when that app is installed. F then `*` start
 
 ## What the keys do while scanning
 
-Scanning stops on a signal. `0` skips that channel or frequency until the radio is switched off, and `1`
-takes all the skips back. `EXIT` stops the scan and goes back where it started. Any other key stops it
-on what it found. `UP` and `DOWN` turn the scan round.
+While scanning is holding on a signal, `0` skips that channel or frequency for the duration in
+MENU → SCAN → SKIP TIME: SESSION (until power-off), 5, 10 or 15 minutes. `1` takes all skips back.
+TEMP SKIP in SYSTEM → BUTTON MAP assigns the same action to `= PRESS`, `= DOUBLE` or another mapped gesture.
+There are 10 shared slots: a timed memory-channel skip or session VFO skip uses one; a timed VFO skip uses two.
+Session memory-channel skips use no slots. A full list reports SKIP LIST FULL.
+`EXIT` stops the scan and goes back where it started. Other ordinary keypad keys stop it on what it found.
+`UP` and `DOWN` turn the scan round. Skips survive stopping and restarting a scan.
 
 ## The key help page
 
