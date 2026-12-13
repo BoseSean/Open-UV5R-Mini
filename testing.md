@@ -596,6 +596,10 @@ Needs a zone table in the radio (MM9PDY's MMZ1 format, written over the programm
 
 ## Theme
 
+The default gray for the side not in use is brighter (issue 72):
+
+- [ ] In daylight the side not in use can be read, and still looks different from the selected side
+
 Optional [UI+ font downloads](assets/fonts/uploadable/README.md), host-checked against the FNT1 browser parser
 and C reader; the upload path has not been tried on a radio with these files:
 
