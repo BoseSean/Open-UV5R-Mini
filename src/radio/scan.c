@@ -24,7 +24,13 @@ bool SCAN_Active(void) { return s_on; }
 bool SCAN_Holding(void) { return s_on && s_hold; }
 int  SCAN_Dir(void) { return s_dir; }
 void SCAN_Skip(void) { s_hold = false; s_ms = 0; s_dwell = SCAN_DWELL_MS; }
-void SCAN_Found(void) { s_ms = 0; s_dwell = SCAN_CHECK_MS; }
+void SCAN_Found(bool fm) { s_ms = 0; s_dwell = fm ? SCAN_PROBE_MS : SCAN_CHECK_MS; }
+void SCAN_Carrier(void)
+{
+	/* The dwell also remembers a carrier; no per-channel cache or extra state. Do not restart the timer. */
+	if (s_dwell == SCAN_PROBE_MS)
+		s_dwell = SCAN_CHECK_MS;
+}
 
 ScanAction_t SCAN_Tick(bool open)
 {

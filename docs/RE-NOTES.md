@@ -1012,3 +1012,10 @@ Stock V0.27's `uboot.boot` (ENC key `0xFFFF`; 16-byte bank header, one bank of 8
 Temporary skip uses bytes 27–28 of the existing 32-byte `MODE_REC`: duration selector 0–3, then marker `T`.
 Absent/invalid fields select SESSION. This extends the existing mode/zone/button-map record; no new flash
 sector or write range is needed. Only the preference is saved. Exclusions and timers remain in RAM.
+
+
+## FM scan candidate timing
+
+The software distinguishes RSSI hits, hardware carrier and open audio. The 120 ms FM candidate
+window is promoted to the existing 300 ms window on any carrier observation, retaining the existing
+tone allowance. No new RF register setting or hardware timing fact is inferred. See `SCAN-CANDIDATES.md`.
