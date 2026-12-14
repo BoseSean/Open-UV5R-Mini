@@ -3,6 +3,7 @@
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
   { at: '2026-12-14T12:00:00Z', text: 'ABOUT shows the NRFB stock base' },
+  { at: '2026-12-14T03:33:39Z', text: 'Scan: show list progress and your chosen channel display' },
   { at: '2026-12-13T08:30:00Z', text: 'AM (airband) audio fixed' },
   { at: '2026-12-13T07:30:00Z', text: 'Brighter gray for the side not in use' },
   { at: '2026-12-13T06:40:00Z', text: 'Timed scan skips; TEMP SKIP in BUTTON MAP' },

@@ -769,7 +769,64 @@ int main(int argc, char **argv)
 		}
 	}
 
-	if (bad) {
+	/* Scan panel: both sides/layouts, all display choices, 12-character names and 999/999.
+	 * Every incremental transition must exactly match a clean render, including RX/hold/stop/typing. */
+	{
+		UiMain_t n = {0};
+		static uint16_t keep[128][128];
+		side(&n.side[0], 44287500u, "LOCAL", UI_TONE_CTCSS, "107.2");
+		side(&n.side[1], 14652000u, "001 LOCAL", UI_TONE_NONE, "");
+		strcpy(n.side[1].big, "SIMPLEX");
+		n.battery = 3; n.bottom_color = COLOR_DIM;
+		for (unsigned single = 0; single < 2; single++) for (unsigned active = 0; active < 2; active++) {
+			n.single = single; n.active = active; n.scan = true; n.scan_hold = false;
+			UiSide_t *a = &n.side[active];
+			strcpy(a->label, "LOCAL"); a->state = UI_STATE_IDLE;
+			for (unsigned mode = 0; mode < 3; mode++) {
+				strcpy(a->big, mode == 1 ? "CH-211" : mode == 2 ? "" : "KJ7IY COLTON");
+				n.scan_pos = 37; n.scan_total = 100;
+				UI_MainDraw(&n, true);
+				if (!single && !active) {
+					const char *names[] = {"name", "number", "freq"};
+					snprintf(path, sizeof path, "%s/scan_%s.ppm", dir, names[mode]); dump(path);
+				}
+				for (unsigned change = 0; change < 13; change++) {
+					UiMain_t next = n; UiSide_t *b = &next.side[active];
+					if (change == 0) strcpy(b->big, "NORTH COUNTY");
+					if (change == 1) strcpy(b->big, "X");
+					if (change == 2) next.scan_pos = next.scan_total = 999;
+					if (change == 3) next.scan_pos = next.scan_total = 1;
+					if (change == 4) next.scan_pos = next.scan_total = 0;
+					if (change == 5) {b->state = UI_STATE_RX; b->meter = 5;}
+					if (change == 6) next.scan_hold = true;
+					if (change == 7) next.scan = false;
+					if (change == 8) b->state = UI_STATE_TX;
+					if (change == 9) strcpy(next.entry, "146.52000");
+					if (change == 10) next.active ^= 1;
+					if (change == 11) next.single = !single;
+					if (change == 12) strcpy(b->label, "ABCDEFGHIJKL");
+					UI_MainDraw(&n, true); UI_MainDraw(&next, false); memcpy(keep, fb, sizeof fb);
+					UI_MainDraw(&next, true);
+					if (change == 2) { /* verify the rendered digits, not just incremental/full agreement */
+						unsigned cy = single ? 92 : 52 + active * 51;
+						UI_PrintString("999/999", 84, cy, COLOR_INFO, COLOR_BG, 1);
+
+					}
+					if (memcmp(keep, fb, sizeof fb)) {printf("scan transition %u mode %u single %u active %u\n", change, mode, single, active);bad++;}
+					UI_MainDraw(&n, false); memcpy(keep, fb, sizeof fb); UI_MainDraw(&n, true);
+					if (memcmp(keep, fb, sizeof fb)) {printf("scan return %u mode %u single %u active %u\n", change, mode, single, active);bad++;}
+					if (!active && mode == 0 && change == 0) {
+						UI_MainDraw(&next, true); snprintf(path, sizeof path, "%s/scan_%s.ppm", dir, single ? "single" : "long_name"); dump(path);
+					}
+					if (!single && !active && mode == 0 && change == 5) {
+						UI_MainDraw(&next, true); snprintf(path, sizeof path, "%s/scan_receiving.ppm", dir); dump(path);
+					}
+				}
+				UI_MainDraw(&n, true); drawn = 0; UI_MainDraw(&n, false);
+				if (drawn) {printf("unchanged scan redrew %u pixels\n", drawn);bad++;}
+			}
+		}
+	}	if (bad) {
 		printf("FAIL: %u pixels or windows off the screen\n", bad);
 		return 1;
 	}
