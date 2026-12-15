@@ -1098,7 +1098,8 @@ static const SetItem_t SET_ITEMS[] = {
 #define M_REGION   M_NORMAL
 #define M_TXLOCK   (M_NORMAL + 1)
 #define M_PCINST   (M_NORMAL + 2)        /* PC INSTALL (app/updater.h): set by the radio's own keys only */
-#define M_COUNT    (M_NORMAL + 3)
+#define M_BATCAL   (M_NORMAL + 3)        /* BATT CAL: the charged battery's voltage is 100 % (app/battery.h) */
+#define M_COUNT    (M_NORMAL + 4)
 
 static bool s_menu_hidden;               /* the hidden items are in the list */
 
@@ -1116,8 +1117,8 @@ static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(0), SI(15), SI(16), 
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
 #endif
-                                   M_REGION, M_TXLOCK, M_PCINST };
-#define HIDDEN_N 3                       /* the hidden items at the end of SEC_SYS */
+                                   M_REGION, M_TXLOCK, M_PCINST, M_BATCAL };
+#define HIDDEN_N 4                       /* the hidden items at the end of SEC_SYS */
 static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
 
 /* APPS and BLUETOOTH: one row per app found in flash (module/loader.h); menu ids M_APP0 + n, the radio apps first,
@@ -1153,6 +1154,7 @@ static int8_t  s_menu_sec = -1;          /* the section open; -1 = the first pag
 static uint8_t s_menu_page_sel;          /* the first page's selected row (SEC_TOP = ABOUT) */
 static bool    s_menu_del;               /* an app is about to be deleted: MENU does it (EXIT held on it) */
 static const char *s_menu_say;           /* what came of it, until the next key */
+static bool    s_menu_cal;               /* BATT CAL asks: MENU takes the voltage as full, 0 forgets it */
 static uint8_t s_menu_num, s_menu_num_len;   /* an item number being typed */
 
 /* row r of section sec: its menu id */
@@ -1220,6 +1222,7 @@ static const char *menu_name(int i)
 	case M_REGION:  return "REGION";
 	case M_TXLOCK:  return "TX LOCK";
 	case M_PCINST:  return "PC INSTALL";
+	case M_BATCAL:  return "BATT CAL";
 	default:        return "";
 	}
 }
@@ -1595,6 +1598,16 @@ static const char *menu_value(int i, char *b)
 	case M_REGION:  return TXLOCK_RegionName(TXLOCK_Region());
 	case M_TXLOCK:  return TXLOCK_ModeName(TXLOCK_Mode(), TXLOCK_Region());
 	case M_PCINST:  return gUpdAuto >= 2u ? "APPS+SYS" : gUpdAuto ? "APPS" : "ASK";
+	case M_BATCAL: {                     /* "SET 8.2V" */
+		uint8_t t = (uint8_t)((uint32_t)BATTERY_Full() * 435u / 1000u);
+
+		if (!BATTERY_Full())
+			return "NOT SET";
+		copy_text(b, "SET 0.0V", 9);
+		b[4] = (char)('0' + t / 10u);
+		b[6] = (char)('0' + t % 10u);
+		return b;
+	}
 	default:        return "";
 	}
 }
@@ -1930,7 +1943,7 @@ static void draw_menu(void)
 			int id = sec_item(s_menu_sec, m.top + r);
 			m.name[r] = menu_name(id);
 			m.num[r] = (uint8_t)(first + m.top + r);
-			m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST;
+			m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST || id == M_BATCAL;
 		}
 		m.value = menu_value(s_menu_sel, b);
 		if (s_menu_sel >= M_APP0 && menu_app(s_menu_sel)) {   /* the version, small */
@@ -1945,7 +1958,11 @@ static void draw_menu(void)
 			} else if (!mod)
 				m.note = VERSION_Show();
 		}
-		if (s_menu_del) {
+		if (s_menu_cal) {
+			m.value = "CHARGED?";
+			m.note = "GREEN? MENU YES 0 OFF";
+			m.warn = true;
+		} else if (s_menu_del) {
 			m.value = "DELETE?";
 			m.note = "MENU YES   EXIT NO";
 			m.warn = true;
@@ -1965,7 +1982,7 @@ static void draw_menu(void)
 			UI_MenuDraw(&m, s_redraw);
 			return;
 		}
-		m.corner_warn |= s_menu_sel == M_REGION || s_menu_sel == M_TXLOCK || s_menu_sel == M_PCINST;
+		m.corner_warn |= s_menu_sel == M_REGION || s_menu_sel == M_TXLOCK || s_menu_sel == M_PCINST || s_menu_sel == M_BATCAL;
 	}
 	p = m.corner;
 	if (s_menu_num_len) {                /* the number being typed */
@@ -2002,7 +2019,7 @@ static void go(Screen_t s)
 		s_menu_sec = -1;                 /* the menu opens at its first page */
 		s_menu_num_len = 0;
 	}
-	s_menu_del = false;
+	s_menu_del = s_menu_cal = false;
 	s_menu_say = 0;
 	s_screen = s;
 	s_redraw = true;
@@ -3290,6 +3307,9 @@ static void menu_enter(void)
 	case M_BTNMAP:
 		menu_open(SEC_MAP, M_EQ_PRESS);
 		return;
+	case M_BATCAL:
+		s_menu_cal = true;
+		return;
 	case M_SLEEPNOW:
 		s_sleep_now = true;              /* sleep_tick sleeps once MENU is let go */
 		go(SCREEN_MAIN);
@@ -3459,11 +3479,54 @@ static void menu_delete(void)
 	s_redraw = true;
 }
 
+/* BATT CAL's answer, kept in a record of the external flash after MODE_REC: 'B', the value, its inverse, 'C' */
+#define BATT_REC (MODE_REC + 32u)
+
+static void batcal(bool set)
+{
+	uint8_t raw = set ? BATTERY_Raw() : 0;
+
+	if (KEYBOARD_Poll() == KEY_INVALID) {    /* a key pressed over the link does not count */
+		RADIO_Beep(400, 120);
+		return;
+	}
+	if ((set && !raw) || !BATTERY_SetFull(raw)) {
+		s_menu_say = "TOO LOW";
+		RADIO_Beep(400, 120);
+		return;
+	}
+	s_menu_say = set ? "SAVED" : "CLEARED";
+#if SETTINGS_ENABLE_SAVE
+	{
+		uint8_t r[CHANNEL_SIZE] = { 'B', raw, (uint8_t)~raw, 'C' };
+
+		if (!gAppsFlashOk || STORE_Put(BATT_REC, r))
+			s_menu_say = "NOT KEPT";
+	}
+#endif
+}
+
+static void batcal_load(void)
+{
+	uint8_t r[4];
+
+	EXTFLASH_Read(BATT_REC, r, sizeof r);
+	if (r[0] == 'B' && r[3] == 'C' && r[2] == (uint8_t)~r[1])
+		(void)BATTERY_SetFull(r[1]);
+}
+
 static void key_menu(KEY_Code_t k)
 {
 	int d = KEY_Digit(k);
 
 	s_menu_say = 0;
+	if (s_menu_cal) {
+		s_menu_cal = false;
+		if (k == KEY_ACT_MENU || d == 0)    /* 0, not *: * acts when let go, and then no key is down */
+			batcal(k == KEY_ACT_MENU);
+		menu_show();
+		return;
+	}
 	if (s_menu_del) {
 		s_menu_del = false;
 		if (k == KEY_ACT_MENU)
@@ -4293,8 +4356,10 @@ void APP_Init(void)
 	SHELF_Init();
 	MODULES_Reshelve();
 	gAppsFlashOk = s_xf_ok;
-	if (gAppsFlashOk)
+	if (gAppsFlashOk) {
 		mode_load();
+		batcal_load();
+	}
 	if (s_xf_ok) {
 		uint8_t *cal = gScratch;         /* copied by CALIB_Set; nothing has the scratch RAM yet at power-on */
 		EXTFLASH_Read(CALIB_ADDR, cal, CALIB_LEN);
@@ -5906,7 +5971,7 @@ static bool is_setting(int id)           /* a menu row that is a value to change
 #if KEYTEST_ENABLE
 	case M_KEYTEST:
 #endif
-	case M_PCINST: case M_ZONE:          /* not over the link */
+	case M_PCINST: case M_BATCAL: case M_ZONE:   /* not over the link */
 		return false;
 	case M_NAME:
 		return SETTINGS_ENABLE_SAVE && s_xf_ok;

@@ -152,6 +152,7 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] A call while an app is open leaves the app open, with its state (see the green bar boxes in section 3)
 - [ ] Each VFO keeps its own squelch
 - [ ] Battery save and sleep; wakes for a call
+- [ ] BATT CAL (switch on with = held): charged, the charger's light green, MENU on it, MENU again: SAVED, the battery reads 100 %; it stays after off and on; 0 clears it; on a half-charged battery it says TOO LOW
 - [ ] Sleep overnight on a full battery: what BATTERY says in the evening and the morning (before 2026-11-29 the battery was empty by morning)
 - [ ] Asleep, no restart: ABOUT does not say RESTARTED after a night (the CPU now stops between ticks, new)
 - [ ] Asleep: a key and both PTTs still wake it, the power switch still turns it off, and the cable remote still reaches it
