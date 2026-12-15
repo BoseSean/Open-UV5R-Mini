@@ -44,8 +44,9 @@ def cfg_block(text):
 
 
 # make reads the Makefile as the page's make does, which has no OS: Windows sets OS=Windows_NT, and with it the
-# Makefile picks python where the page's make picks python3
-MAKE_ENV = {k: v for k, v in os.environ.items() if k != 'OS'}
+# Makefile picks python where the page's make picks python3. And as if run by hand: under another make it
+# would print "Entering directory" and take that make's flags.
+MAKE_ENV = {k: v for k, v in os.environ.items() if k not in ('OS', 'MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'MAKEOVERRIDES')}
 
 
 def make_var(d, name, sw):
