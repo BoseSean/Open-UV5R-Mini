@@ -6,7 +6,7 @@ import { fetchStock, fetchPatch, SOURCES } from './lib/fetchstock.js';
 import { loadIndex, loadVersion, defaultSha, buildName } from './lib/versions.js';
 import { cfgCode } from './lib/cfg.js';
 import { remember } from './lib/buildcache.js';
-import { roomOfVersion, appBySwitch, appPicture, modulesOfVersion } from './lib/appinfo.js';
+import { roomOfVersion, appBySwitch, appPicture, appText, modulesOfVersion } from './lib/appinfo.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
 const $ = id => document.getElementById(id);
@@ -227,6 +227,7 @@ function firstSentence(t) {
   return one.charAt(0).toUpperCase() + one.slice(1);
 }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function cardText(cls, text) { const p = el('p', cls); p.append(...appText(text)); return p; }
 function features() {
   const out = {};
   for (const f of feats) {
@@ -295,7 +296,7 @@ function renderApps(saved, byName) {
       lab.append(i, document.createTextNode('In this build'));
       const acts = el('div', 'app-acts'); acts.append(lab);
       const m = mods[f.name];
-      b.append(head, ...(a.warn ? [el('p', 'app-warn', a.warn)] : []), el('p', 'app-text', a.text), el('p', 'app-meta', m ? `takes ${m.kb} KB` : a.builtin ? 'in the system' : ''), el('div', 'needs'), acts);
+      b.append(head, ...(a.warn ? [cardText('app-warn', a.warn)] : []), cardText('app-text', a.text), el('p', 'app-meta', m ? `takes ${m.kb} KB` : a.builtin ? 'in the system' : ''), el('div', 'needs'), acts);
       c.append(appPicture(a), b);
       g.append(c);
     }

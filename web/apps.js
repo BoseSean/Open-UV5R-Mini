@@ -10,7 +10,7 @@ import { roomOf, verText, systemOf, sectorSum, headOf } from './lib/patch.js';
 import { loadOurs, newerOurs, ourRows, fetchOurs, shelfVersion, CATS } from './lib/ours.js';
 import { buildOwn, withApp } from './lib/ownbuild.js';
 import { systemNews, appNews } from './lib/news.js';
-import { APP_ROOM, RUN_KB, appPicture, appAuthor } from './lib/appinfo.js';
+import { APP_ROOM, RUN_KB, appPicture, appText, appAuthor } from './lib/appinfo.js';
 import { KINDS } from './lib/ufw.js';
 import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, radioState, inSlot, bye, compare, install, commitOf } from './lib/updater.js';
 
@@ -46,6 +46,7 @@ export async function chooseNewer(fits) {
 export const hasApp = id => !!have?.all.some(m => m.id === id);   // in the connected radio
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function cardText(cls, text) { const p = el('p', cls); p.append(...appText(text)); return p; }
 function msg(t, kind = '') { for (const id of ['amsg', 'upmsg']) { $(id).textContent = t; $(id).className = 'msg ' + kind; } }
 function log(t) { const l = $('alog'); l.textContent += t + '\n'; l.scrollTop = l.scrollHeight; }
 function bar(a, b) { $('abar').hidden = false; $('abar').max = b; $('abar').value = a; }
@@ -126,7 +127,7 @@ function card(x) {
   const badge = x.move && x.mod.ver >= x.app.ver ? 'Can move' : x.moves ? 'Must move' : x.ours && x.state === 'old' ? 'Needs newer system' : BADGE[x.state];
   if (badge) head.append(el('span', 'badge ' + x.state, badge));
   if (x.exp) head.append(el('span', 'exp', 'experimental'));
-  b.append(head, ...(x.warn ? [el('p', 'app-warn', x.warn)] : []), el('p', 'app-text', x.text));
+  b.append(head, ...(x.warn ? [cardText('app-warn', x.warn)] : []), cardText('app-text', x.text));
   const bits = [x.cat], now = verText(x.mod?.ver), then = verText(x.app.ver);
   if (x.state === 'update' && then && x.app.ver > (x.mod?.ver || 0)) bits.push(now ? `${now} → ${then}` : 'new version ' + then);
   else if (now || then) bits.push('version ' + (now || then));

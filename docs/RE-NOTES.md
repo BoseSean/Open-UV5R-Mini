@@ -1012,3 +1012,7 @@ Stock V0.27's `uboot.boot` (ENC key `0xFFFF`; 16-byte bank header, one bank of 8
 Temporary skip uses bytes 27–28 of the existing 32-byte `MODE_REC`: duration selector 0–3, then marker `T`.
 Absent/invalid fields select SESSION. This extends the existing mode/zone/button-map record; no new flash
 sector or write range is needed. Only the preference is saved. Exclusions and timers remain in RAM.
+
+### App card links
+
+Descriptions and warnings accept inline `[label](https://example.com/)` links. The card renderer creates text nodes and HTTPS anchors, without parsing HTML. Invalid links remain plain text. Links open in a new tab with `noopener noreferrer`.
