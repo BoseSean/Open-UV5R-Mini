@@ -22,6 +22,9 @@ not a measurement of the battery's capacity or the charger's completion signal.
 - A replacement pack with a lower full voltage will not lower a previously learned reference by itself. The hidden
   menu item BATT RESET forgets it, and learning starts again from about 7.7 V.
 
+The icon's bars follow the percentage: one for each quarter begun, so 100 % shows all four. The low-battery
+warning still uses the factory steps.
+
 ## Storage and memory
 
 The existing 32-byte record at `0xA920` is reused: `B`, raw value, its inverse, `C`, then zeros. Valid PR #94

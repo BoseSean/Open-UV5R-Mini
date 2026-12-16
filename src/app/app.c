@@ -789,7 +789,8 @@ static void status_fill(void)
 #endif
 	if (!s_fkey && s_news && (v->fkey == UI_F_NONE || (gAppsUptimeMs & 1024u)))   /* both: in turn */
 		v->fkey = UI_F_NEWS;
-	v->battery = (int8_t)(lvl == 0xFF || !BATTERY_Raw() ? -1 : (lvl * 4 + 5) / 6);
+	/* a bar for each quarter of the percentage begun, so it agrees with the learned full voltage (app/battery.h) */
+	v->battery = (int8_t)(lvl == 0xFF || !BATTERY_Raw() ? -1 : (BATTERY_Percent() + 24) / 25);
 	if (BATTERY_Charging() && v->battery >= 0)
 		v->battery |= UI_CHARGING;
 	v->battery_low = BATTERY_Low() && !BATTERY_Charging();
