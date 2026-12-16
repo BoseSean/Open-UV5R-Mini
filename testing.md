@@ -152,7 +152,9 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] A call while an app is open leaves the app open, with its state (see the green bar boxes in section 3)
 - [ ] Each VFO keeps its own squelch
 - [ ] Battery save and sleep; wakes for a call
-- [ ] Automatic battery full voltage: with no saved reference, it starts near 7.7 V. Leave the radio awake at a steady load through a full charge; a higher voltage sustained for 60 s raises the reference, which survives off/on. Check that unplugging, transmit recovery, sleep and load changes do not learn a brief peak. See [BATTERY-AUTO-FULL](docs/BATTERY-AUTO-FULL.md).
+- [ ] Automatic battery full voltage: with no saved reference, it starts near 7.7 V. Leave the radio awake at a steady load through a full charge; a higher voltage sustained for 60 s raises the reference, which survives off/on. Check that unplugging, transmit recovery, sleep and load changes do not learn a brief peak. Nothing is learned while
+      it counts as charging: after a full charge, unplug and leave it awake for a few minutes. See [BATTERY-AUTO-FULL](docs/BATTERY-AUTO-FULL.md).
+- [ ] BATT RESET (switch on with = held): shows the voltage that reads 100 %; MENU, MENU: RESET, FULL 7.6V or 7.7V, also after off and on
 - [ ] Sleep overnight on a full battery: what BATTERY says in the evening and the morning (before 2026-11-29 the battery was empty by morning)
 - [ ] Asleep, no restart: ABOUT does not say RESTARTED after a night (the CPU now stops between ticks, new)
 - [ ] Asleep: a key and both PTTs still wake it, the power switch still turns it off, and the cable remote still reaches it
@@ -510,6 +512,7 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] RF chip `0x4829` (Black or Clear; the key test shows `REG_00`): after this build, APRS receive from another radio hears packets; voice receive on a weak station is no worse than before; TEXT with the messaging fix later. On Green (`0x4819`) nothing changes
 - [ ] NRFB V0.05: flash from the page with stock V0.05 picked: it starts, CALIB OK, receive and transmit
 - [ ] NRFB V0.05: update mode again (PTT-A + `=`), a second flash works, and back to stock V0.05 from the page
+- \[x\] ABOUT shows the stock base on NRF V0.27, NRFB V0.04 and NRFB V0.05, including after an Open to Open update: one radio of each (2026-12-14, this change on upstream `91d9bc2`)
 
 ## 8. Menu pages (the flicker when a page changes)
 
@@ -521,11 +524,24 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 
 - [ ] `python tools/uv5r_flasher.py --radio nrf` and `--radio nrfb` on a radio of each kind: the kind is named before anything is sent, and a file of the other kind is refused
 - [ ] The same for a `.json` patch: an image that is not MM9PDY's to-stock one is refused for its update mode
-- [ ] Flash page, step 1: Flash stays off until the hardware question is answered; V1.0 or other shows the no way back
-      warning and can still be flashed
-- [ ] Flash page: V1.0 or other ticks Swap PTT-A and PTT-B under Features, V1.7 unticks it
+- [ ] Flash page, step 1: it asks hardware, then firmware version, then NRF or NRFB, one at a time; changing an earlier
+      answer takes back the later ones; a pair that does not go together (V0.04 and NRF) is refused; Flash stays off until
+      all three are answered
+- [ ] Flash page: V1.0 offers V0.27 and V0.26, V1.7 does not offer V0.26
+- [ ] ABOUT names the stock version and hardware: HW V1.7 on a V1.7 radio (NRF and NRFB), HW V1.0 on a V1.0 one,
+      without the PTT swap changing it
+- [ ] A hardware V1.0 radio that came with V0.27: it flashes and PTT-A and PTT-B are right with the swap on; step 4 says PTT-B + =; the
+      Stock choice puts it back (note whether A and B are then reversed)
+- [ ] Flash page: V1.0 warns that stock V0.27 leaves PTT-A and PTT-B reversed, and can still be flashed
+- [ ] Flash page: V1.0 ticks Swap PTT-A and PTT-B under Features, V1.7 unticks it
 - [ ] A hardware V1.0 radio with Swap PTT-A and PTT-B built in: the large PTT keys side A and the small one side B, KEY
       TEST and apps agree, and update mode is still entered with the small PTT + =
+- [ ] A hardware V1.0 radio that came with V0.26, with a full flash dump and the rescue wires ready: flash from the page
+      with V1.0, V0.26, NRF. It starts, ABOUT says NRF V0.26 HW V1.0, CALIB is OK, the voice and beeps sound right,
+      receive works, transmit on an allowed band works, PTT-A and PTT-B are on the right sides
+- [ ] On that radio: a second cable flash with PTT-B + =, and a wireless update from a browser that did not build the
+      first one (the PTT swap stays)
+- [ ] On that radio: the Stock choice downloads the V0.26 file and puts stock V0.26 back; it starts, the voice works
 
 ## Zones
 
@@ -539,6 +555,7 @@ Needs a zone table in the radio (MM9PDY's MMZ1 format, written over the programm
 - [ ] CHIRP upload and download afterwards: channels and the zone table are as before
 - [ ] ZONES app (Apps page, system with the zone table; open it from BUTTON MAP): it lists ALL CHANNELS and each zone, MENU puts the selected side in the zone, V/M lists the zone's channels, EXIT leaves. Switch sides on the main screen and do side B
 - [ ] ZONES with the side on a VFO: it says so and changes nothing
+- [ ] TEXT 1.9 (Mini mode), dummy loads, on a radio with calibration byte `0xF216` in 0-7 or 9-16 (8 and 17-255 give no trim): update to system 1.0.24 or newer. Both TEXT and AES TEXT 2.8 start at -550 Hz from the channel and retune up to +/-1200 Hz on retries. Immediately after opening the app, before a retry retunes it, read REG_38 and REG_39 using a debug build and remote link (`bk 38`, `bk 39` in `radiomon.py`). REG_39 is the high word and REG_38 the low word, in 10 Hz units. Compare with the same app, mode and offset on a radio with trim byte 8, or calculate the expected frequency: the trim is about (byte - 8) x 0.5 ppm, applied after the app offset. A message arrives both ways with a radio whose trim byte is 8, including on a channel at 435 MHz, where the largest trim is about 1.7 kHz. The AES TEXT 2.8 half is for someone licensed to try it, on dummy loads.
 - [ ] TEXT 1.7 and AES TEXT 2.6 on two radios: a message gets its = mark (the other radio answers) when the channel is a little noisy; the microphone stays off while it sends, also on an NRFB radio, and works again after
 
 ## CPS (Tools, channels)
@@ -688,3 +705,6 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [ ] Locked keys, transmitting, menu use and an actively sweeping scanner do not skip a random channel
 - [ ] A full shared pool reports SKIP LIST FULL and keeps the existing exclusions
 - [ ] Scan speed with timed skips is unchanged in an on-radio comparison
+
+- [ ] On the Apps and full-flash pages, follow a companion-app link in a card description or warning. It should first warn that you are leaving the site, showing the address. Continue opens it in a new tab, Cancel
+      stays, and neither selects an app.

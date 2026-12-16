@@ -38,10 +38,13 @@ static int STORE_Put(uint32_t a, const uint8_t *p)
 #endif
 #include "battery_full_store.h"
 
+static bool plugged;   /* the charger is in: the test's steps in voltage would otherwise read as the plug */
+
 static void feed(unsigned raw, unsigned seconds, uint32_t load)
 {
 	while (seconds--) {
 		uint8_t before = BATTERY_Full();
+		s_charging = plugged;
 		BATTERY_Watch(raw * 128u, load);
 		batcal_save(before);
 	}
@@ -117,6 +120,15 @@ int main(void)
 	feed(202, 61, 1);
 	feed(203, 1000, 1);
 	assert(BATTERY_Full() == 202); /* bounded at the PR's upper limit */
+
+	/* While it charges the voltage is the charger's: nothing is learned until it is off. */
+	fresh();
+	plugged = true;
+	feed(200, 1000, 1);
+	assert(BATTERY_Full() == 177 && !writes);
+	plugged = false;
+	feed(190, 61, 1);
+	assert(BATTERY_Full() == 190);
 
 	/* An invalid or old cleared record uses the low-end default. Valid PR #94 records carry forward. */
 	fresh();

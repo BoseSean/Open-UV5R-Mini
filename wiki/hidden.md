@@ -22,7 +22,8 @@ not apply here: leave with `EXIT`.
 
 They stay until the menu is left for the main screen. Open the menu again and they are gone.
 
-Hold PTT-A as well and the radio starts the cable update mode instead (PTT-A + `=`), not this menu.
+Hold PTT-A as well and the radio starts the cable update mode instead (PTT-A + `=`), not this menu. On a hardware V1.0
+radio that button is PTT-B ([Installing](install.md)).
 
 > Note: a radio switched on with `=` held also transmits with the battery under 5 % until the next start.
 > Normally it refuses below 5 %. The hidden menu and that exception come from the same key.

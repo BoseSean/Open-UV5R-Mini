@@ -68,7 +68,7 @@ def main():
     check(F.update_mode_status(b'\0' * 1000, None)[0] == 'none', 'no marker, no stock code: refused')
     check(F.update_mode_status(b'', None)[0] == 'none', 'no app: refused')
 
-    stock = os.path.join(ROOT, 'firmware', 'stock-nrf-v0.27.ufw')
+    stock = os.path.join(ROOT, 'firmware', 'stock-nrf-v0.27-hw1.7.ufw')
     if os.path.exists(stock):
         st = open(stock, 'rb').read()
         _, f = F.ufw_files(st)
@@ -84,9 +84,9 @@ def main():
         else:
             check(True, 'a change in any stock update-mode range is caught')
     else:
-        print('(no firmware/stock-nrf-v0.27.ufw: stock checks skipped)')
+        print('(no firmware/stock-nrf-v0.27-hw1.7.ufw: stock checks skipped)')
 
-    stn = os.path.join(ROOT, 'firmware', 'stock-nrfb-v0.04.ufw')
+    stn = os.path.join(ROOT, 'firmware', 'stock-nrfb-v0.04-hw1.7.ufw')
     pn = os.path.join(ROOT, 'firmware', 'uv5rmini-fw-to-stock-nrfb-v0.04-hw1.7-1.0.0.patch.json')
     if os.path.exists(stn) and os.path.exists(pn):
         stb = open(stn, 'rb').read()

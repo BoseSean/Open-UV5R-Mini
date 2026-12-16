@@ -196,7 +196,7 @@ void BATTERY_Watch(uint32_t sum32, uint32_t load)
 		s_still++;
 	if (s_still < 4)                     /* it has only just changed */
 		return;
-	if (s_rest)
+	if (s_rest || s_charging)            /* the charger holds the voltage up: learn the battery's own */
 		s_full_candidate = 0;
 	else
 		full_watch(sum32);

@@ -121,7 +121,7 @@ takes a space and `. / + # * ( )`. While typing, `#` is the field's own F key, n
 | Keys held | What happens |
 | --- | --- |
 | `=` | the menu opens at the hidden items: REGION, TX LOCK and PC INSTALL ([The hidden menu](hidden.md)) |
-| PTT-A + `=` | the cable update mode, for flashing |
+| PTT-A + `=` (V1.0 radios: PTT-B + `=`) | the cable update mode, for flashing |
 | `A/B`, `V/M` or the flashlight key | KEY TEST, in builds with `ENABLE_KEYTEST=1` |
 
 ## The button map

@@ -13,12 +13,14 @@ not a measurement of the battery's capacity or the charger's completion signal.
 - A reading at or below the reference, an invalid or out-of-range reading, an unknown or changed load,
   sleep, or transmit restarts qualification. The existing five-minute transmit-recovery period does not count.
   Learning runs while awake, with no open app or received audio; it does not require the inferred charging flag.
+- Nothing is learned while the radio counts itself as charging, because the charger holds the voltage up. It learns
+  the battery's own voltage after the plug is out.
 - The reference only rises, up to the PR's raw step 202, about 8.8 V. Leave the radio awake at a steady load
   near the end of a full charge to learn it. Partial charges can raise the initial reference in steps.
 - `FULL_HOLD_SECONDS` in `src/app/battery.c` sets the duration at build time, from 1 through 255 seconds.
-  There is no menu setting or manual calibration step.
-- A replacement pack with a lower full voltage will not lower a previously learned reference. Downward
-  adaptation and a reset control are outside this change.
+  There is no manual calibration step.
+- A replacement pack with a lower full voltage will not lower a previously learned reference by itself. The hidden
+  menu item BATT RESET forgets it, and learning starts again from about 7.7 V.
 
 ## Storage and memory
 

@@ -160,19 +160,19 @@ def main():
     LOADER_HDR, STOCK_HDR = L['hdr'], bytes.fromhex(L['stock_hdr'])
     no_loader = None
     if a.radio == 'nrfb05':
-        a.stock = a.stock or os.path.join(ROOT, 'firmware', 'stock-nrfb-v0.05.ufw')
+        a.stock = a.stock or os.path.join(ROOT, 'firmware', 'stock-nrfb-v0.05-hw1.7.ufw')
         a.firmware = a.firmware or os.path.join(ROOT, 'build', 'open-uv5r-mini-nrfb-v0.05.ufw')
     elif a.radio == 'nrfb':
-        a.stock = a.stock or os.path.join(ROOT, 'firmware', 'stock-nrfb-v0.04.ufw')
+        a.stock = a.stock or os.path.join(ROOT, 'firmware', 'stock-nrfb-v0.04-hw1.7.ufw')
         a.firmware = a.firmware or os.path.join(ROOT, 'build', 'open-uv5r-mini-nrfb.ufw')
         # NRFB's stock file and MM9PDY's NRFB layout loader (L1-v2) live in tools/uv5r_flasher.py's KINDS now: the
         # flasher reads the kind from the stock file, so this test patches nothing (tests/flasher_guard.py checks
         # that its table agrees with the web page's).
         # NRFB's stock file carries a loader; the file without one is NRF's as shipped (only its ota.bin matters here)
-        p = os.path.join(ROOT, 'firmware', 'stock-nrf-v0.27.ufw')
+        p = os.path.join(ROOT, 'firmware', 'stock-nrf-v0.27-hw1.7.ufw')
         no_loader = open(p, 'rb').read() if os.path.exists(p) else None
     else:
-        a.stock = a.stock or os.path.join(ROOT, 'firmware', 'stock-nrf-v0.27.ufw')
+        a.stock = a.stock or os.path.join(ROOT, 'firmware', 'stock-nrf-v0.27-hw1.7.ufw')
         a.firmware = a.firmware or os.path.join(ROOT, 'build', 'open-uv5r-mini-nrf-v0.27.patch.json')
     lib = build_dll(a.radio != 'nrf')
     lib.UPDATE_Run.argtypes = [ctypes.POINTER(Port)]

@@ -19,7 +19,7 @@ Check which kind your radio is first (README, "Which radio").
 
 Two files go in `firmware/` (git never stores them):
 
-1. **The stock firmware**, `firmware/stock-nrf-v0.27.ufw`: the link is in README, "Which radio".
+1. **The stock firmware**, `firmware/stock-nrf-v0.27-hw1.7.ufw`: the link is in README, "Which radio".
 2. **MM9PDY's to-stock patch**, `firmware/uv5rmini-fw-to-stock-nrf-v0.27-hw1.7-1.1.0.patch.json`, from
    [pskillen/mm9pdy-firmware](https://raw.githubusercontent.com/pskillen/mm9pdy-firmware/main/releases/baofeng-uv5rmini/to-stock/uv5rmini-fw-to-stock-nrf-v0.27-hw1.7-1.1.0.patch.json).
    It adds the stock update loader, which the radio needs to install a file over the cable.
@@ -75,7 +75,7 @@ Other targets:
 ### NRFB radios (stock V0.04)
 
 `make ufw-nrfb` links the same compiled code, with the same switches, for the other kind of UV-5R Mini (hold `8` at
-power-on: `5RMINI NRFB`). It needs `firmware/stock-nrfb-v0.04.ufw` and MM9PDY's NRFB to-stock patch,
+power-on: `5RMINI NRFB`). It needs `firmware/stock-nrfb-v0.04-hw1.7.ufw` and MM9PDY's NRFB to-stock patch,
 `firmware/uv5rmini-fw-to-stock-nrfb-v0.04-hw1.7-1.0.0.patch.json` (in his
 [mm9pdy-firmware](https://github.com/pskillen/mm9pdy-firmware) repo, `releases/baofeng-uv5rmini/to-stock/`). It
 writes `build/open-uv5r-mini-nrfb.ufw` (`make nrfb`: only `build/fw/firmware-nrfb.bin`). There is one codebase,
@@ -87,9 +87,9 @@ kinds; `tools/uv5r_flasher.py` takes the kind from the stock file you give it. N
 ### NRFB radios shipped with V0.05
 
 `make ufw-nrfb05 TOOLCHAIN=...` puts the same NRFB firmware into the V0.05 stock file. It needs
-`firmware/stock-nrfb-v0.05.ufw` and `firmware/uv5rmini-fw-to-stock-nrfb-v0.05-hw1.7-1.1.2.patch.json` (a copy is in
+`firmware/stock-nrfb-v0.05-hw1.7.ufw` and `firmware/uv5rmini-fw-to-stock-nrfb-v0.05-hw1.7-1.1.2.patch.json` (a copy is in
 `web/vendor/mm9pdy/`), and writes `build/open-uv5r-mini-nrfb-v0.05.ufw`. Flash it with
-`tools/uv5r_flasher.py --stock firmware/stock-nrfb-v0.05.ufw`. A V0.05 radio must never get the V0.04 file: it then
+`tools/uv5r_flasher.py --stock firmware/stock-nrfb-v0.05-hw1.7.ufw`. A V0.05 radio must never get the V0.04 file: it then
 does not start. Not tried on a radio.
 
 ## 5. Choose features (optional)
