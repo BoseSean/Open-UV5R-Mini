@@ -1,4 +1,4 @@
-# Stock firmware format (`stock-nrf-v0.27.ufw`)
+# Stock firmware format (`stock-nrf-v0.27-hw1.7.ufw`)
 
 ## Cipher
 
@@ -33,7 +33,7 @@ JieLi "ENC": each byte is XORed with the low byte of a CRC16-CCITT LFSR, which t
 ## Checksums
 
 All are CRC16-CCITT, polynomial 0x1021, initial value 0 (XMODEM). Verified by `tools/mkufw.py`: repacking the
-stock `app.bin` reproduces `stock-nrf-v0.27.ufw` byte for byte, and `tools/ufwcheck.py` checks them all.
+stock `app.bin` reproduces `stock-nrf-v0.27-hw1.7.ufw` byte for byte, and `tools/ufwcheck.py` checks them all.
 
 | Field | Covers |
 | --- | --- |

@@ -11,10 +11,15 @@ usage:
         [--loader-sha256 HEX]
 """
 import argparse
+import binascii
 import hashlib
 import json
 import struct
 import sys
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from jl_ufw_unpack import jl_crypt  # noqa: E402
 
 MAX_RESULT = 1 << 20
 MAX_EDITS = 4096
@@ -24,11 +29,34 @@ def sha(b):
     return hashlib.sha256(b).hexdigest()
 
 
+# NRF radios of hardware V1.0 ship with stock V0.26. Its update file has the same container as V0.27's, so the V0.27
+# patch's change (the update loader, appended, and the table entry that names it) applies to it unchanged; only the
+# pins and the CRCs over flash.bin differ. The patch file itself is used as published.
+V026_STOCK_SHA = '6374eecbdbff950f874c80b828f5b4e5c79ca17e35b18ed97647ee39536198f1'
+V026_RESULT_SHA = '4fcabc1cad0b3f07d0d955ca53771adf0b25f077f19be807ad38a6f26ac8ef05'
+
+
+def _refresh_crcs(img):
+    hdr = bytearray(jl_crypt(img[:0x40]))
+    n = struct.unpack_from('<H', hdr, 8)[0]
+    for i in range(n):
+        o = 0x40 + 0x50 * i
+        r = bytearray(jl_crypt(bytes(img[o:o + 0x50])))
+        if r[0x40:].split(b'\0')[0] == b'flash.bin':
+            off, ln = struct.unpack_from('<II', r, 8)
+            struct.pack_into('<H', r, 4, binascii.crc_hqx(bytes(img[off:off + ln]), 0))
+            img[o:o + 0x50] = jl_crypt(bytes(r))
+    struct.pack_into('<H', hdr, 2, binascii.crc_hqx(bytes(img[0x40:0x40 + 0x50 * n]), 0))
+    struct.pack_into('<H', hdr, 0, binascii.crc_hqx(bytes(hdr[2:0x40]), 0))
+    img[:0x40] = jl_crypt(bytes(hdr))
+
+
 def apply_patch(p, stock):
     if p.get('name') != 'baofeng-uv5rmini-firmware' or p.get('format') != 1:
         raise SystemExit('not a baofeng-uv5rmini-firmware format 1 patch')
     st, rs = p['stock']['.ufw'], p['result']['.ufw']
-    if len(stock) != st['size'] or sha(stock) != st['sha256']:
+    v026 = p.get('base') == 'nrf-v0.27' and sha(stock) == V026_STOCK_SHA
+    if not v026 and (len(stock) != st['size'] or sha(stock) != st['sha256']):
         raise SystemExit('stock file does not match the patch (size %d, sha256 %s)' % (len(stock), sha(stock)))
     trunc = p['truncate']
     if trunc > len(stock) or len(p['edits']) > MAX_EDITS:
@@ -42,7 +70,10 @@ def apply_patch(p, stock):
         out[e['offset']:e['offset'] + len(data)] = data
         last = e['offset'] + len(data)
     out = out[:trunc] + bytes.fromhex(p['append'])
-    if len(out) > MAX_RESULT or len(out) != rs['size'] or sha(out) != rs['sha256']:
+    if v026:
+        _refresh_crcs(out)
+    want = V026_RESULT_SHA if v026 else rs['sha256']
+    if len(out) > MAX_RESULT or len(out) != rs['size'] or sha(out) != want:
         raise SystemExit('result does not match the patch (size %d, sha256 %s)' % (len(out), sha(out)))
     return bytes(out)
 

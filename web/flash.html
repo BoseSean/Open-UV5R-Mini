@@ -59,7 +59,7 @@
     <div class="body">
       <p><b>No build is known to be safe to flash.</b> This firmware is still being written, and so far it has run on
         exactly one radio.</p>
-      <p>The cable update mode lives in the app: it's our code that looks for PTT-A + <kbd>=</kbd> at power-on, not a
+      <p>The cable update mode lives in the app: it's our code that looks for <span class="upd-key">PTT-A</span> + <kbd>=</kbd> at power-on, not a
         boot loader. So if a build crashes before it gets that far, you can't flash the radio over the cable any more.
         Getting it back then means opening the case and using the chip's ROM mode, with wires on the G, M and P pads,
         an ESP32 sending the keys, and a full flash backup you made beforehand
@@ -72,29 +72,39 @@
   <section class="step" aria-labelledby="h-radio">
     <h2 id="h-radio" class="label"><span class="n">1</span> Radio</h2>
     <div class="body">
-      <p>Switch the radio off, hold <kbd>8</kbd> and switch it on. For a second the screen shows its kind:</p>
-      <p class="small">Check <b>MENU › Radio Info</b> too: it shows the firmware version. On an NRFB radio that is V0.04 or V0.05.
-        A V0.05 radio that is sent the V0.04 file does not start. Our firmware shows V0.04 on both, so write yours
-        down before the first flash.</p>
-      <div class="choice" role="radiogroup" aria-label="Radio kind">
-        <label class="opt"><input type="radio" name="variant" value="nrf" autocomplete="off">
-          <span class="lcd">5RMINI NRF</span><span class="sub">stock V0.27 · hardware V1.7</span></label>
-        <label class="opt"><input type="radio" name="variant" value="nrfb" autocomplete="off">
-          <span class="lcd">5RMINI NRFB</span><span class="sub">stock V0.04 · hardware V1.7</span></label>
-        <label class="opt"><input type="radio" name="variant" value="nrfb05" autocomplete="off">
-          <span class="lcd">5RMINI NRFB</span><span class="sub">stock V0.05 · hardware V1.7 · never tried</span></label>
-      </div>
-      <p id="variant-msg" class="msg"></p>
-      <p><b>What does the Hardware line in MENU › Radio Info say?</b> The firmware is made for V1.7.</p>
+      <p><b>What does the Hardware line in MENU › Radio Info say?</b></p>
       <div class="choice" role="radiogroup" aria-label="Hardware version">
         <label class="opt"><input type="radio" name="hw" value="17" autocomplete="off">
           <span class="lcd">V1.7</span><span class="sub">supported</span></label>
         <label class="opt"><input type="radio" name="hw" value="other" autocomplete="off">
-          <span class="lcd">V1.0 or other</span><span class="sub">at your own risk</span></label>
-        <label class="opt"><input type="radio" name="hw" value="ours" autocomplete="off">
-          <span class="lcd">NO LINE</span><span class="sub">it already runs Open-UV5R-Mini</span></label>
+          <span class="lcd">V1.0</span><span class="sub">experimental</span></label>
       </div>
+      <p class="small">Already running Open-UV5R-Mini? MENU › ABOUT shows the hardware version on newer builds. On an older
+        one, pick V1.0 if your radio needed Swap PTT-A and PTT-B.</p>
       <p id="hw-msg" class="msg"></p>
+      <div id="q-fw" hidden>
+        <p><b id="q-fw-text">What firmware version does MENU › Radio Info show?</b></p>
+        <div class="choice" role="radiogroup" aria-label="Firmware version">
+        <label class="opt" id="o-fw27"><input type="radio" name="fwv" value="27" autocomplete="off">
+          <span class="lcd">V0.27</span><span class="sub">NRF radios</span></label>
+        <label class="opt" id="o-fw26"><input type="radio" name="fwv" value="26" autocomplete="off">
+          <span class="lcd">V0.26</span><span class="sub">hardware V1.0</span></label>
+        <label class="opt" id="o-fw04"><input type="radio" name="fwv" value="04" autocomplete="off">
+          <span class="lcd">V0.04</span><span class="sub">NRFB radios</span></label>
+        <label class="opt" id="o-fw05"><input type="radio" name="fwv" value="05" autocomplete="off">
+          <span class="lcd">V0.05</span><span class="sub">NRFB radios</span></label>
+        </div>
+      </div>
+      <div id="q-kind" hidden>
+        <p><b>Is it NRF or NRFB?</b> Switch the radio off, hold <kbd>8</kbd> and switch it on. For a second the screen shows it.</p>
+        <div class="choice" role="radiogroup" aria-label="Radio kind">
+        <label class="opt"><input type="radio" name="rkind" value="nrf" autocomplete="off">
+          <span class="lcd">5RMINI NRF</span></label>
+        <label class="opt"><input type="radio" name="rkind" value="nrfb" autocomplete="off">
+          <span class="lcd">5RMINI NRFB</span></label>
+        </div>
+        <p id="variant-msg" class="msg"></p>
+      </div>
       <div id="files" hidden>
         <p>The firmware goes into the radio's own stock update file, so the page needs two outside files. This site
           does not hold Baofeng's file: your browser downloads it from where the
@@ -198,7 +208,7 @@
       <p id="serial-msg" class="msg"></p>
       <ol class="howto">
         <li>Plug the K1 cable into the radio and the computer.</li>
-        <li>Switch the radio off. Hold <b>PTT-A</b> and <kbd>=</kbd>, switch it on, and let go at <span class="lcd sm">UPDATE...</span></li>
+        <li>Switch the radio off. Hold <b class="upd-key">PTT-A</b> and <kbd>=</kbd>, switch it on, and let go at <span class="lcd sm">UPDATE...</span></li>
         <li>Press <b>Flash</b> and pick the cable's port.</li>
       </ol>
       <div id="rescue" class="rescue" hidden>
