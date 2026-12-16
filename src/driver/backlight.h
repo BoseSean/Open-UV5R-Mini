@@ -14,7 +14,11 @@ void BACKLIGHT_Set(bool on);
 /* An open app's own level, 0-100, in place of the setting until BACKLIGHT_AppEnd. */
 void BACKLIGHT_App(uint8_t percent);
 void BACKLIGHT_AppEnd(void);
-/* Call every tick: applies a changed level, and restores the PWM if anything disturbed it. */
-void BACKLIGHT_Refresh(void);
+/* Dims from the level now to off over 3/4 s, stepped by BACKLIGHT_Refresh; any BACKLIGHT_Set ends it. */
+void BACKLIGHT_FadeOut(void);
+bool BACKLIGHT_Fading(void);
+/* Call every tick with the tick's length: steps a fade, applies a changed level, and restores the PWM if anything
+ * disturbed it. */
+void BACKLIGHT_Refresh(uint16_t ms);
 
 #endif

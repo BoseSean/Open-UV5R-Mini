@@ -4477,7 +4477,7 @@ static void light_tick(void)
 		return;
 	if ((s_light_ms += APP_TICK_MS) >= 5000u * bl) {
 		s_light_on = false;
-		BACKLIGHT_Set(false);
+		BACKLIGHT_FadeOut();
 	}
 }
 
@@ -5458,6 +5458,12 @@ void APP_Tick(void)
 			}
 #endif
 			IO_Amp(0xFF, false);
+			BACKLIGHT_FadeOut();         /* the screen dims out, then the power goes */
+			while (BACKLIGHT_Fading()) {
+				SYSTEM_DelayMs(10);
+				SYSTEM_WatchdogClear();
+				BACKLIGHT_Refresh(10);
+			}
 			CRASH_CleanOff();            /* switched off: not a crash */
 			BOARD_PowerOff();
 		}
@@ -5688,7 +5694,7 @@ void APP_Tick(void)
 		light_wake();
 	else
 		light_tick();
-	BACKLIGHT_Refresh();
+	BACKLIGHT_Refresh(APP_TICK_MS);
 	if (UPD_KeepsLight())
 		light_wake();
 	if (ptt)

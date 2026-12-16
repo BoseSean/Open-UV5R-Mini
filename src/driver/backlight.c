@@ -41,6 +41,10 @@ static uint8_t s_app = NO_APP;           /* the open app's level, or the setting
 static uint32_t percent(void) { return s_app != NO_APP ? s_app : PERCENT[gBacklightLevel & 3u]; }
 static uint32_t duty_ticks(void) { return PERIOD * percent() / 100u; }
 
+#define FADE_MS 750u
+static uint16_t s_fade;                  /* ms left, 0 = not fading */
+static uint32_t s_fade_from;             /* PWM counts at the start */
+
 static bool muxed(void)
 {
 	GPIO_Port_t *p = GPIO_PIN_TO_PORT(PIN_LCD_BACKLIGHT);
@@ -72,21 +76,21 @@ static void pwm_stop(void)
 	IOMAP_CON1 &= ~CH0_SEL_MASK;     /* output channel 0 no longer selects TMR0_PWM_OUT */
 }
 
-void BACKLIGHT_Set(bool on)
+static void drive(uint32_t ticks)
 {
-	if (!on || percent() == 0u || percent() >= 100u || CRASH_Safe()) {
+	if (ticks == 0u || ticks >= PERIOD) {
 		pwm_stop();
-		GPIO_ConfigOutput(PIN_LCD_BACKLIGHT, on && (percent() != 0u || CRASH_Safe()));
+		GPIO_ConfigOutput(PIN_LCD_BACKLIGHT, ticks != 0u);
 		return;
 	}
 	if (pwm_configured()) {
-		T0_PWM = duty_ticks();
+		T0_PWM = ticks;
 		return;
 	}
 	T0_CON = 1u << 14;
 	T0_CNT = 0;
 	T0_PRD = PERIOD;
-	T0_PWM = duty_ticks();
+	T0_PWM = ticks;
 	T0_CON = T0_CON_RUN;
 	IOMAP_CON1 = (IOMAP_CON1 & ~CH0_SEL_MASK) | CH0_TMR0_PWM;
 	{
@@ -101,9 +105,32 @@ void BACKLIGHT_Set(bool on)
 	}
 }
 
-void BACKLIGHT_Refresh(void)
+void BACKLIGHT_Set(bool on)
 {
-	if (pwm_configured() || lit())
+	s_fade = 0;
+	drive(!on ? 0u : CRASH_Safe() ? PERIOD : duty_ticks());
+}
+
+void BACKLIGHT_FadeOut(void)
+{
+	if (s_fade)
+		return;
+	if (!lit() || CRASH_Safe()) {
+		BACKLIGHT_Set(false);
+		return;
+	}
+	s_fade_from = muxed() ? T0_PWM : PERIOD;
+	s_fade = FADE_MS;
+}
+
+bool BACKLIGHT_Fading(void) { return s_fade != 0u; }
+
+void BACKLIGHT_Refresh(uint16_t ms)
+{
+	if (s_fade) {
+		s_fade = s_fade > ms ? (uint16_t)(s_fade - ms) : 0u;
+		drive(s_fade_from * s_fade / FADE_MS);
+	} else if (pwm_configured() || lit())
 		BACKLIGHT_Set(true);
 }
 
