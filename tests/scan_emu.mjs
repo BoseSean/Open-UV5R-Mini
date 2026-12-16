@@ -1,5 +1,4 @@
-// Scanning in the built image in the emulator: a VFO scan started outside the scan range goes on from there, one started
-// inside stays in it, and UP/DOWN leave a stop on a signal (issue 105).
+// Scanning in the built image in the emulator: a VFO scan goes on from where it is, past SCAN TO, and UP/DOWN leave a stop on a signal (issue 105).
 //   make ufw ...; node tests/scan_emu.mjs
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
@@ -43,15 +42,15 @@ check(await r.freq() === 133.35, 'tuned to 133.350: ' + await r.freq());
 await r.key('#', 900);
 await r.wait(600);
 let f = await r.freq();
-check(f > 133.35 && f < 200, 'outside the range: the scan goes on from 133.350: ' + f);
+check(f > 133.35 && f < 200, 'the scan goes on from 133.350: ' + f);
 await r.key('EXIT');
 check(await r.freq() === 133.35, 'EXIT comes back: ' + await r.freq());
 
-await tune('435000');
+await tune('469000');                              // just under the default SCAN TO
 await r.key('#', 900);
-await r.wait(600);
+await r.wait(900);
 f = await r.freq();
-check(f >= 400 && f <= 470, 'inside the range: it stays in it: ' + f);
+check(f > 470, 'it goes on past 470, not round a part: ' + f);
 
 r.signal(true);                                   // a signal everywhere: the scan stops
 await r.wait(800);

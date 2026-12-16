@@ -22,10 +22,8 @@ bool CHANNEL_Load(uint16_t n, Channel_t *ch) { flash_reads++; ch->scan = added[n
 static bool ZONES_Has(unsigned z, unsigned n) { assert(z == 0); flash_reads++; return member[n]; }
 static bool channel_set(int n) { tunes++; s_ch = n; return filled[n]; }
 void RADIO_Beep(uint16_t f, uint16_t ms) { (void)f; (void)ms; beeps++; }
-static void scan_range(uint32_t *lo, uint32_t *hi) { *lo = 14500000; *hi = 14600000; }
 static bool skipped(uint32_t f) { (void)f; return false; }
 static void vfo_retune(uint32_t f) { gVfo.freq = f; }
-static uint32_t s_scan_from = 14500000;   /* the scan started inside the range */
 static void copy_text(char *d, const char *s, unsigned n) { snprintf(d, n, "%s", s); }
 uint32_t SYSTEM_Ms(void) { return now; }
 RadioState_t RADIO_State(void) { return state; }
@@ -96,8 +94,8 @@ int main(void) {
     /* 999/999 and singleton, then VFO with no invented channel total. */
     zone = 0; memset(filled, 1, sizeof filled); memset(added, 1, sizeof added); scan_map();
     s_ch = 998; progress(); assert(s_view.scan_total == 999 && s_view.scan_pos == 999);
-    s_mr = false; gVfo.freq = 14600000; SCAN_Start(1, SCAN_RESUME_CARRIER, 10);
-    assert(scan_next() && gVfo.freq == 14500000);
+    s_mr = false; gVfo.freq = FREQ_MAX; SCAN_Start(1, SCAN_RESUME_CARRIER, 10);
+    assert(scan_next() && gVfo.freq == FREQ_MIN);
     scan_progress(&s_view); assert(!s_view.scan_total && !strcmp(s_view.side[0].label, "VFO"));
     /* Wall-clock throttling independent of probe/candidate state, immediate RX/hold/TX/stop/redraw/resume. */
     memset(&s_view, 0, sizeof s_view); now = 65500; assert(main_draw_due()); s_view.scan = true;

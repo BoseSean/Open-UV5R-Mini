@@ -2370,9 +2370,6 @@ static void scan_progress(UiMain_t *v)
 		copy_text(v->side[v->active].label, s_mr ? "MEMORY" : "VFO", sizeof v->side[0].label);
 }
 
-static uint32_t s_scan_from;             /* where the scan started: frequency, and channel (-1 in VFO mode) */
-static int      s_scan_from_ch = -1;
-
 /* the next frequency or channel into gVfo; false: there is none (the scan is over) */
 static bool scan_next(void)
 {
@@ -2396,22 +2393,21 @@ static bool scan_next(void)
 		RADIO_Beep(400, 150);
 		return false;
 	}
-	uint32_t lo, hi, st = RADIO_Steps[gVfo.step], f;
-	scan_range(&lo, &hi);
-	/* Started outside the scan range: go on from there instead, through the part of receive it is in (Sean,
-	 * 2026-12-16: a scan from 133.350 jumped to 400 MHz and looked like it was following the memory channels). */
-	if (s_scan_from < lo || s_scan_from > hi) {
-		lo = s_scan_from > FREQ_GAP_LO ? FREQ_GAP_HI : FREQ_MIN;
-		hi = s_scan_from > FREQ_GAP_LO ? FREQ_MAX : FREQ_GAP_LO;
-	}
-	f = gVfo.freq - gVfo.freq % st;
-	f = SCAN_Dir() > 0 ? f + st : f - st;
-	if (f < lo || f > hi || gVfo.freq < lo || gVfo.freq > hi)
-		f = SCAN_Dir() > 0 ? lo : hi;
-	for (unsigned i = 0; i < SKIP_F && skipped(f); i++) {
-		f = SCAN_Dir() > 0 ? f + st : f - st;
-		if (f < lo || f > hi)
-			f = SCAN_Dir() > 0 ? lo : hi;
+	/* The whole receive range, one end to the other and round again, stepping over the gap (Sean, 2026-12-16: a VFO
+	 * scan is not held in a part of it). */
+	uint32_t st = RADIO_Steps[gVfo.step], f = gVfo.freq - gVfo.freq % st;
+
+	for (unsigned i = 0; i <= SKIP_F; i++) {
+		if (SCAN_Dir() > 0)
+			f += st;
+		else
+			f = f > FREQ_MIN ? f - st : 0u;
+		if (f > FREQ_GAP_LO && f < FREQ_GAP_HI)
+			f = SCAN_Dir() > 0 ? FREQ_GAP_HI : FREQ_GAP_LO;
+		if (f < FREQ_MIN || f > FREQ_MAX)
+			f = SCAN_Dir() > 0 ? FREQ_MIN : FREQ_MAX;
+		if (!skipped(f))
+			break;
 	}
 	vfo_retune(f);
 	return true;
@@ -2474,6 +2470,9 @@ static void temp_skip(void)
 	scan_hop();
 	note("SKIPPED (1 UNDOES)", COLOR_INFO);
 }
+
+static uint32_t s_scan_from;             /* where the scan started: frequency, and channel (-1 in VFO mode) */
+static int      s_scan_from_ch = -1;
 
 static void scan_start(int dir)
 {

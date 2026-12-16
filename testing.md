@@ -599,8 +599,7 @@ Needs a zone table in the radio (MM9PDY's MMZ1 format, written over the programm
 ## Scan keys and range
 
 - [ ] A memory scan and a frequency scan stopped on a signal: UP goes on upwards, DOWN downwards (issue 105); the signal stops it again the next time round
-- [ ] A frequency scan started outside SCAN FROM to SCAN TO (133.350 with 400-470) goes on from there; EXIT comes back
-- [ ] A frequency scan started inside the range stays in it, as before
+- [ ] A frequency scan goes on from where it is through 660 MHz to 840, through 1300 to 18 MHz, both ways, without looping in a part; EXIT comes back
 
 ## Scan display and progress
 
