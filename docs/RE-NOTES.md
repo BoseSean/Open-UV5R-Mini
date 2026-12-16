@@ -115,6 +115,19 @@ Pins: **CS = PB5** (GPIO 21), **RESET = PB4** (GPIO 20), **backlight = PB7** (ac
 **SCK = PB0, MOSI = PB1** (SPI1 at 0x1E1D00, port A; the stock's SPI base table at 0x01E64A90 is
 SPI0/1/2 = 0x1E1C00/0x1E1D00/0x1E1E00, and the BR23 SDK's pin table gives SPI1 port A = PB0/PB1/PB2).
 
+**Backlight dimming in hardware** (2026-12-16). The system's brightness levels (100/50/25/10 %) use Timer 0's PWM
+output in hardware instead of a Timer 0 interrupt; 100 % and off stop the timer and drive PB7 as plain GPIO. JieLi's
+public BR23 SDK (Apache-2.0, fw-AC63_BT_SDK; facts only): `br23.h` gives Timer 0 at `0x1E0400` (CON +0, CNT +4,
+PRD +8, PWM +0xC); `cpu/br23/mcpwm.c` `timer_pwm_init` and the AC692N/AC695N manual's Tx_CON give CON bits 1:0 mode
+= 1, bits 3:2 clock = 2 (24 MHz crystal), bits 7:4 prescaler = 1 (/4), bit 9 PWM_INV = 0 (high time = PWM register);
+PRD = 24 MHz / (4 × 400 Hz) = 15000, PWM = PRD × percent / 100. The SDK's output-channel path does not set CON bit 8
+(PWM_EN), which on these chips replaces the timer's own pin (PA5 here) with PWM; the signal goes through output
+channel 0 instead: IOMAP CON1 (`0x1E511C`) bits 11:8 = 2 (`TMR0_PWM_OUT`; BR23 io map and gpio.h
+`CH0_T0_PWM_OUT`). `gpio_output_channle` in the SDK's `cpu.a` (`gpio.c.o`) sets, for channel 0, both pulls on and
+DIE = 0, OUT = 0, DIR = 0, which selects the special mux for channel 0. Output channel 0 was free (UART uses channel
+1's UT1_TX in CON3 bits 20–23; `src/driver/uart.c`). Not yet tried on a radio; in particular, whether Timer 0 reaches
+`TMR0_PWM_OUT` without CON bit 8 comes from the SDK's output-channel branch and was not measured here.
+
 **SPI1 registers and DMA** (2026-11-23). Stock: BAUD (+4) = SPI clock / Hz − 1 (`sub_01E3E3B8`, 20 MHz; in the
 emulator BAUD = 2); a DMA send clears CON bit 12, writes ADR (+0xC) then CNT (+0x10), `csync`, then waits for CON
 bit 15 and clears it with bit 14 (`sub_01E3E430`, `sub_01E3E3DC`); the flash read sets CON bit 12 (receive). Stock's
