@@ -152,6 +152,10 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [ ] A call while an app is open leaves the app open, with its state (see the green bar boxes in section 3)
 - [ ] Each VFO keeps its own squelch
 - [ ] Battery save and sleep; wakes for a call
+- [ ] Automatic battery full voltage: with no saved reference, it starts near 7.7 V. Leave the radio awake at a steady load through a full charge; a higher voltage sustained for 60 s raises the reference, which survives off/on. Check that unplugging, transmit recovery, sleep and load changes do not learn a brief peak. Nothing is learned while
+      it counts as charging: after a full charge, unplug and leave it awake for a few minutes. See [BATTERY-AUTO-FULL](docs/BATTERY-AUTO-FULL.md).
+- [ ] The battery icon agrees with the percentage: four bars at 100 %, and it loses them as the percentage drops
+- [ ] BATT RESET (switch on with = held): shows the voltage that reads 100 %; MENU, MENU: RESET, FULL 7.6V or 7.7V, also after off and on
 - [ ] Sleep overnight on a full battery: what BATTERY says in the evening and the morning (before 2026-11-29 the battery was empty by morning)
 - [ ] Asleep, no restart: ABOUT does not say RESTARTED after a night (the CPU now stops between ticks, new)
 - [ ] Asleep: a key and both PTTs still wake it, the power switch still turns it off, and the cable remote still reaches it
@@ -703,10 +707,10 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [ ] A full shared pool reports SKIP LIST FULL and keeps the existing exclusions
 - [ ] Scan speed with timed skips is unchanged in an on-radio comparison
 
-- [ ] Dual watch with squelch 0 on the side in use: the audio stays open and does not cut about once a second (issue 89);
+- [x] Dual watch with squelch 0 on the side in use: the audio stays open and does not cut about once a second (issue 89);
       dual watch comes back when the squelch is raised
-- [ ] Dual watch with squelch 0 on the other side: the radio stays on the side in use, no jumping
-- [ ] Channels: set the squelch on one channel, scroll to others, on A and on B: each shows its own, and a channel
+- [x] Dual watch with squelch 0 on the other side: the radio stays on the side in use, no jumping
+- [x] Channels: set the squelch on one channel, scroll to others, on A and on B: each shows its own, and a channel
       never given one shows the VFO's
 
 - [ ] On the Apps and full-flash pages, follow a companion-app link in a card description or warning. It should first warn that you are leaving the site, showing the address. Continue opens it in a new tab, Cancel

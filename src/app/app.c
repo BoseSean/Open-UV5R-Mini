@@ -789,7 +789,8 @@ static void status_fill(void)
 #endif
 	if (!s_fkey && s_news && (v->fkey == UI_F_NONE || (gAppsUptimeMs & 1024u)))   /* both: in turn */
 		v->fkey = UI_F_NEWS;
-	v->battery = (int8_t)(lvl == 0xFF || !BATTERY_Raw() ? -1 : (lvl * 4 + 5) / 6);
+	/* a bar for each quarter of the percentage begun, so it agrees with the learned full voltage (app/battery.h) */
+	v->battery = (int8_t)(lvl == 0xFF || !BATTERY_Raw() ? -1 : (BATTERY_Percent() + 24) / 25);
 	if (BATTERY_Charging() && v->battery >= 0)
 		v->battery |= UI_CHARGING;
 	v->battery_low = BATTERY_Low() && !BATTERY_Charging();
@@ -1098,7 +1099,8 @@ static const SetItem_t SET_ITEMS[] = {
 #define M_REGION   M_NORMAL
 #define M_TXLOCK   (M_NORMAL + 1)
 #define M_PCINST   (M_NORMAL + 2)        /* PC INSTALL (app/updater.h): set by the radio's own keys only */
-#define M_COUNT    (M_NORMAL + 3)
+#define M_BATRST   (M_NORMAL + 3)        /* BATT RESET: forget the learned full voltage (a new battery) */
+#define M_COUNT    (M_NORMAL + 4)
 
 static bool s_menu_hidden;               /* the hidden items are in the list */
 
@@ -1116,8 +1118,8 @@ static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(0), SI(15), SI(16), 
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
 #endif
-                                   M_REGION, M_TXLOCK, M_PCINST };
-#define HIDDEN_N 3                       /* the hidden items at the end of SEC_SYS */
+                                   M_REGION, M_TXLOCK, M_PCINST, M_BATRST };
+#define HIDDEN_N 4                       /* the hidden items at the end of SEC_SYS */
 static const uint8_t SEC_KEYS[] = { M_EQ_PRESS, M_EQ_DBL, M_EQ_HOLD, SI(24), SI(25), SI(26), SI(27) };
 
 /* APPS and BLUETOOTH: one row per app found in flash (module/loader.h); menu ids M_APP0 + n, the radio apps first,
@@ -1153,6 +1155,7 @@ static int8_t  s_menu_sec = -1;          /* the section open; -1 = the first pag
 static uint8_t s_menu_page_sel;          /* the first page's selected row (SEC_TOP = ABOUT) */
 static bool    s_menu_del;               /* an app is about to be deleted: MENU does it (EXIT held on it) */
 static const char *s_menu_say;           /* what came of it, until the next key */
+static bool    s_menu_rst;               /* BATT RESET asks: MENU does it */
 static uint8_t s_menu_num, s_menu_num_len;   /* an item number being typed */
 
 /* row r of section sec: its menu id */
@@ -1220,6 +1223,7 @@ static const char *menu_name(int i)
 	case M_REGION:  return "REGION";
 	case M_TXLOCK:  return "TX LOCK";
 	case M_PCINST:  return "PC INSTALL";
+	case M_BATRST:  return "BATT RESET";
 	default:        return "";
 	}
 }
@@ -1595,6 +1599,14 @@ static const char *menu_value(int i, char *b)
 	case M_REGION:  return TXLOCK_RegionName(TXLOCK_Region());
 	case M_TXLOCK:  return TXLOCK_ModeName(TXLOCK_Mode(), TXLOCK_Region());
 	case M_PCINST:  return gUpdAuto >= 2u ? "APPS+SYS" : gUpdAuto ? "APPS" : "ASK";
+	case M_BATRST: {                     /* the voltage that reads 100 % now: "FULL 8.2V" */
+		uint8_t t = (uint8_t)((uint32_t)BATTERY_Full() * 435u / 1000u);
+
+		copy_text(b, "FULL 0.0V", 10);
+		b[5] = (char)('0' + t / 10u);
+		b[7] = (char)('0' + t % 10u);
+		return b;
+	}
 	default:        return "";
 	}
 }
@@ -1930,7 +1942,7 @@ static void draw_menu(void)
 			int id = sec_item(s_menu_sec, m.top + r);
 			m.name[r] = menu_name(id);
 			m.num[r] = (uint8_t)(first + m.top + r);
-			m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST;
+			m.hidden[r] = id == M_REGION || id == M_TXLOCK || id == M_PCINST || id == M_BATRST;
 		}
 		m.value = menu_value(s_menu_sel, b);
 		if (s_menu_sel >= M_APP0 && menu_app(s_menu_sel)) {   /* the version, small */
@@ -1945,7 +1957,11 @@ static void draw_menu(void)
 			} else if (!mod)
 				m.note = VERSION_Show();
 		}
-		if (s_menu_del) {
+		if (s_menu_rst) {
+			m.value = "RESET?";
+			m.note = "MENU YES   EXIT NO";
+			m.warn = true;
+		} else if (s_menu_del) {
 			m.value = "DELETE?";
 			m.note = "MENU YES   EXIT NO";
 			m.warn = true;
@@ -1965,7 +1981,7 @@ static void draw_menu(void)
 			UI_MenuDraw(&m, s_redraw);
 			return;
 		}
-		m.corner_warn |= s_menu_sel == M_REGION || s_menu_sel == M_TXLOCK || s_menu_sel == M_PCINST;
+		m.corner_warn |= s_menu_sel == M_REGION || s_menu_sel == M_TXLOCK || s_menu_sel == M_PCINST || s_menu_sel == M_BATRST;
 	}
 	p = m.corner;
 	if (s_menu_num_len) {                /* the number being typed */
@@ -2002,7 +2018,7 @@ static void go(Screen_t s)
 		s_menu_sec = -1;                 /* the menu opens at its first page */
 		s_menu_num_len = 0;
 	}
-	s_menu_del = false;
+	s_menu_del = s_menu_rst = false;
 	s_menu_say = 0;
 	s_screen = s;
 	s_redraw = true;
@@ -3312,6 +3328,9 @@ static void menu_enter(void)
 	case M_BTNMAP:
 		menu_open(SEC_MAP, M_EQ_PRESS);
 		return;
+	case M_BATRST:
+		s_menu_rst = true;
+		return;
 	case M_SLEEPNOW:
 		s_sleep_now = true;              /* sleep_tick sleeps once MENU is let go */
 		go(SCREEN_MAIN);
@@ -3481,11 +3500,65 @@ static void menu_delete(void)
 	s_redraw = true;
 }
 
+/* Learned full-battery voltage, compatible with PR #94's BATT CAL record. */
+#define BATT_REC (MODE_REC + 32u)
+
+static void batcal_load(void)
+{
+	uint8_t r[4];
+
+	EXTFLASH_Read(BATT_REC, r, sizeof r);
+	if (r[0] == 'B' && r[3] == 'C' && r[2] == (uint8_t)~r[1])
+		(void)BATTERY_SetFull(r[1]);
+}
+
+/* Only a confirmed increase writes flash. If it fails, qualify the increase again before retrying. */
+static void batcal_save(uint8_t before)
+{
+#if SETTINGS_ENABLE_SAVE
+	uint8_t raw = BATTERY_Full();
+
+	if (gAppsFlashOk && raw != before) {
+		uint8_t r[CHANNEL_SIZE] = { 'B', raw, (uint8_t)~raw, 'C' };
+
+		if (STORE_Put(BATT_REC, r))
+			(void)BATTERY_SetFull(before);
+	}
+#else
+	(void)before;
+#endif
+}
+
+static void batcal_reset(void)
+{
+	if (KEYBOARD_Poll() == KEY_INVALID) {    /* a key pressed over the link does not count */
+		RADIO_Beep(400, 120);
+		return;
+	}
+	(void)BATTERY_SetFull(0);
+	s_menu_say = "RESET";
+#if SETTINGS_ENABLE_SAVE
+	{
+		uint8_t r[CHANNEL_SIZE] = { 0 };
+
+		if (!gAppsFlashOk || STORE_Put(BATT_REC, r))
+			s_menu_say = "NOT KEPT";
+	}
+#endif
+}
+
 static void key_menu(KEY_Code_t k)
 {
 	int d = KEY_Digit(k);
 
 	s_menu_say = 0;
+	if (s_menu_rst) {
+		s_menu_rst = false;
+		if (k == KEY_ACT_MENU)
+			batcal_reset();
+		menu_show();
+		return;
+	}
 	if (s_menu_del) {
 		s_menu_del = false;
 		if (k == KEY_ACT_MENU)
@@ -4316,8 +4389,10 @@ void APP_Init(void)
 	SHELF_Init();
 	MODULES_Reshelve();
 	gAppsFlashOk = s_xf_ok;
-	if (gAppsFlashOk)
+	if (gAppsFlashOk) {
 		mode_load();
+		batcal_load();
+	}
 	if (s_xf_ok) {
 		uint8_t *cal = gScratch;         /* copied by CALIB_Set; nothing has the scratch RAM yet at power-on */
 		EXTFLASH_Read(CALIB_ADDR, cal, CALIB_LEN);
@@ -5633,9 +5708,11 @@ void APP_Tick(void)
 		BATTERY_Set(sum == 0xFFFFFFFFu ? 0xFFFF : (uint16_t)(sum / 32u));
 		/* what draws current: while a station is heard or an app plays it changes all the time */
 		bool was = BATTERY_Charging();
+		uint8_t full = BATTERY_Full();
 		BATTERY_Watch(sum, s_asleep || s_app || RADIO_State() == RADIO_RX_OPEN ? 0
 		              : 1u | (uint32_t)RADIO_State() << 1 | (uint32_t)s_light_on << 5 | (uint32_t)s_lamp_mode << 6 | (uint32_t)SCAN_Active() << 8
 		                | (uint32_t)s_screen << 9);
+		batcal_save(full);
 		if (BATTERY_Charging() && !was)
 			light_wake();
 		flat_tick();
@@ -5928,7 +6005,7 @@ static bool is_setting(int id)           /* a menu row that is a value to change
 #if KEYTEST_ENABLE
 	case M_KEYTEST:
 #endif
-	case M_PCINST: case M_ZONE:          /* not over the link */
+	case M_PCINST: case M_BATRST: case M_ZONE:   /* not over the link */
 		return false;
 	case M_NAME:
 		return SETTINGS_ENABLE_SAVE && s_xf_ok;

@@ -30,5 +30,10 @@ bool    BATTERY_Charging(void);
 void    BATTERY_Slept(void);
 bool    BATTERY_WatchSleep(uint32_t sum16);
 uint8_t BATTERY_Percent(void);            /* 0..100 from the calibrated thresholds (battery.c) */
+/* Full voltage starts at about 7.7 V and rises after 60 seconds above it at a steady awake load.
+ * The lowest reading in that interval is kept. TX recovery and sleep do not count. app.c saves increases.
+ * SetFull restores the saved eight-bit ADC value (177..202); 0 resets the default, invalid values return false. */
+bool    BATTERY_SetFull(uint8_t raw);
+uint8_t BATTERY_Full(void);
 
 #endif

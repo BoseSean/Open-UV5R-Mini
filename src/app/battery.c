@@ -46,6 +46,48 @@ uint16_t BATTERY_Millivolts(void)
 	return s_raw ? (uint16_t)((uint32_t)s_acc * 435u / 160u) : 0;
 }
 
+static uint8_t s_full_raw;       /* learned full voltage; 0 uses FULL_MIN */
+static uint8_t s_full_candidate, s_full_seconds;
+
+#define FULL_MIN  177u           /* 7.7 V: 3.85 V a cell. Lower is not a charged battery, and would hide an empty one */
+#define FULL_MAX  202u           /* 8.8 V */
+#define FULL_HOLD_SECONDS 60u    /* one-second watch intervals; keep within 1..255 */
+
+bool BATTERY_SetFull(uint8_t raw)
+{
+	if (raw && (raw < FULL_MIN || raw > FULL_MAX))
+		return false;
+	s_full_raw = raw;
+	s_full_candidate = 0;
+	return true;
+}
+
+uint8_t BATTERY_Full(void) { return s_full_raw ? s_full_raw : FULL_MIN; }
+
+/* Keep the lowest whole ADC step seen throughout the interval. A last-second peak must not become full.
+ * No sample buffer or clock: BATTERY_Watch already runs once a second. The first sample starts the interval. */
+static void full_watch(uint32_t sum32)
+{
+	uint32_t raw = sum32 / 128u;     /* 32 ten-bit readings -> one eight-bit step, rounded down */
+
+	if (raw <= BATTERY_Full() || raw > FULL_MAX) {
+		s_full_candidate = 0;
+		return;
+	}
+	if (!s_full_candidate) {
+		s_full_candidate = (uint8_t)raw;
+		s_full_seconds = 0;
+		return;
+	}
+	if (raw < s_full_candidate)
+		s_full_candidate = (uint8_t)raw;
+	if (++s_full_seconds >= FULL_HOLD_SECONDS)
+		(void)BATTERY_SetFull(s_full_candidate);
+}
+
+/* a step under what was read counts as full too, so it reads 100 % through the usual ripple */
+static int32_t full_acc(void) { return ((int32_t)BATTERY_Full() - 1) * 16; }
+
 /* Percent. With the radio's calibration: from its battery thresholds, so it agrees with the bars. The first
  * threshold is 0 % and the fifth 100 % (stock counts 5 passed as full, 4 bars; the sixth, 8.9 V on Sean's radio, is
  * only reached on the charger), 25 % between each, straight lines in 1/16 steps. On a radio (2026-11-24) the
@@ -63,6 +105,12 @@ uint8_t BATTERY_Percent(void)
 		int32_t t[5];
 		for (uint16_t i = 0; i < 5; i++)
 			t[i] = (int32_t)CALIB_Byte((uint16_t)(0x200 + i)) * 16;
+		if (full_acc() > t[0] && t[4] > t[0]) {    /* the steps between move with the full one */
+			int32_t f = full_acc(), was = t[4] - t[0];
+
+			for (uint16_t i = 1; i < 5; i++)
+				t[i] = t[0] + (t[i] - t[0]) * (f - t[0]) / was;
+		}
 		if (s_acc <= t[0])
 			return 0;
 		for (unsigned i = 1; i < 5; i++)
@@ -70,6 +118,8 @@ uint8_t BATTERY_Percent(void)
 				return (uint8_t)(25 * (i - 1) + (s_acc - t[i - 1]) * 25 / (t[i] - t[i - 1]));
 		return 100;
 	}
+	/* the curve stretched: full reads as MV[0] a cell */
+	mv = (uint16_t)((uint32_t)mv * (2u * MV[0]) / ((uint32_t)full_acc() * 435u / 160u));
 	if (mv > 5000u)
 		mv /= 2u;                        /* two cells */
 	if (mv >= MV[0])
@@ -118,7 +168,7 @@ static void start(int16_t mv)
 		s_charging = true;
 }
 
-void BATTERY_Sagged(void)   { s_rest = 300; s_peak_load = 0; }
+void BATTERY_Sagged(void)   { s_rest = 300; s_peak_load = 0; s_full_candidate = 0; }
 
 static void push(int16_t *a, uint8_t *n, uint8_t max, int16_t v)
 {
@@ -139,12 +189,17 @@ void BATTERY_Watch(uint32_t sum32, uint32_t load)
 		s_load = load;
 		s_still = 0;
 		s_mvs = s_longs = 0;
+		s_full_candidate = 0;
 		return;
 	}
 	if (s_still < 0xFFFFu)
 		s_still++;
 	if (s_still < 4)                     /* it has only just changed */
 		return;
+	if (s_rest || s_charging)            /* the charger holds the voltage up: learn the battery's own */
+		s_full_candidate = 0;
+	else
+		full_watch(sum32);
 	if (!s_started)
 		start(mv);
 	keep(mv);
@@ -189,6 +244,7 @@ static uint8_t s_dozes, s_settle;
 
 void BATTERY_Slept(void)
 {
+	s_full_candidate = 0;
 	s_dozes = 0;
 	s_settle = 20;                       /* 2 s: the screen has only just gone off */
 }
