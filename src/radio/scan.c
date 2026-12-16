@@ -18,6 +18,7 @@ void SCAN_Start(int dir, ScanResume_t mode, uint16_t tick_ms)
 	s_dwell = SCAN_DWELL_MS;
 }
 
+void SCAN_SetDir(int dir) { s_dir = dir < 0 ? -1 : 1; }
 void SCAN_SetTick(uint16_t tick_ms) { s_tick = tick_ms ? tick_ms : 1u; }
 void SCAN_Stop(void) { s_on = s_hold = false; }
 bool SCAN_Active(void) { return s_on; }

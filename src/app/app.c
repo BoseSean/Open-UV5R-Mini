@@ -2370,6 +2370,9 @@ static void scan_progress(UiMain_t *v)
 		copy_text(v->side[v->active].label, s_mr ? "MEMORY" : "VFO", sizeof v->side[0].label);
 }
 
+static uint32_t s_scan_from;             /* where the scan started: frequency, and channel (-1 in VFO mode) */
+static int      s_scan_from_ch = -1;
+
 /* the next frequency or channel into gVfo; false: there is none (the scan is over) */
 static bool scan_next(void)
 {
@@ -2395,6 +2398,12 @@ static bool scan_next(void)
 	}
 	uint32_t lo, hi, st = RADIO_Steps[gVfo.step], f;
 	scan_range(&lo, &hi);
+	/* Started outside the scan range: go on from there instead, through the part of receive it is in (Sean,
+	 * 2026-12-16: a scan from 133.350 jumped to 400 MHz and looked like it was following the memory channels). */
+	if (s_scan_from < lo || s_scan_from > hi) {
+		lo = s_scan_from > FREQ_GAP_LO ? FREQ_GAP_HI : FREQ_MIN;
+		hi = s_scan_from > FREQ_GAP_LO ? FREQ_MAX : FREQ_GAP_LO;
+	}
 	f = gVfo.freq - gVfo.freq % st;
 	f = SCAN_Dir() > 0 ? f + st : f - st;
 	if (f < lo || f > hi || gVfo.freq < lo || gVfo.freq > hi)
@@ -2465,9 +2474,6 @@ static void temp_skip(void)
 	scan_hop();
 	note("SKIPPED (1 UNDOES)", COLOR_INFO);
 }
-
-static uint32_t s_scan_from;             /* where the scan started: frequency, and channel (-1 in VFO mode) */
-static int      s_scan_from_ch = -1;
 
 static void scan_start(int dir)
 {
@@ -2602,9 +2608,16 @@ static void key_main(KEY_Code_t k)
 		tscan_stop();
 		return;
 	}
-	if (SCAN_Active()) {                 /* any key ends the scan; UP/DOWN turn it round */
-		if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
-			scan_start(k == KEY_ACT_UP ? +1 : -1);
+	if (SCAN_Active()) {                 /* any key ends the scan; UP/DOWN go on that way */
+		if (k == KEY_ACT_UP || k == KEY_ACT_DOWN) {
+			/* also from a signal it stopped on: off it without the skip list (0 is the skip). A new start stayed
+			 * there and stopped on the same signal (issue 105; the fix is cvhviz's, from pull request 101). */
+			SCAN_SetDir(k == KEY_ACT_UP ? +1 : -1);
+			if (SCAN_Holding()) {
+				SCAN_Skip();
+				scan_hop();
+			}
+		}
 		else if (k == KEY_0) {           /* same action as a mapped side button */
 			temp_skip();
 		} else if (k == KEY_1) {
@@ -3909,6 +3922,7 @@ static const char HELP_MAIN[] =
 	"#  F\n"
 	"*  W/N\n"
 	"WHILE SCANNING:\n"
+	"UP/DN  GO ON THAT WAY\n"
 	"0  SKIP\n"
 	"1  UNSKIP\n"
 	"AFTER F:\n"

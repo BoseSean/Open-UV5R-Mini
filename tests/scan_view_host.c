@@ -25,6 +25,7 @@ void RADIO_Beep(uint16_t f, uint16_t ms) { (void)f; (void)ms; beeps++; }
 static void scan_range(uint32_t *lo, uint32_t *hi) { *lo = 14500000; *hi = 14600000; }
 static bool skipped(uint32_t f) { (void)f; return false; }
 static void vfo_retune(uint32_t f) { gVfo.freq = f; }
+static uint32_t s_scan_from = 14500000;   /* the scan started inside the range */
 static void copy_text(char *d, const char *s, unsigned n) { snprintf(d, n, "%s", s); }
 uint32_t SYSTEM_Ms(void) { return now; }
 RadioState_t RADIO_State(void) { return state; }

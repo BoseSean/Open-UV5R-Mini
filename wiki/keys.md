@@ -65,7 +65,7 @@ TEMP SKIP in SYSTEM → BUTTON MAP assigns the same action to `= PRESS`, `= DOUB
 There are 10 shared slots: a timed memory-channel skip or session VFO skip uses one; a timed VFO skip uses two.
 Session memory-channel skips use no slots. A full list reports SKIP LIST FULL.
 `EXIT` stops the scan and goes back where it started. Other ordinary keypad keys stop it on what it found.
-`UP` and `DOWN` turn the scan round. Skips survive stopping and restarting a scan.
+`UP` and `DOWN` make the scan go on that way, also from a signal it has stopped on. Skips survive stopping and restarting a scan.
 
 ## The key help page
 

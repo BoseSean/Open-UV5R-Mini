@@ -55,7 +55,8 @@ main screen then shows the stations it hears.
 Zones are groups of channels, set up in the web page's [CPS](computer.md). A channel typed by number still
 works from outside the zone. The line under the channel shows its number and the zone's name.
 
-The scan range is 400 to 470 MHz until you change it. The scan stays inside 18 to 660 MHz.
+The scan range is 400 to 470 MHz until you change it. The range stays inside 18 to 660 MHz. A VFO scan started on a frequency
+outside the range goes on from that frequency instead, through 18 to 660 MHz, or through 840 to 1300 MHz from there.
 
 ## TRANSMIT
 
