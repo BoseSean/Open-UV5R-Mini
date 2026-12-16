@@ -577,3 +577,11 @@ body.cps-link #s-rows, body.cps-link #boot, body.cps-link #fh { opacity: .5; poi
   main.wide #p-tools .msg, main.wide #p-tools p { margin: .2rem 0; font-size: .85rem; }
   main.wide .cps-tablebox { height: clamp(22rem, calc(100vh - 8rem), 70rem); }
 }
+
+/* leaving the site (lib/appinfo.js) */
+dialog.leaving { max-width: min(30rem, calc(100vw - 2rem)); padding: 1.25rem; border: 1px solid var(--rule); border-radius: 6px;
+  background: var(--surface); color: var(--ink); }
+dialog.leaving::backdrop { background: rgb(0 0 0 / .6); }
+dialog.leaving h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+.leaving-url { overflow-wrap: anywhere; font-family: monospace; border: 1px solid var(--rule); border-radius: 3px; padding: .5rem; }
+.leaving-acts { display: flex; justify-content: flex-end; gap: .5rem; }

@@ -1058,4 +1058,4 @@ sector or write range is needed. Only the preference is saved. Exclusions and ti
 
 ### App card links
 
-Descriptions and warnings accept inline `[label](https://example.com/)` links. The card renderer creates text nodes and HTTPS anchors, without parsing HTML. Invalid links remain plain text. Links open in a new tab with `noopener noreferrer`.
+Descriptions and warnings accept inline `[label](https://example.com/)` links. The card renderer creates text nodes and HTTPS anchors, without parsing HTML. Invalid links remain plain text. Clicking one asks first, showing the full address; it then opens in a new tab with `noopener noreferrer`.
