@@ -25,6 +25,8 @@ One radio and one person is what "on a radio" means so far. Treat even those as 
 | Zones | [[pc]] | Groups of channels, set up in the web page's CPS, one chosen per side |
 | MIC GAIN and a microphone meter | [[have]] | What is sent, and a level bar while transmitting |
 | AWAKE LED and the sleep flash | [[have]] | Red flash asleep, optional green flash awake |
+| Screen BRIGHTNESS setting | [[have]] | 100, 50, 25 and 10 %; fades out at the timeout and at switch-off |
+| Light brightness for apps | [[have]] | Screen, flashlight and green LED; the red LED is on or off |
 | Dual watch | [[have]] | The second side is checked while the first is quiet |
 | Broadcast FM in the VFO | [[have]] | 87.5 to 108 MHz plays through the radio's own FM receiver, with RDS |
 | Broadcast FM app | [[have]] | Presets, RDS, seek |

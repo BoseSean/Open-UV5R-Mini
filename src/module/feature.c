@@ -95,6 +95,7 @@ static const LightFeature_t LIGHT_FEATURE = {
 	.flashlight = LIGHT_Flashlight,
 	.backlight = LIGHT_Backlight,
 	.led = LIGHT_Led,
+	.level = LIGHT_Level,
 };
 
 /* One app opens another (app/launch.c). */

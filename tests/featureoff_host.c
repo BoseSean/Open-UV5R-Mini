@@ -78,6 +78,7 @@ bool UFONT_SlotInfo(unsigned slot, char name[17], uint8_t *w, uint8_t *h)
 void LIGHT_Flashlight(bool on) { (void)on; }
 void LIGHT_Backlight(bool on) { (void)on; }
 void LIGHT_Led(bool red, bool green) { (void)red; (void)green; }
+void LIGHT_Level(uint8_t light, uint8_t percent) { (void)light; (void)percent; }
 
 
 

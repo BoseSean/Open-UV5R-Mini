@@ -91,15 +91,20 @@ typedef struct {
 } LaunchFeature_t;
 
 /* app/light.h */
-#define LIGHT_FEATURE_REV 1u
+#define LIGHT_SCREEN     0u
+#define LIGHT_FLASHLIGHT 1u
+#define LIGHT_RED        2u
+#define LIGHT_GREEN      3u
+#define LIGHT_FEATURE_REV 2u
 /* SYS_Feature(SYS_FEATURE_LIGHT, LIGHT_FEATURE_REV). Size first, then the revision; members are only added at the
  * end. The table is the open app's: a background app's tick gets the same calls, but the core may reset them. */
 typedef struct {
 	uint16_t size;
 	uint16_t rev;
 	void (*flashlight)(bool on);       /* PB6, the LAMP light: on or off */
-	void (*backlight)(bool on);        /* PB7, the LCD light: on or off (no brightness) */
+	void (*backlight)(bool on);        /* PB7, the LCD light: on or off (level() for brightness) */
 	void (*led)(bool red, bool green); /* PR0 and PB9: red and green, each on or off */
+	void (*level)(uint8_t light, uint8_t percent); /* LIGHT_*, 0 off to 100 full (revision 2) */
 } LightFeature_t;
 
 /* app/memory.h */

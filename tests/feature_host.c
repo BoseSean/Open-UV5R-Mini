@@ -91,6 +91,7 @@ static bool s_lamp, s_back, s_red, s_green;
 void LIGHT_Flashlight(bool on) { s_lamp = on; }
 void LIGHT_Backlight(bool on) { s_back = on; }
 void LIGHT_Led(bool red, bool green) { s_red = red; s_green = green; }
+void LIGHT_Level(uint8_t light, uint8_t percent) { (void)light; (void)percent; }
 
 
                       /* the app the feature is open for */

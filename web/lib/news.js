@@ -2,6 +2,8 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-16T12:00:00Z', text: 'Apps can dim the screen, flashlight and green LED' },
+  { at: '2026-12-16T11:00:00Z', text: 'Screen BRIGHTNESS setting' },
   { at: '2026-12-16T10:00:00Z', text: 'Battery percent learns its full voltage automatically' },
   { at: '2026-12-16T09:00:00Z', text: 'Fixed: squelch 0 on dual watch; squelch of channels' },
   { at: '2026-12-16T01:00:00Z', text: 'A build for V1.0 radios that came with V0.26' },

@@ -96,7 +96,8 @@ start. Then the Bluetooth apps. [Bluetooth](bluetooth.md) has the detail.
 | VOLUME | 0 to 15 | The receiver's audio level |
 | MIC GAIN | -15 to +15 | How loud your voice is sent. 0 is the radio's calibrated level, and a step is about 0.5 dB |
 | BEEP | ON, OFF | The key beep |
-| BACKLIGHT | ALWAYS, 5S, 10S, 15S, 20S | The first key press only lights the screen |
+| BACKLIGHT | ALWAYS, 5S, 10S, 15S, 20S | The first key press only lights the screen. When the time is up, and at switch-off, the light dims out over 3/4 s |
+| BRIGHTNESS | 100 %, 50 %, 25 %, 10 % | How bright the screen's light is. Apps can set their own while they are open |
 | SHOW A AS | NAME, FREQ, NUMBER | What side A shows for a channel |
 | SHOW B AS | NAME, FREQ, NUMBER | The same for side B |
 | BATTERY | ICON, PERCENT, VOLTS | What the status bar shows |

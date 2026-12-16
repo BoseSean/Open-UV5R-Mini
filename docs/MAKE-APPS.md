@@ -315,8 +315,9 @@ The full behaviour of a table is under [Features an app can do without](#feature
 | `store` | `load` | how many bytes were read into `buf` from `key`; 0: nothing there or refused | `uint32_t kept; st->load(0x4B455953u, &kept, sizeof kept);` |
 | `store` | `save` | how many bytes were written; 0: refused. The open app only, at most one save every 5 s | `st->save(0x4B455953u, &kept, sizeof kept);` |
 | `light` | `flashlight` | on or off: PB6, the LAMP light | `light->flashlight(true);` |
-| `light` | `backlight` | on or off: PB7, the LCD light; no brightness | `light->backlight(false);` |
+| `light` | `backlight` | on or off: PB7, the LCD light | `light->backlight(false);` |
 | `light` | `led` | red and green, each on or off (PR0, PB9) | `light->led(true, true);` |
+| `light` | `level` | brightness 0 to 100 of `LIGHT_SCREEN`, `LIGHT_FLASHLIGHT`, `LIGHT_GREEN`; `LIGHT_RED` is on or off. Revision 2: check `size` | `light->level(LIGHT_GREEN, 25);` |
 | `zone` | `get` | the side's zone (0 is A, 1 is B): 0 all channels, 1 to the count; 0 if the side is neither | `unsigned z = zone->get(0);` |
 | `zone` | `set` | the selected side into that zone; false, and nothing changed, when there are no zones, the side shows a VFO, the number is past the count, or the zone has no filled channel | `zone->set(z);` |
 | `theme` | `get` | the color of one role, `THEME_BG` to `THEME_WARN`, in the order of the `COLOR_*` macros; 0 for a role that is not there | `uint16_t bg = theme->get(THEME_BG);` |
@@ -486,11 +487,33 @@ the radio ends the app's pin, stream and clock at once (`IO_LinkTaken`). `web/ex
 
 ### Lights
 
-The lights feature is **direct control of the radio's three lights**: the flashlight (PB6, the LAMP light), the LCD
+The lights feature is **direct control of the radio's lights**: the flashlight (PB6, the LAMP light), the LCD
 backlight (PB7) and the two LEDs (red PR0, green PB9), through `SYS_FEATURE_LIGHT` (`LightFeature_t`). `flashlight(on)`
-and `backlight(on)` each switch one on or off, and `led(red, green)` sets both LEDs in one call. **The backlight has no
-brightness or dimming:** PB7 is a plain GPIO, and no PWM pin is known on this board (`docs/ROADMAP.md` 2.6); a later
-revision of the table can add a level member if a person measures one.
+and `backlight(on)` each switch one on or off, and `led(red, green)` sets both LEDs in one call.
+
+Revision 2 adds `level(light, percent)`, 0 (off) to 100 (full):
+
+| `light` | Dimming |
+| --- | --- |
+| `LIGHT_SCREEN` | yes, in place of the BRIGHTNESS setting until the app closes |
+| `LIGHT_FLASHLIGHT` | yes |
+| `LIGHT_GREEN` | yes |
+| `LIGHT_RED` | no: any level above 0 is full |
+
+Ask for revision 1 and check `size` before calling `level`, so the app still runs on a system without it:
+
+```c
+#include <stddef.h>
+#include "app/light.h"
+
+const LightFeature_t *l = (const LightFeature_t *)SYS_Feature(SYS_FEATURE_LIGHT, 1);
+if (l && l->size >= offsetof(LightFeature_t, level) + sizeof l->level)
+	l->level(LIGHT_GREEN, 25);
+```
+
+A dimmed light stays at its level until the app changes it or closes, even when the radio writes to it. The flashlight and
+green LED dim on one NRF radio (2026-12-16).
+
 The radio drives the LEDs itself too — red while transmitting, green while the squelch is open — so it can write them
 back while an app holds one; set them again when it matters (FKEY does it every tick while the key is down).
 `LIGHT_Reset` is the core's: when the app goes (EXIT, eviction, a call, sleep, the power switch) the flashlight and
