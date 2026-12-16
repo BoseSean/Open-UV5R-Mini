@@ -173,6 +173,12 @@ ST7735S_Cmd(0x3A); Data(0x05);                       // COLMOD: 16-bit RGB565
 ST7735S_Cmd(0x29);                                   // DISPON
 ```
 
+## Scan progress bookkeeping
+
+The scanner caches zone membership in RAM at start and on explicit edits, avoiding per-hop zone
+flash reads. Display progress is an eligible-list ordinal, not a new receiver measurement or RF timer.
+No storage layout or register change is involved. See `SCAN-DISPLAY.md`.
+
 ## Keypad: 4×4 matrix plus 4 direct keys
 
 `sub_01E46C8C` is `KEYBOARD_Poll()`, the same scheme as the UV-K5's `keyboard.c`:

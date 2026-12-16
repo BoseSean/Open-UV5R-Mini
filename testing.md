@@ -596,6 +596,26 @@ Needs a zone table in the radio (MM9PDY's MMZ1 format, written over the programm
 - [ ] Sorting the channel list and writing: each channel keeps its zones
 - [ ] A phone at 360 px: the zone list and its channel ticks fit, and the page does not scroll sideways
 
+## Scan display and progress
+
+Matched SDK builds against upstream `216d599` used the same compiler, options and build identifier
+for each target. System sizes in bytes exclude installed apps.
+
+| Target | Upstream | This branch | Increase | Free of 311,296 B |
+| --- | ---: | ---: | ---: | ---: |
+| nrf | 219,684 | 221,060 | +1,376 | 90,236 |
+| nrfb-debug | 220,356 | 221,540 | +1,184 | 89,756 |
+
+Ordinary BSS grows by 136 B; RAM2 and other allocated RAM sections are unchanged. Production selection/
+progress/cadence tests pass with ASan/UBSan, including zones/fallback, skips/expiry/undo, both directions,
+999 slots, VFO and clock wrap. The real renderer passes pixel bounds and full/incremental comparisons
+for the three display modes, both sides, single/dual layouts and receive/hold/TX/entry transitions.
+Preview screenshots are under `docs/scan-display/`. This upstream-font branch has not been flashed.
+A related UI+ version boots on one NRF, but perceived motion and throughput still need hardware review.
+
+Full `make check` passed on Linux. The earlier native macOS run stopped at Clang's ELF section
+error in `appdata.c`. No update/core, storage layout, channel ABI or font asset changes.
+
 ## Microphone meter (main screen)
 
 - [ ] Holding PTT and speaking: a bar of 12 segments (green, yellow, red) moves at the right of the bottom line, beside "TX 0:42" on the left

@@ -17,6 +17,7 @@ person tried it on one; everything else is tested on the PC or in the emulator o
 | Install and recovery | cable update mode at 9600, both ways (1.4, 1.6); the web flasher, stock to ours (6.8); ROM rescue through the `G M P` pads (1.8) | rescue from MENU → ABOUT `*` (1.7); flashing stock or your own file from the page (6.8) |
 | Updates in parts | layout 3, apps and system updates into the running radio (1.10) | the external flash for apps (6.14) |
 | Everyday radio | receive and transmit, channels, menu, squelch, tones, power-on picture, dual watch, sleep, waking for the charger | scanning, CHIRP over the cable (5.3), USB and AM FIX (3.6) |
+| Scan progress display | | Scan progress uses the selected display mode and real eligible-list position. See [scan-display behavior](SCAN-DISPLAY.md). |
 | FM broadcast | FM RADIO (3.9), RDS, weakly (3.10), broadcast FM in the VFO (3.13), FM transmit into a dummy load (3.11, off by default) | |
 | Apps | SPECTRUM, SIGNAL METER, CHANNELS, SNAKE, SYSTEM INFO, BREAKOUT, BITCHAT; SUB-GHZ sees remotes but can't decode them (3.15) | APRS (3.14), FREQ COPY (3.16), MORSE (3.18), TEXT (3.19), most others |
 | Bluetooth | BLE SCAN, BT BEACON, BT INFO; with a PC: pairing, the remote control, app installs; BITCHAT's public chat with a phone | the remote with a phone, BT CHIRP, FIND HUB, BITCHAT's private chats |

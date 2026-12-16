@@ -57,6 +57,7 @@ typedef struct {
 	uint8_t  mic;           /* microphone meter while transmitting: 0 = none, else 1 + the segments lit (0..UI_MIC_SEGS) */
 	char     bottom[22];
 	uint16_t bottom_color;
+	uint16_t scan_pos, scan_total;
 } UiMain_t;
 
 /* Draw what differs from the last call; full = everything (after another screen was shown). */

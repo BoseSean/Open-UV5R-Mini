@@ -645,7 +645,11 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 				*q++ = *d3++;
 			*q++ = ' ';
 			ZONES_Name(zone_of(n) - 1u, z);
-			copy_text(q, z, (unsigned)(sizeof u->label - (unsigned)(q - u->label)));
+			if (n == s_active && SCAN_Active() && !SCAN_Holding() && RADIO_State() != RADIO_RX_OPEN
+			    && RADIO_State() != RADIO_TX && !s_entry_len)
+				copy_text(u->label, z, sizeof u->label);
+			else
+				copy_text(q, z, (unsigned)(sizeof u->label - (unsigned)(q - u->label)));
 		}
 	}
 	u->am = vf->mod == MOD_USB ? 2 : vf->mod == MOD_AM || (vf->mod == MOD_AUTO && vf->freq >= 10800000u && vf->freq < 13600000u);
@@ -814,6 +818,9 @@ static void status_fill(void)
 	timer_text(v);
 }
 
+static void scan_progress(UiMain_t *v);
+static void scan_map(void);
+
 static void main_view(UiMain_t *v)
 {
 	uint8_t other = (uint8_t)(s_active ^ 1u), tuned = (uint8_t)(s_active ^ (s_peek ? 1u : 0u));
@@ -860,6 +867,7 @@ static void main_view(UiMain_t *v)
 	v->single = s_one && !gStock.raw[SET_DUAL_WATCH];
 	v->scan = SCAN_Active() || SCAN_Holding();
 	v->scan_hold = SCAN_Holding();
+	scan_progress(v);
 	v->lamp = s_lamp_mode != 0;
 	v->strobe = s_lamp_mode == 2;
 	v->warning = !CALIB_Present();
@@ -948,6 +956,20 @@ static void main_view(UiMain_t *v)
 			v->mic = (uint8_t)(1u + (lit > UI_MIC_SEGS ? UI_MIC_SEGS : lit));
 		}
 	}
+}
+
+/* Sweep and silent candidate checks share one wall-clock cadence. RX, hold, TX, scan start/stop
+ * and full redraws bypass it. Reuse the old two-byte draw timer; wrap is unsigned. */
+static bool main_draw_due(void)
+{
+	static uint16_t drawn_at;
+	uint16_t now = (uint16_t)SYSTEM_Ms();
+	bool scanning = SCAN_Active() && !SCAN_Holding() && RADIO_State() != RADIO_RX_OPEN && RADIO_State() != RADIO_TX;
+	bool was = s_view.scan && !s_view.scan_hold && s_view.side[s_view.active].state == UI_STATE_IDLE;
+	if (scanning && was && !s_redraw && (uint16_t)(now - drawn_at) < 100u)
+		return false;
+	drawn_at = now;
+	return true;
 }
 
 static void draw_main(void)
@@ -1714,6 +1736,7 @@ static void zone_apply(unsigned z)
 	s_zone[s_active] = (uint8_t)z;
 	if (z && !ZONES_Has(z - 1u, (unsigned)s_ch))
 		channel_show(ZONES_Next(z - 1u, s_ch, +1));
+	if (s_mr && SCAN_Active()) scan_map();
 }
 
 static void menu_change(int i, int dir)
@@ -2110,6 +2133,7 @@ static bool memory_put(uint16_t n, const Channel_t *ch)
 			RADIO_Apply();
 		}
 	}
+	if (s_mr && SCAN_Active()) scan_map();
 	return true;
 #else
 	(void)n;
@@ -2266,6 +2290,10 @@ static void scan_range_set(bool low, uint32_t mhz)
 #define SWEEP_N 4
 static bool    s_sweep;                  /* looking from one to the next, the receiver held by RADIO_Probe* */
 static uint8_t s_scan_map[CHANNEL_COUNT / 8u + 1u] __attribute__((section(".ram2.scanmap")));
+/* Cache the zone's filled channels too: fallback and progress need no per-hop zone/flash reads.
+ * Ordinary RAM, not the nearly full RAM2 region. Rebuilt on scan start and explicit memory/zone/side changes. */
+static uint8_t s_scan_zone[CHANNEL_COUNT / 8u + 1u];
+static bool s_scan_fallback;
 static uint16_t s_scan_wait;             /* ms waited for a tone on a carrier */
 /* Session channel bitmap and a shared 10-slot pool for VFO skips / timed channels.
  * Keep map/f/n in the scan's hot path; timer work runs separately once a second. */
@@ -2303,14 +2331,43 @@ static void sweep_end(void)
 
 static void scan_map(void)
 {
+	unsigned z = zone_of(s_active);
+	s_scan_fallback = false;
 	for (unsigned n = 0; n < CHANNEL_COUNT; n++) {
 		Channel_t ch;
 		uint8_t bit = (uint8_t)(1u << (n & 7u));
-		if (CHANNEL_Load((uint16_t)n, &ch) && ch.scan)
-			s_scan_map[n >> 3] |= bit;
-		else
-			s_scan_map[n >> 3] = (uint8_t)(s_scan_map[n >> 3] & ~bit);
+		bool filled = CHANNEL_Load((uint16_t)n, &ch) && (!z || ZONES_Has(z - 1u, n));
+		s_scan_map[n >> 3] &= (uint8_t)~bit;
+		s_scan_zone[n >> 3] &= (uint8_t)~bit;
+		if (filled) {
+			s_scan_zone[n >> 3] |= bit;
+			if (ch.scan)
+				s_scan_map[n >> 3] |= bit;
+		}
 	}
+}
+
+/* Ordinal in the current eligible list, not an animation or a count of displayed frames.
+ * Called only on a display refresh; reads RAM, never the receiver or channel/zone flash. */
+static void scan_progress(UiMain_t *v)
+{
+	v->scan_pos = v->scan_total = 0;
+	if (!v->scan || v->scan_hold || v->side[v->active].state != UI_STATE_IDLE || v->entry[0])
+		return;
+	if (s_mr) {
+		const uint8_t *map = s_scan_fallback ? s_scan_zone : s_scan_map;
+		for (unsigned i = 0; i < sizeof s_scan_map; i++) {
+			unsigned bits = map[i] & (uint8_t)~s_skip.map[i];
+			for (unsigned bit = 0; bits; bit++, bits >>= 1) {
+				if (!(bits & 1u)) continue;
+				v->scan_total++;
+				if ((int)(i * 8u + bit) <= s_ch) v->scan_pos++;
+			}
+		}
+	}
+	/* The scan panel reserves its header for the complete zone name. Normal RX restores its usual label. */
+	if (!s_mr || !zone_of(s_active))
+		copy_text(v->side[v->active].label, s_mr ? "MEMORY" : "VFO", sizeof v->side[0].label);
 }
 
 /* the next frequency or channel into gVfo; false: there is none (the scan is over) */
@@ -2323,11 +2380,13 @@ static bool scan_next(void)
 			int n = s_ch;
 			for (unsigned i = 0; i < CHANNEL_COUNT; i++) {
 				n = (n + (int)CHANNEL_COUNT + SCAN_Dir()) % (int)CHANNEL_COUNT;
-				uint8_t want = pass ? 0xFFu : s_scan_map[n >> 3];
-				if (!((want & ~s_skip.map[n >> 3]) >> (n & 7) & 1u) || (z && !ZONES_Has(z - 1u, (unsigned)n)))
+				uint8_t want = pass ? s_scan_zone[n >> 3] : s_scan_map[n >> 3];
+				if (!((want & ~s_skip.map[n >> 3]) >> (n & 7) & 1u))
 					continue;
-				if ((!pass || CHANNEL_Filled((uint16_t)n)) && channel_set(n))
+				if (channel_set(n)) {
+					s_scan_fallback = pass != 0;
 					return true;
+				}
 			}
 		}
 		SCAN_Stop();                     /* no channel to scan */
@@ -4198,6 +4257,7 @@ static void side_load(uint8_t side)
 	for (int i = 0; i < 13; i++)
 		s_ch_name[i] = s->name[i];
 	RADIO_Apply();
+	if (s_mr && SCAN_Active()) scan_map();
 	changed();
 }
 
@@ -5430,8 +5490,10 @@ void APP_Tick(void)
 #endif
 		if (p == PROGRAM_IDLE)
 			MON_PUMP();
-		if (p == PROGRAM_DONE_WRITTEN)
+		if (p == PROGRAM_DONE_WRITTEN) {
 			start_from_stock();          /* new channels and settings */
+			if (s_mr && SCAN_Active()) scan_map();
+		}
 		if (p != PROGRAM_IDLE) {
 			if (s_paused) {              /* left for a call already */
 				s_app = 0;
@@ -5969,11 +6031,8 @@ void APP_Tick(void)
 	} else if (s_asleep)
 		;                                  /* the panel is off: nothing drawn */
 	else if (s_screen == SCREEN_MAIN && (!RF_SessionActive() || RF_ServiceDue(RF_SERVICE_DISPLAY))) {
-		static uint16_t drawn_ms;        /* while sweeping, the screen only now and then: it takes longer than a look */
-		if (!s_sweep || s_redraw || (drawn_ms = (uint16_t)(drawn_ms + APP_TICK_MS)) >= 80u) {
-			drawn_ms = 0;
+		if (main_draw_due())
 			draw_main();
-		}
 	} else if (s_redraw && s_screen == SCREEN_ABOUT)
 		draw_about();
 	else if (s_redraw && s_screen == SCREEN_HELP)
