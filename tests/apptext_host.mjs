@@ -5,7 +5,10 @@ const plain = 'Find nearby repeaters. <img src=x onerror=alert(1)>';
 assert.deepEqual(appText(plain), [plain]);
 const parts = appText('Get [Android](https://mini5r.repeater-scores.app/#phone), then [setup](https://mini5r.repeater-scores.app/).');
 assert.equal(parts[0], 'Get ');
-assert.deepEqual(parts[1], {tag:'a', href:'https://mini5r.repeater-scores.app/#phone', textContent:'Android', target:'_blank', rel:'noopener noreferrer'});
+const { onclick, onauxclick, ...link } = parts[1];
+assert.equal(typeof onclick, 'function');      // asks before leaving (leaving() in appinfo.js)
+assert.equal(onauxclick, onclick);
+assert.deepEqual(link, {tag:'a', href:'https://mini5r.repeater-scores.app/#phone', textContent:'Android', target:'_blank', rel:'noopener noreferrer'});
 assert.equal(parts[2], ', then ');
 assert.equal(parts[3].href, 'https://mini5r.repeater-scores.app/');
 assert.equal(parts[4], '.');
