@@ -316,7 +316,12 @@ async function buildSystem(sha = $('a-sysver').value) {
   const v = await loadVersion(BASE, index, sha, log);
   if (!split(v)) throw new Error('that version is from before updates in parts: it needs a full cable update');
   const old = await recall(have.sum);      // the switches this radio's system was built with, if this browser built it
-  const sw = { ...(old?.switches || {}) };
+  let sw = { ...(old?.switches || {}) };
+  if (!old && here()) {                     // built elsewhere: its name carries what differs from that version's defaults
+    const was = await loadVersion(BASE, index, here().sha, log);
+    const its = cfgSwitches(was.features, (/-c([0-9a-f]+)$/.exec(have.build || '') || [])[1]) || {};
+    sw = Object.fromEntries(Object.entries(its).filter(([k, x]) => x !== +was.features.find(f => f.name === k).default));
+  }
   for (const k of Object.keys(sw)) if (!v.features.some(f => f.name === k)) delete sw[k];
   const kind = kindOf();
   if (!kind) throw new Error('unknown kind of radio');

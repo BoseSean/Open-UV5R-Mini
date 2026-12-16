@@ -7,7 +7,7 @@ proves that the toolchain and `tools/mkufw.py` are right. It is not how our firm
 python tools/build_matching.py --toolchain E:/toolchains/pi32v2-llvm/bin --isa E:/pi32v2-isa
 ```
 
-You need `firmware/stock-nrf-v0.27.ufw`, MM9PDY's to-stock patch in `firmware/` ([BUILDING](BUILDING.md), section 2), the toolchain
+You need `firmware/stock-nrf-v0.27-hw1.7.ufw`, MM9PDY's to-stock patch in `firmware/` ([BUILDING](BUILDING.md), section 2), the toolchain
 and a pi32v2-isa checkout. It takes about 2 minutes and stops at the first step that doesn't match:
 
 | Step | Output | Check |

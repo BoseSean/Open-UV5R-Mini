@@ -3,7 +3,7 @@
 
   python tests/web_ufw_host.py [--app build/fw/firmware.bin]
 
-Needs node, firmware/stock-nrf-v0.27.ufw, firmware/stock-nrfb-v0.04.ufw and MM9PDY's two to-stock patches in
+Needs node, firmware/stock-nrf-v0.27-hw1.7.ufw, firmware/stock-nrfb-v0.04-hw1.7.ufw and MM9PDY's two to-stock patches in
 firmware/, and both built apps (make, make nrfb). Checks, for each kind of radio: the JS result is byte for byte what tools/mkufw.py makes, tools/ufwcheck.py passes it, the
 JS patch result equals tools/ufwpatch.py's, and the JS refuses the other kind's files and an app without an update mode.
 """
@@ -25,14 +25,15 @@ def main():
     ap.add_argument('--app')
     a = ap.parse_args()
     fw = os.path.join(a.root, 'firmware')
-    stock = os.path.join(fw, 'stock-nrf-v0.27.ufw')
+    stock = os.path.join(fw, 'stock-nrf-v0.27-hw1.7.ufw')
     fws = lambda *n: os.path.join(fw, *n)
     b = os.path.join(a.root, 'build', 'fw')
     nrf = (stock, fws('uv5rmini-fw-to-stock-nrf-v0.27-hw1.7-1.1.0.patch.json'), a.app or os.path.join(b, 'firmware.bin'))
-    nrfb = (fws('stock-nrfb-v0.04.ufw'), fws('uv5rmini-fw-to-stock-nrfb-v0.04-hw1.7-1.0.0.patch.json'), os.path.join(b, 'firmware-nrfb.bin'))
-    nrfb05 = (fws('stock-nrfb-v0.05.ufw'), fws('uv5rmini-fw-to-stock-nrfb-v0.05-hw1.7-1.1.2.patch.json'), nrfb[2])
+    nrfb = (fws('stock-nrfb-v0.04-hw1.7.ufw'), fws('uv5rmini-fw-to-stock-nrfb-v0.04-hw1.7-1.0.0.patch.json'), os.path.join(b, 'firmware-nrfb.bin'))
+    nrfb05 = (fws('stock-nrfb-v0.05-hw1.7.ufw'), fws('uv5rmini-fw-to-stock-nrfb-v0.05-hw1.7-1.1.2.patch.json'), nrfb[2])
     ok = one('nrf', nrf, nrfb, a.root) & one('nrfb', nrfb, nrf, a.root)
     ok &= one('nrfb05', nrfb05, nrf, a.root) & one('nrfb05', nrfb05, nrfb, a.root)    # and V0.04 refused for V0.05
+    ok &= one('nrfhw10', (fws('stock-nrf-v0.26-hw1.0.ufw'),) + nrf[1:], nrfb, a.root)     # its own V0.26 file, the V0.27 patch
     print('ALL OK' if ok else 'FAILED')
     sys.exit(0 if ok else 1)
 

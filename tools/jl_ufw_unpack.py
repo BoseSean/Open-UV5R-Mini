@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Unpack a JieLi .ufw firmware (Baofeng UV-5R Mini, AC695N) into plain images.
 
-usage: python jl_ufw_unpack.py stock-nrf-v0.27.ufw outdir
+usage: python jl_ufw_unpack.py stock-nrf-v0.27-hw1.7.ufw outdir
 """
 import os, struct, sys
 

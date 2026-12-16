@@ -81,7 +81,7 @@ def main():
     ap.add_argument('--app')
     a = ap.parse_args()
     fw = os.path.join(a.root, 'firmware')
-    stock = open(os.path.join(fw, 'stock-nrf-v0.27.ufw'), 'rb').read()
+    stock = open(os.path.join(fw, 'stock-nrf-v0.27-hw1.7.ufw'), 'rb').read()
     patch = json.load(open(os.path.join(fw, 'uv5rmini-fw-to-stock-nrf-v0.27-hw1.7-1.1.0.patch.json'), encoding='utf-8'))
     app = open(a.app or os.path.join(a.root, 'build', 'fw', 'firmware.bin'), 'rb').read()
     img = build(apply_patch(patch, stock), app)

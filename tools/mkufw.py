@@ -2,7 +2,7 @@
 """Build a flashable .ufw for the Baofeng UV-5R Mini by putting a new app image into a stock .ufw.
 
 usage:
-  python tools/mkufw.py --base stock-nrf-v0.27.ufw --app build/fw/firmware.bin -o build/open-uv5r-mini.ufw
+  python tools/mkufw.py --base stock-nrf-v0.27-hw1.7.ufw --app build/fw/firmware.bin -o build/open-uv5r-mini.ufw
 
 Everything outside the app.bin slot (bootloader, isd_config, key_mac, ota.bin, the VM area (JieLi SDK state) and the
 resource directory after the app area) is kept byte for byte. The stock .ufw itself is never modified.
