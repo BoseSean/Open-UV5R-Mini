@@ -4,15 +4,18 @@
 //   make ufw ...; node tests/chset_emu.mjs
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, putSetting } from '../web/lib/settings.js';
 
 let bad = 0;
+const FILE = 'build/tmp/chset_ext.bin';
+mkdirSync('build/tmp', { recursive: true });
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); return ok; };
 class Emu extends LineLink {
-  constructor() {
+  constructor(ext) {
     super();
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--calib'], { stdio: ['pipe', 'pipe', 'inherit'] });
+    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--calib', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (/OUTSIDE/.test(l)) check(false, l);
       else if (l !== '.' && l[0] !== '#') this.gotText(l + '\n');
@@ -78,6 +81,27 @@ await putSetting(r, (await r.row('TX POWER')).id, 1);
 await r.key('DOWN');
 await r.key('UP');
 check((await pw()) === 'LOW', 'LOW kept too: ' + await pw());
+// a channel with no squelch of its own (from CHIRP, the CPS or stock) takes the VFO's, not the channel's before it
+await r.wait(8000);                          // the settings are saved
+r.p.stdin.write(`EXT ${FILE}\n`);
+for (let i = 0; i < 5; i++) await r.cmd('ping');
 r.end();
+const flash = readFileSync(FILE);
+let stripped = 0;
+for (let at = 0; at < 999 * 32; at += 32)
+  if (flash.readUInt32LE(at) === 0x14700000) { flash.fill(0, at + 16, at + 20); stripped++; }   // 147.000 MHz, BCD
+check(stripped === 1, 'one channel made plain');
+writeFileSync(FILE, flash);
+const t = new Emu(FILE);
+await t.state();
+await t.wait(3000);
+for (let i = 0; i < 4 && !(await t.state()).includes('screen MAIN'); i++) await t.key('EXIT');
+const goTo = async f => { for (let i = 0; i < 3 && !(await t.state()).includes(f); i++) await t.key('UP'); return (await t.state()).includes(f); };
+if (!(await t.state()).includes(' MR ')) await t.key('VM');
+check(await goTo('146.000'), 'on the channel with its own');
+check((await t.sql()) === '6', 'its own squelch: ' + await t.sql());
+check(await goTo('147.000'), 'on the plain channel');
+check((await t.sql()) === '3', 'the plain channel has the VFO\'s squelch: ' + await t.sql());
+t.end();
 console.log(bad ? bad + ' FAILED' : 'chset_emu: all passed');
 process.exit(bad ? 1 : 0);

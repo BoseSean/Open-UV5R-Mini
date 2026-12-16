@@ -90,6 +90,10 @@ const squelch = async v => {
 check(await squelch(3) === 2, 'dual watch looks at both sides');
 check(await squelch(0) === 1, 'at squelch 0 it stays on the side in use');
 check(await squelch(3) === 2, 'and looks again with the squelch raised');
+await d.key('AB');
+await squelch(0);                            // B's own
+await d.key('AB');
+check(await squelch(3) === 1, 'the other side at squelch 0 is not jumped to');
 d.end();
 
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');

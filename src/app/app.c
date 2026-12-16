@@ -2051,10 +2051,10 @@ static bool channel_set(int n)
 	gVfo.wfm = false;
 	gVfo.mod = ch.has_ext ? (Modulation_t)ch.mod : MOD_AUTO;   /* the memory's, not the side's (Sean) */
 	s_mode[s_active] = (uint16_t)(ch.mode | (ch.mode ? ch.mode_idx : 0u) << 8);
-	if (ch.has_ext && ch.step < RADIO_StepCount)
-		gVfo.step = ch.step;
-	if (ch.has_ext && ch.squelch <= 9u)
-		gVfo.squelch = ch.squelch;
+	/* A channel without its own (from CHIRP, the CPS or stock) takes the side's VFO's, not the last channel's */
+	const Vfo_t *own = s_vfo_kept[s_active] ? &s_vfo_keep[s_active] : &gVfo;
+	gVfo.step = ch.has_ext && ch.step < RADIO_StepCount ? ch.step : own->step;
+	gVfo.squelch = ch.has_ext && ch.squelch <= 9u ? ch.squelch : own->squelch;
 	return true;
 }
 
@@ -4211,7 +4211,8 @@ static void save_now(void)
 		gStock.ext[EXT_MOD_A + i] = (uint8_t)((unsigned)(s_side[i].mr && s_vfo_kept[i] ? s_vfo_keep[i] : s_side[i].vfo).mod
 		                                      | key6(s_key_act[K_AB + i]) << 2);
 	}
-	gStock.raw[SET_SQUELCH] = gVfo.squelch;  /* the active side's, for stock and CHIRP; each side's in its VFO record */
+	/* the active side's VFO's (not a channel's), for stock and CHIRP; each side's in its VFO record */
+	gStock.raw[SET_SQUELCH] = s_mr && s_vfo_kept[s_active] ? s_vfo_keep[s_active].squelch : gVfo.squelch;
 	gStock.raw[SET_ACTIVE_SIDE] = s_active;
 	gStock.raw[SET_WORK_MODE] = (uint8_t)((s_side[0].mr ? 0x01u : 0u) | (s_side[1].mr ? 0x10u : 0u));
 	for (int i = 0; i < 2; i++) {
@@ -4681,7 +4682,7 @@ static void duty_tick(uint16_t off_ms, uint16_t listen_ms)
 		if (s_phase_ms >= off_ms) {          /* listen: the next side in turn with dual watch on, else this one */
 			s_phase_ms = 0;
 			s_listening = true;
-			s_listen_other = gStock.raw[SET_DUAL_WATCH] && !s_listen_other;
+			s_listen_other = gStock.raw[SET_DUAL_WATCH] && s_side[s_active ^ 1u].vfo.squelch && !s_listen_other;
 			if (s_listen_other)
 				dw_begin();              /* the other side's settings, receiver awake (RADIO_Apply) */
 			else
@@ -5592,8 +5593,9 @@ void APP_Tick(void)
 		s_mic = 0;
 	bc_tick();
 	/* Squelch 0 on the active side is a signal that never ends, so dual watch stays on it, as stock does (issue 89).
-	 * The side's own squelch: during a peek gVfo holds the other side's. */
-	bool sq_open = !(s_peek ? s_side[s_active].vfo.squelch : gVfo.squelch);
+	 * A side at squelch 0 that isn't the active one is not jumped to either: it would be noise every time (Sean,
+	 * 2026-12-16). The active side's own squelch: during a peek gVfo holds the other side's. */
+	bool sq_open = !(s_peek ? s_side[s_active].vfo.squelch : gVfo.squelch) || !s_side[s_active ^ 1u].vfo.squelch;
 	/* shown on the main screen: paused by a key entry, a scan, a signal, the 2 s after one... (battery save looks at both
 	 * sides in turn by itself) */
 		s_dw_runs = gStock.raw[SET_DUAL_WATCH] && !RADIO_OverlayOn() && !(ptt || RADIO_MonitorOn() || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]

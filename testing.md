@@ -705,6 +705,9 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 
 - [ ] Dual watch with squelch 0 on the side in use: the audio stays open and does not cut about once a second (issue 89);
       dual watch comes back when the squelch is raised
+- [ ] Dual watch with squelch 0 on the other side: the radio stays on the side in use, no jumping
+- [ ] Channels: set the squelch on one channel, scroll to others, on A and on B: each shows its own, and a channel
+      never given one shows the VFO's
 
 - [ ] On the Apps and full-flash pages, follow a companion-app link in a card description or warning. It should first warn that you are leaving the site, showing the address. Continue opens it in a new tab, Cancel
       stays, and neither selects an app.
