@@ -45,8 +45,6 @@ main screen then shows the stations it hears.
 | WATCH MODE | SINGLE VFO, SINGLE WATCH, DUAL WATCH | SINGLE VFO shows only the selected side. DUAL WATCH also checks the other side while the selected one is quiet |
 | SCAN | | Starts scanning: the VFO over everything it receives, or the channels marked for it |
 | SCAN MODE | TIME, CARRIER, SEARCH | How the scan resumes: 5 seconds after a signal, 2 seconds after it goes, or not at all |
-| SCAN FROM | a frequency | The bottom of the VFO scan range |
-| SCAN TO | a frequency | The top of the VFO scan range |
 | TONE SCAN | | Finds the CTCSS or DCS tone a signal carries |
 | TSCAN SAVE | RX+TX, RX, TX | Where the tone found goes |
 | ZONE | ALL, or a zone's name | UP, DOWN and the channel scan stay in the zone. Each side has its own |
@@ -55,8 +53,7 @@ main screen then shows the stations it hears.
 Zones are groups of channels, set up in the web page's [CPS](computer.md). A channel typed by number still
 works from outside the zone. The line under the channel shows its number and the zone's name.
 
-A VFO scan goes through everything the radio receives, 18 to 660 MHz and 840 to 1300 MHz, and round again. SCAN FROM and
-SCAN TO no longer limit it.
+A VFO scan goes through everything the radio receives, 18 to 660 MHz and 840 to 1300 MHz, and round again.
 
 ## TRANSMIT
 
