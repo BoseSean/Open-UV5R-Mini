@@ -702,3 +702,5 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [ ] Locked keys, transmitting, menu use and an actively sweeping scanner do not skip a random channel
 - [ ] A full shared pool reports SKIP LIST FULL and keeps the existing exclusions
 - [ ] Scan speed with timed skips is unchanged in an on-radio comparison
+
+- [ ] On the Apps and full-flash pages, follow a companion-app link in a card description or warning. It should open in a new tab without selecting an app.

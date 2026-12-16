@@ -123,3 +123,20 @@ export function appPicture(a) {
   d.className = 'app-pic app-tile'; d.textContent = a.title.replace(/^(BT|BLE) /, '').slice(0, 4).toUpperCase(); d.setAttribute('aria-hidden', 'true');
   return d;
 }
+
+// Only inline HTTPS links are supported; all other card text stays literal text.
+export function appText(text) {
+  const out = [], pattern = /\[([^\]\r\n]+)\]\((https:\/\/[^\s<>"'()]+)\)/g;
+  let end = 0;
+  for (const match of text.matchAll(pattern)) {
+    let url;
+    try { url = new URL(match[2]); } catch { continue; }
+    if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) continue;
+    out.push(text.slice(end, match.index));
+    const a = document.createElement('a');
+    a.href = url.href; a.textContent = match[1]; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    out.push(a); end = match.index + match[0].length;
+  }
+  out.push(text.slice(end));
+  return out;
+}

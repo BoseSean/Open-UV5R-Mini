@@ -1,3 +1,4 @@
+import './apptext_host.mjs';
 // Apps from other repositories (web/lib/repos.js), with a made-up GitHub; nothing is fetched.
 //   node tests/repos_host.mjs
 import { newerOurs, entry as cardOf } from '../web/lib/ours.js';
