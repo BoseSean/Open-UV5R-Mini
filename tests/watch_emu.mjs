@@ -71,5 +71,26 @@ await t.cmd('ping');
 check((await t.row()).value === 'SINGLE VFO', 'kept over power-off');
 check(await t.shot('restart') === oneA, 'and the screen shows one side');
 t.end();
+// dual watch and squelch 0 (issue 89): the side with its squelch open is not left
+const d = new Emu();
+await d.cmd('ping');
+await d.key('AB');
+for (const k of '446000') await d.key(k);
+await d.key('MENU');
+await d.wait(3000);
+await d.key('AB');
+await d.mode(2);
+const squelch = async v => {
+  for (const x of (await readConf(d)).sections) for (const row of await readSection(d, x.id)) if (row.name === 'SQUELCH') await putSetting(d, row.id, v);
+  await d.wait(3000);
+  const seen = new Set();
+  for (let i = 0; i < 30; i++) { await d.wait(100); seen.add(/freq (\S+)/.exec(await d.state())[1]); }
+  return seen.size;
+};
+check(await squelch(3) === 2, 'dual watch looks at both sides');
+check(await squelch(0) === 1, 'at squelch 0 it stays on the side in use');
+check(await squelch(3) === 2, 'and looks again with the squelch raised');
+d.end();
+
 console.log(bad ? `watch_emu: ${bad} failed` : 'watch_emu: all passed');
 process.exit(bad ? 1 : 0);

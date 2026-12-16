@@ -703,6 +703,9 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [ ] A full shared pool reports SKIP LIST FULL and keeps the existing exclusions
 - [ ] Scan speed with timed skips is unchanged in an on-radio comparison
 
+- [ ] Dual watch with squelch 0 on the side in use: the audio stays open and does not cut about once a second (issue 89);
+      dual watch comes back when the squelch is raised
+
 - [ ] On the Apps and full-flash pages, follow a companion-app link in a card description or warning. It should first warn that you are leaving the site, showing the address. Continue opens it in a new tab, Cancel
       stays, and neither selects an app.
 
