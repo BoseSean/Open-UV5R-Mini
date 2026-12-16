@@ -110,7 +110,8 @@ function setVariant(v) {
   const v10 = picked('hw') === 'other';   // a V1.0 radio gets its own words, not V1.7's
   if (v10) msg($('variant-msg'), k.v026
     ? 'V1.0 with V0.26: nobody has flashed this build on a radio yet. It uses the V0.26 file, and PTT-A and PTT-B are swapped. '
-      + 'Going back to stock writes a V0.26 file we assembled from another radio\'s flash dump.'
+      + 'Going back to stock writes a V0.26 file we assembled from another radio\'s flash dump. If what you flash '
+      + 'does not start, the cable may not bring the radio back: you would have to open it and use USB rescue mode.'
     : 'V1.0 with V0.27: others report that it flashes; we have not tried it. Swap PTT-A and PTT-B is ticked under Features: an owner '
       + 'reported that this puts the buttons right (issue 62). Going back to stock writes a V0.27 file made for V1.7, which is expected to leave '
       + 'A and B reversed.', 'warn');
@@ -511,7 +512,7 @@ function flashAllowed() {
   if (!state.img || !state.variant || !hwOk() || state.flashing || !('serial' in navigator)) return false;
   if (!state.checks.every(c => c[1]) || !state.crcs.ok || !ufwcheck(state.img, state.appCheck).ok) return false;
   if (needsRescueWarning(state.checks) && !$('confirm').checked) return false;
-  if (state.variant !== 'nrf' && !$('ack-nrfb').checked) return false;
+  if (kind().label !== 'NRF' && !$('ack-nrfb').checked) return false;   // the box is only shown for NRFB
   return $('ack').checked;
 }
 $('ack-nrfb').addEventListener('change', refresh);
