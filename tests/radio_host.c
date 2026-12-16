@@ -439,7 +439,7 @@ int main(void)
 		for (i = 0; i < 60; i++)
 			hops += SCAN_Tick(false) == SCAN_HOP;
 		CHECK(hops == 10, "hops in 600 ms: %d", hops);
-		SCAN_Found();                        /* a level hit: long enough for the squelch to open */
+		SCAN_Found(false);                        /* a level hit: long enough for the squelch to open */
 		for (i = 0, hops = 0; i < 29; i++)
 			hops += SCAN_Tick(false) == SCAN_HOP;
 		CHECK(!hops && SCAN_Tick(false) == SCAN_HOP, "a hit gets 300 ms");

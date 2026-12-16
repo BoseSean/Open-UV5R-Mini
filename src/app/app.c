@@ -2345,8 +2345,30 @@ static void scan_hop(void)
 	for (int i = 0; i < SWEEP_N && s_sweep; i++) {
 		if (!scan_next() || bc_mode(&gVfo) || RADIO_ProbeHit()) {
 			sweep_end();                 /* tuned in full: the squelch decides */
-			SCAN_Found();
+			SCAN_Found(!bc_mode(&gVfo) && gVfo.mod != MOD_USB && !RADIO_IsAm());
 		}
+	}
+}
+
+/* A level hit is only a candidate. FM with no hardware squelch opening can leave sooner; once a carrier
+ * appears, retain the full check and the existing tone allowance. Quiet fast probes never enter here. */
+static void scan_tick(void)
+{
+	if (RADIO_OverlayOn() || !SCAN_Active())
+		return;
+	if (s_sweep) {
+		scan_hop();
+		return;
+	}
+	bool carrier = RADIO_Carrier();
+	if (carrier)
+		SCAN_Carrier();
+	if (!SCAN_Holding() && RADIO_State() == RADIO_RX && gVfo.rx_tone && s_scan_wait < 400u && carrier)
+		s_scan_wait = (uint16_t)(s_scan_wait + APP_TICK_MS);
+	else {
+		SCAN_SetTick(APP_TICK_MS);
+		if (SCAN_Tick(RADIO_State() == RADIO_RX_OPEN) == SCAN_HOP)
+			scan_hop();
 	}
 }
 
@@ -5586,13 +5608,8 @@ void APP_Tick(void)
 		light_wake();
 	if (ptt)
 		SCAN_Stop();
-	else if (!RADIO_OverlayOn() && SCAN_Active() && s_sweep)
-		scan_hop();
-	else if (!RADIO_OverlayOn() && SCAN_Active() && !SCAN_Holding() && RADIO_State() == RADIO_RX && gVfo.rx_tone && s_scan_wait < 400u
-	         && RADIO_Carrier())
-		s_scan_wait = (uint16_t)(s_scan_wait + APP_TICK_MS);   /* a carrier: time for its tone to be heard */
-	else if (!RADIO_OverlayOn() && (SCAN_SetTick(APP_TICK_MS), SCAN_Tick(RADIO_State() == RADIO_RX_OPEN)) == SCAN_HOP)
-		scan_hop();
+	else
+		scan_tick();
 	if (!SCAN_Active())
 		sweep_end();
 

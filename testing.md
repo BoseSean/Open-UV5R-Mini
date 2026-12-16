@@ -705,3 +705,23 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 
 - [ ] On the Apps and full-flash pages, follow a companion-app link in a card description or warning. It should first warn that you are leaving the site, showing the address. Continue opens it in a new tab, Cancel
       stays, and neither selects an app.
+
+## Shorter silent FM scan checks
+
+Matched SDK builds against upstream `216d599` used the same compiler, options and build identifier
+for each target. System sizes in bytes exclude installed apps.
+
+| Target | Upstream | This branch | Increase | Free of 311,296 B |
+| --- | ---: | ---: | ---: | ---: |
+| nrf | 219,684 | 219,716 | +32 | 91,580 |
+| nrfb-debug | 220,356 | 220,372 | +16 | 90,924 |
+
+All allocated static RAM sections are unchanged. Candidate scheduler/timer tests pass with ASan/UBSan
+for FAST_SCAN on/off. Skip tests pass; all three radio_host variants pass with ASan/UBSan using a local
+macOS adapter that changes only ELF section names in generated test copies. A related NRF fork carrying
+this change was flashed and the user reported roughly seven seconds for approximately 100 memories;
+that is informal, not a controlled sensitivity/scan-time comparison. Weak/fading FM and CTCSS/DCS
+acquisition still need hardware validation, as does NRFB reception.
+
+Full `make check` passed on Linux. The earlier native macOS run stopped at Clang's ELF section
+error in `appdata.c`. No update/core, storage layout, channel ABI or font asset changes.
