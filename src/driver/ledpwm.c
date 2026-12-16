@@ -7,7 +7,7 @@
  *   4 and 5 invert (left 0). CH CON1 bits 10:8: the time base. CMP = PR * duty.
  * - Fixed pins: PB6 is channel 2's L pin, PB9 is channel 3's H pin.
  * Channel 3's L pin is PB10, the power latch: CH3 CON0 must never have bit 3 set.
- * Not tried on a radio. */
+ * Both dim on one NRF radio (2026-12-16). */
 #include "driver/ledpwm.h"
 #include "bsp/ac695n.h"
 

@@ -131,7 +131,7 @@ DIE = 0, OUT = 0, DIR = 0, which selects the special mux for channel 0. Output c
 **Flashlight and green LED dimming** (2026-12-16). The motor PWM (MCPWM, `0x1E3000`) has fixed pins: PB6 is channel
 2's L pin and PB9 is channel 3's H pin (`pwm_hw_h_pin`, `pwm_hw_l_pin` in the SDK's `cpu/br23/mcpwm.c`; registers in
 `br23.h`, `JL_MCPWM_TypeDef`). Channel 3's L pin is PB10, the power latch, so only its H output is ever enabled
-(`src/driver/ledpwm.c`). The red LED is PR0 and has no PWM. Not tried on a radio: the clock, the polarity and the
+(`src/driver/ledpwm.c`). The red LED is PR0 and has no PWM. Both dim on one NRF radio (2026-12-16). The clock, the polarity and the
 pins are from the SDK.
 
 **SPI1 registers and DMA** (2026-11-23). Stock: BAUD (+4) = SPI clock / Hz − 1 (`sub_01E3E3B8`, 20 MHz; in the

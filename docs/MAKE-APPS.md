@@ -511,8 +511,8 @@ if (l && l->size >= offsetof(LightFeature_t, level) + sizeof l->level)
 	l->level(LIGHT_GREEN, 25);
 ```
 
-A dimmed light stays at its level until the app changes it or closes, even when the radio writes to it. The dimming has
-not been tried on a radio.
+A dimmed light stays at its level until the app changes it or closes, even when the radio writes to it. The flashlight and
+green LED dim on one NRF radio (2026-12-16).
 
 The radio drives the LEDs itself too — red while transmitting, green while the squelch is open — so it can write them
 back while an app holds one; set them again when it matters (FKEY does it every tick while the key is down).
