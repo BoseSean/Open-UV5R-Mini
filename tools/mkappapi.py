@@ -128,7 +128,7 @@ def build():
                     table_text.append((h, defines, notes + [src]))
                     defines, notes = [], []
                     continue
-                if re.match(r'#define\s+\w+_(REV|MAX|LEN)\b', b):
+                if re.match(r'#define\s+(\w+_(REV|MAX|LEN)|LIGHT_[A-Z]+)\b', b):
                     defines.append(src)
                 name = None
                 if b.startswith('extern'):

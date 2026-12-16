@@ -31,7 +31,7 @@ typedef struct {
 	uint16_t size;
 	uint16_t rev;
 	void (*flashlight)(bool on);       /* PB6, the LAMP light: on or off */
-	void (*backlight)(bool on);        /* PB7, the LCD light: on or off (no brightness) */
+	void (*backlight)(bool on);        /* PB7, the LCD light: on or off (level() for brightness) */
 	void (*led)(bool red, bool green); /* PR0 and PB9: red and green, each on or off */
 	void (*level)(uint8_t light, uint8_t percent); /* LIGHT_*, 0 off to 100 full (revision 2) */
 } LightFeature_t;

@@ -487,11 +487,33 @@ the radio ends the app's pin, stream and clock at once (`IO_LinkTaken`). `web/ex
 
 ### Lights
 
-The lights feature is **direct control of the radio's three lights**: the flashlight (PB6, the LAMP light), the LCD
+The lights feature is **direct control of the radio's lights**: the flashlight (PB6, the LAMP light), the LCD
 backlight (PB7) and the two LEDs (red PR0, green PB9), through `SYS_FEATURE_LIGHT` (`LightFeature_t`). `flashlight(on)`
-and `backlight(on)` each switch one on or off, and `led(red, green)` sets both LEDs in one call. **The backlight has no
-brightness or dimming for apps:** `backlight(on)` is on or off only. The system's BRIGHTNESS setting uses hardware
-PWM on PB7 (`docs/ROADMAP.md` 2.6), but the feature table has no level member; a later revision can add one.
+and `backlight(on)` each switch one on or off, and `led(red, green)` sets both LEDs in one call.
+
+Revision 2 adds `level(light, percent)`, 0 (off) to 100 (full):
+
+| `light` | Dimming |
+| --- | --- |
+| `LIGHT_SCREEN` | yes, in place of the BRIGHTNESS setting until the app closes |
+| `LIGHT_FLASHLIGHT` | yes |
+| `LIGHT_GREEN` | yes |
+| `LIGHT_RED` | no: any level above 0 is full |
+
+Ask for revision 1 and check `size` before calling `level`, so the app still runs on a system without it:
+
+```c
+#include <stddef.h>
+#include "app/light.h"
+
+const LightFeature_t *l = (const LightFeature_t *)SYS_Feature(SYS_FEATURE_LIGHT, 1);
+if (l && l->size >= offsetof(LightFeature_t, level) + sizeof l->level)
+	l->level(LIGHT_GREEN, 25);
+```
+
+A dimmed light stays at its level until the app changes it or closes, even when the radio writes to it. The dimming has
+not been tried on a radio.
+
 The radio drives the LEDs itself too — red while transmitting, green while the squelch is open — so it can write them
 back while an app holds one; set them again when it matters (FKEY does it every tick while the key is down).
 `LIGHT_Reset` is the core's: when the app goes (EXIT, eviction, a call, sleep, the power switch) the flashlight and
