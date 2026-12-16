@@ -1059,3 +1059,9 @@ sector or write range is needed. Only the preference is saved. Exclusions and ti
 ### App card links
 
 Descriptions and warnings accept inline `[label](https://example.com/)` links. The card renderer creates text nodes and HTTPS anchors, without parsing HTML. Invalid links remain plain text. Clicking one asks first, showing the full address; it then opens in a new tab with `noopener noreferrer`.
+
+## FM scan candidate timing
+
+The software distinguishes RSSI hits, hardware carrier and open audio. The 120 ms FM candidate
+window is promoted to the existing 300 ms window on any carrier observation, retaining the existing
+tone allowance. No new RF register setting or hardware timing fact is inferred. See `SCAN-CANDIDATES.md`.

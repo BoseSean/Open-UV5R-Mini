@@ -2067,10 +2067,10 @@ static bool channel_set(int n)
 	gVfo.wfm = false;
 	gVfo.mod = ch.has_ext ? (Modulation_t)ch.mod : MOD_AUTO;   /* the memory's, not the side's (Sean) */
 	s_mode[s_active] = (uint16_t)(ch.mode | (ch.mode ? ch.mode_idx : 0u) << 8);
-	if (ch.has_ext && ch.step < RADIO_StepCount)
-		gVfo.step = ch.step;
-	if (ch.has_ext && ch.squelch <= 9u)
-		gVfo.squelch = ch.squelch;
+	/* A channel without its own (from CHIRP, the CPS or stock) takes the side's VFO's, not the last channel's */
+	const Vfo_t *own = s_vfo_kept[s_active] ? &s_vfo_keep[s_active] : &gVfo;
+	gVfo.step = ch.has_ext && ch.step < RADIO_StepCount ? ch.step : own->step;
+	gVfo.squelch = ch.has_ext && ch.squelch <= 9u ? ch.squelch : own->squelch;
 	return true;
 }
 
@@ -2361,8 +2361,30 @@ static void scan_hop(void)
 	for (int i = 0; i < SWEEP_N && s_sweep; i++) {
 		if (!scan_next() || bc_mode(&gVfo) || RADIO_ProbeHit()) {
 			sweep_end();                 /* tuned in full: the squelch decides */
-			SCAN_Found();
+			SCAN_Found(!bc_mode(&gVfo) && gVfo.mod != MOD_USB && !RADIO_IsAm());
 		}
+	}
+}
+
+/* A level hit is only a candidate. FM with no hardware squelch opening can leave sooner; once a carrier
+ * appears, retain the full check and the existing tone allowance. Quiet fast probes never enter here. */
+static void scan_tick(void)
+{
+	if (RADIO_OverlayOn() || !SCAN_Active())
+		return;
+	if (s_sweep) {
+		scan_hop();
+		return;
+	}
+	bool carrier = RADIO_Carrier();
+	if (carrier)
+		SCAN_Carrier();
+	if (!SCAN_Holding() && RADIO_State() == RADIO_RX && gVfo.rx_tone && s_scan_wait < 400u && carrier)
+		s_scan_wait = (uint16_t)(s_scan_wait + APP_TICK_MS);
+	else {
+		SCAN_SetTick(APP_TICK_MS);
+		if (SCAN_Tick(RADIO_State() == RADIO_RX_OPEN) == SCAN_HOP)
+			scan_hop();
 	}
 }
 
@@ -4262,7 +4284,8 @@ static void save_now(void)
 		gStock.ext[EXT_MOD_A + i] = (uint8_t)((unsigned)(s_side[i].mr && s_vfo_kept[i] ? s_vfo_keep[i] : s_side[i].vfo).mod
 		                                      | key6(s_key_act[K_AB + i]) << 2);
 	}
-	gStock.raw[SET_SQUELCH] = gVfo.squelch;  /* the active side's, for stock and CHIRP; each side's in its VFO record */
+	/* the active side's VFO's (not a channel's), for stock and CHIRP; each side's in its VFO record */
+	gStock.raw[SET_SQUELCH] = s_mr && s_vfo_kept[s_active] ? s_vfo_keep[s_active].squelch : gVfo.squelch;
 	gStock.raw[SET_ACTIVE_SIDE] = s_active;
 	gStock.raw[SET_WORK_MODE] = (uint8_t)((s_side[0].mr ? 0x01u : 0u) | (s_side[1].mr ? 0x10u : 0u));
 	for (int i = 0; i < 2; i++) {
@@ -4734,7 +4757,7 @@ static void duty_tick(uint16_t off_ms, uint16_t listen_ms)
 		if (s_phase_ms >= off_ms) {          /* listen: the next side in turn with dual watch on, else this one */
 			s_phase_ms = 0;
 			s_listening = true;
-			s_listen_other = gStock.raw[SET_DUAL_WATCH] && !s_listen_other;
+			s_listen_other = gStock.raw[SET_DUAL_WATCH] && s_side[s_active ^ 1u].vfo.squelch && !s_listen_other;
 			if (s_listen_other)
 				dw_begin();              /* the other side's settings, receiver awake (RADIO_Apply) */
 			else
@@ -5644,13 +5667,17 @@ void APP_Tick(void)
 	} else
 		s_mic = 0;
 	bc_tick();
+	/* Squelch 0 on the active side is a signal that never ends, so dual watch stays on it, as stock does (issue 89).
+	 * A side at squelch 0 that isn't the active one is not jumped to either: it would be noise every time (Sean,
+	 * 2026-12-16). The active side's own squelch: during a peek gVfo holds the other side's. */
+	bool sq_open = !(s_peek ? s_side[s_active].vfo.squelch : gVfo.squelch) || !s_side[s_active ^ 1u].vfo.squelch;
 	/* shown on the main screen: paused by a key entry, a scan, a signal, the 2 s after one... (battery save looks at both
 	 * sides in turn by itself) */
 		s_dw_runs = gStock.raw[SET_DUAL_WATCH] && !RADIO_OverlayOn() && !(ptt || RADIO_MonitorOn() || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]
 	            || RADIO_State() == RADIO_TX || s_tail_ms || s_peek_held || DW_Waiting() || (!s_peek && RADIO_Carrier())
-	            || cw_shown() || bc_mode(&gVfo) || bc_mode(&s_side[s_active ^ 1u].vfo));
+	            || sq_open || cw_shown() || bc_mode(&gVfo) || bc_mode(&s_side[s_active ^ 1u].vfo));
 	if (!s_duty_on && !RADIO_OverlayOn()) /* not while broadcast FM or the APP_RF overlay owns receive */
-		dw_tick(ptt || RADIO_MonitorOn() || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]   /* a mode keeps its side */
+		dw_tick(ptt || RADIO_MonitorOn() || sq_open || s_tscan || SCAN_Active() || s_entry_len || s_mode[s_active]   /* a mode keeps its side */
 		        || !(s_screen == SCREEN_MAIN || (s_screen == SCREEN_APP && dw_in_app()))
 		        || RADIO_State() == RADIO_TX || (s_screen == SCREEN_MAIN && cw_shown()) || bc_mode(&gVfo) || bc_mode(&s_side[s_active ^ 1u].vfo));
 	if (RADIO_State() == RADIO_RX_OPEN)
@@ -5661,13 +5688,8 @@ void APP_Tick(void)
 		light_wake();
 	if (ptt)
 		SCAN_Stop();
-	else if (!RADIO_OverlayOn() && SCAN_Active() && s_sweep)
-		scan_hop();
-	else if (!RADIO_OverlayOn() && SCAN_Active() && !SCAN_Holding() && RADIO_State() == RADIO_RX && gVfo.rx_tone && s_scan_wait < 400u
-	         && RADIO_Carrier())
-		s_scan_wait = (uint16_t)(s_scan_wait + APP_TICK_MS);   /* a carrier: time for its tone to be heard */
-	else if (!RADIO_OverlayOn() && (SCAN_SetTick(APP_TICK_MS), SCAN_Tick(RADIO_State() == RADIO_RX_OPEN)) == SCAN_HOP)
-		scan_hop();
+	else
+		scan_tick();
 	if (!SCAN_Active())
 		sweep_end();
 
