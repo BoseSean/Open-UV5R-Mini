@@ -11,7 +11,7 @@ Re-implements the image interlocks Codeplug Studio's UV-5R Mini flasher document
                [0x4100, 0x7BBC8), [0x4000, 0x4004), [0x4020, 0x4024) (SoC addresses)
 plus every app-area CRC (tools/ufwcheck.py).
 
-usage: python tools/flashcheck.py IMAGE.ufw --stock stock-nrf-v0.27.ufw --reference stock-rebuilt-flashable.ufw
+usage: python tools/flashcheck.py IMAGE.ufw --stock stock-nrf-v0.27-hw1.7.ufw --reference stock-rebuilt-flashable.ufw
 """
 import argparse
 import hashlib

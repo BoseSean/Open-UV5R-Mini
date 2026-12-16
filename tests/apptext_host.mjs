@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { appText } from '../web/lib/appinfo.js';
+globalThis.document = { createElement: tag => ({ tag }) };
+const plain = 'Find nearby repeaters. <img src=x onerror=alert(1)>';
+assert.deepEqual(appText(plain), [plain]);
+const parts = appText('Get [Android](https://mini5r.repeater-scores.app/#phone), then [setup](https://mini5r.repeater-scores.app/).');
+assert.equal(parts[0], 'Get ');
+const { onclick, onauxclick, ...link } = parts[1];
+assert.equal(typeof onclick, 'function');      // asks before leaving (leaving() in appinfo.js)
+assert.equal(onauxclick, onclick);
+assert.deepEqual(link, {tag:'a', href:'https://mini5r.repeater-scores.app/#phone', textContent:'Android', target:'_blank', rel:'noopener noreferrer'});
+assert.equal(parts[2], ', then ');
+assert.equal(parts[3].href, 'https://mini5r.repeater-scores.app/');
+assert.equal(parts[4], '.');
+for (const text of ['[x](javascript:alert(1))', '[x](data:text/html,hello)', '[x](//example.com)', '[x](http://example.com)', '[x](https://)', '[x](https://user:password@example.com)', '[x](https://example.com/" onclick="alert)', '[x](https://example.com']) assert.deepEqual(appText(text), [text]);
+const escaped = appText('[<b>Android</b>](https://example.com/?a=1&b=2)');
+assert.equal(escaped[1].textContent, '<b>Android</b>');
+assert.equal(escaped[1].href, 'https://example.com/?a=1&b=2');
+const mixed = appText('[bad](https://) [good](https://example.com/)');
+assert.equal(mixed[0], '[bad](https://) ');
+assert.equal(mixed[1].href, 'https://example.com/');
+console.log('App card text: HTTPS links, fragments, multiple links, malformed links and literal HTML passed.');

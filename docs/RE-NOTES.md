@@ -1,6 +1,6 @@
 # Reverse-engineering notes (stock v0.27, `app.bin` at 0x01E00100)
 
-Addresses are from `tools/disasm.py` output for stock firmware `stock-nrf-v0.27.ufw`.
+Addresses are from `tools/disasm.py` output for stock firmware `stock-nrf-v0.27-hw1.7.ufw`.
 
 ## RF chip: Beken BK4819 (same family as the UV-K5)
 
@@ -591,6 +591,49 @@ ABOUT reads the installed `app.bin` length at mapped flash `0x01E00028`. NRFB V0
 while V0.04 has `0x77D1C`. A full update retains the stock app length. The mapped directory was observed on a V0.05
 radio (Clear, 2026-12-07, with an earlier build); ABOUT itself has not been tried on a radio. `tests/version_host.py` checks the ABOUT choice.
 
+## NRF V0.26, hardware V1.0 (from a flash dump, 2026-12-15)
+
+briand posted a full read of a radio with stock NRF V0.26 and `Hardware:V1.0` (issue 43): the internal flash (1 MB)
+and the external flash (2 MB). Both are exact sizes. The dump itself is Baofeng's code and is not in the repository.
+
+| What | V1.0 (V0.26) | NRF V0.27, V1.7 |
+| --- | --- | --- |
+| Boot area and header, internal `0x1000`-`0x3100` | the same bytes | |
+| App area directory (decrypted with key `0xB50F`) | `app_area_head`, `app.bin`, `VM` `0x94000`, `PRCT`, `BTIF`; all CRCs good; kind NRF | the same entries |
+| `app.bin` length | 490,056 bytes | 490,184 bytes |
+| Version strings | `NRF V0.26`, `V1.0` | `NRF V0.27`, `V1.7` |
+| Flash occupancy | data `0x1000`-`0x95000`, `BTIF` at `0xFE000` | the same |
+| RF calibration, external `0xF000` | present, same layout, trim byte (`0xF216`) 9 | present, trim byte 9 |
+| Per-radio record, `0x93FE0` | `a400302004010000...` | `2400302007010000...` (differs in the first byte and in byte 4) |
+
+The external flash of this radio is nearly empty (no channels, no settings written).
+
+Function by function, the lifted V0.26 app differs from V0.27 in 449 of 2,032 code functions, which is mostly
+a different build order. The pin numbers passed to the pin helper `sub_01E0019C` are the same, except for PTT: the PTT
+handler (`sub_01E4D5BC`) reads pin 12 (PA12) first and pin 4 (PA4) second, the other way round from V0.27.
+This is the swapped PTT-A and PTT-B of hardware V1.0, which `ENABLE_SWAP_PTT` handles. No other pin lookup differs.
+Not compared: values written straight to registers (display start-up, BK4819 start-up, backlight, ADC).
+
+The text "HW V1.7" that our ABOUT screen shows is fixed text and says nothing about the radio's hardware.
+
+### The V0.26 app slot and the resources after it
+
+`app.bin` is `0x77A48` long on V0.26 and `0x77AC8` on V0.27. The voice and tone resources follow it in the app area, and
+their file table continues past the `0x78000` bytes an update writes. An update made from the V0.27 file writes the
+first part of the table at V0.27's place while the rest stays at V0.26's, `0x80` bytes lower, which breaks it
+(reported on issue 43: an update stuck part-way; not reproduced here). So a V1.0 radio that came with V0.26 gets a
+V0.26 file: the V0.27 container and resources with stock V0.26's app from a flash dump, the resource block `0x80`
+bytes lower. All `0x78000` bytes an update writes from it equal the dump. It is assembled once, outside the repo, and is
+in the stock files folder. MM9PDY's V0.27 patch applies to it unchanged (`tools/ufwpatch.py`): it appends the update
+loader and names it in the table; only the CRCs over `flash.bin` differ. Checked on the PC, not on a radio; it rests
+on one radio's dump.
+
+### The per-radio record names the hardware
+
+The first 6 bytes of the record at `0x93FE0` (NRF) / `0x94FE0` (NRFB): `240030200701` on every `V1.7` radio we have a
+dump of (NRF and NRFB), `a40030200401` on three `V1.0` radios (the dump on issue 43, two radios on issue 81). Bytes 6 and 7 differ between radios. ABOUT names the
+hardware from it (`src/app/version.c`), read only; any other value is not named. What the fields mean is not known.
+
 ## NRF (V0.27) and NRFB (V0.04)
 
 Both are `Hardware:V1.7`. Found by unpacking both stock files (`tools/setup.py`), lifting both
@@ -1013,6 +1056,9 @@ Temporary skip uses bytes 27–28 of the existing 32-byte `MODE_REC`: duration s
 Absent/invalid fields select SESSION. This extends the existing mode/zone/button-map record; no new flash
 sector or write range is needed. Only the preference is saved. Exclusions and timers remain in RAM.
 
+### App card links
+
+Descriptions and warnings accept inline `[label](https://example.com/)` links. The card renderer creates text nodes and HTTPS anchors, without parsing HTML. Invalid links remain plain text. Clicking one asks first, showing the full address; it then opens in a new tab with `noopener noreferrer`.
 
 ## FM scan candidate timing
 

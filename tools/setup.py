@@ -5,9 +5,9 @@ The stock firmware is Baofeng's and is not in this repo. Get the file for your r
 and put it in firmware/. This script checks each file against its pinned SHA-256, refuses anything else, and unpacks
 the ones it finds:
 
-    firmware/stock-nrf-v0.27.ufw   ->  build/stock/unpacked/        (NRF radios, firmware V0.27)
-    firmware/stock-nrfb-v0.04.ufw  ->  build/stock-nrfb/unpacked/   (NRFB radios, firmware V0.04)
-    firmware/stock-nrfb-v0.05.ufw  ->  build/stock-nrfb05/unpacked/ (NRFB radios, firmware V0.05)
+    firmware/stock-nrf-v0.27-hw1.7.ufw   ->  build/stock/unpacked/        (NRF radios, firmware V0.27)
+    firmware/stock-nrfb-v0.04-hw1.7.ufw  ->  build/stock-nrfb/unpacked/   (NRFB radios, firmware V0.04)
+    firmware/stock-nrfb-v0.05-hw1.7.ufw  ->  build/stock-nrfb05/unpacked/ (NRFB radios, firmware V0.05)
 
 Then, for NRF: python tools/disasm.py and python tools/lift/lift.py (see docs/LIFTER.md).
 """
@@ -20,13 +20,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # The unofficial copies Codeplug Studio links to (shared by a third party, not by Baofeng). This repo only links to them.
 STOCK = [
-    {'name': 'NRF, firmware V0.27', 'file': 'stock-nrf-v0.27.ufw', 'size': 504832,
+    {'name': 'NRF, firmware V0.27', 'file': 'stock-nrf-v0.27-hw1.7.ufw', 'size': 504832,
      'sha256': '811b4b37253e0685c7efbd3ff0a24aac2bcad223e5453d95b5bfc3f42c089128', 'out': 'build/stock/unpacked',
-     'url': 'https://mega.nz/file/U5NSDIhZ#DqRVur6RPVay1ylKZFQsz2zrXnR3ZrAMBToPHgPnPvQ'},
-    {'name': 'NRFB, firmware V0.04', 'file': 'stock-nrfb-v0.04.ufw', 'size': 520192,
+     'url': 'https://mega.nz/folder/R25ngQJK#OpOpTyoHMnsCIPoTMHCykw'},
+    {'name': 'NRFB, firmware V0.04', 'file': 'stock-nrfb-v0.04-hw1.7.ufw', 'size': 520192,
      'sha256': '02419efb44081227faeccf1525bca0e6b0340c9d988ab80b2141c2ee48a7f74e', 'out': 'build/stock-nrfb/unpacked',
-     'url': 'https://mega.nz/file/NgFkWZTS#l4b9-Z6dSISLWBNc8OWMHYUfmzyFV_WT9f268APxnt0'},
-    {'name': 'NRFB, firmware V0.05', 'file': 'stock-nrfb-v0.05.ufw', 'size': 504832,
+     'url': 'https://mega.nz/folder/R25ngQJK#OpOpTyoHMnsCIPoTMHCykw'},
+    {'name': 'NRFB, firmware V0.05', 'file': 'stock-nrfb-v0.05-hw1.7.ufw', 'size': 504832,
      'sha256': '054bddccd181b615b6f367179fada95f67b4f1b8611153e4f3d2836b86222772', 'out': 'build/stock-nrfb05/unpacked',
      'url': 'no link here: use your own copy'},
 ]

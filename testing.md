@@ -521,11 +521,24 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 
 - [ ] `python tools/uv5r_flasher.py --radio nrf` and `--radio nrfb` on a radio of each kind: the kind is named before anything is sent, and a file of the other kind is refused
 - [ ] The same for a `.json` patch: an image that is not MM9PDY's to-stock one is refused for its update mode
-- [ ] Flash page, step 1: Flash stays off until the hardware question is answered; V1.0 or other shows the no way back
-      warning and can still be flashed
-- [ ] Flash page: V1.0 or other ticks Swap PTT-A and PTT-B under Features, V1.7 unticks it
+- [ ] Flash page, step 1: it asks hardware, then firmware version, then NRF or NRFB, one at a time; changing an earlier
+      answer takes back the later ones; a pair that does not go together (V0.04 and NRF) is refused; Flash stays off until
+      all three are answered
+- [ ] Flash page: V1.0 offers V0.27 and V0.26, V1.7 does not offer V0.26
+- [ ] ABOUT names the stock version and hardware: HW V1.7 on a V1.7 radio (NRF and NRFB), HW V1.0 on a V1.0 one,
+      without the PTT swap changing it
+- [ ] A hardware V1.0 radio that came with V0.27: it flashes and PTT-A and PTT-B are right with the swap on; step 4 says PTT-B + =; the
+      Stock choice puts it back (note whether A and B are then reversed)
+- [ ] Flash page: V1.0 warns that stock V0.27 leaves PTT-A and PTT-B reversed, and can still be flashed
+- [ ] Flash page: V1.0 ticks Swap PTT-A and PTT-B under Features, V1.7 unticks it
 - [ ] A hardware V1.0 radio with Swap PTT-A and PTT-B built in: the large PTT keys side A and the small one side B, KEY
       TEST and apps agree, and update mode is still entered with the small PTT + =
+- [ ] A hardware V1.0 radio that came with V0.26, with a full flash dump and the rescue wires ready: flash from the page
+      with V1.0, V0.26, NRF. It starts, ABOUT says NRF V0.26 HW V1.0, CALIB is OK, the voice and beeps sound right,
+      receive works, transmit on an allowed band works, PTT-A and PTT-B are on the right sides
+- [ ] On that radio: a second cable flash with PTT-B + =, and a wireless update from a browser that did not build the
+      first one (the PTT swap stays)
+- [ ] On that radio: the Stock choice downloads the V0.26 file and puts stock V0.26 back; it starts, the voice works
 
 ## Zones
 
@@ -690,6 +703,8 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [ ] A full shared pool reports SKIP LIST FULL and keeps the existing exclusions
 - [ ] Scan speed with timed skips is unchanged in an on-radio comparison
 
+- [ ] On the Apps and full-flash pages, follow a companion-app link in a card description or warning. It should first warn that you are leaving the site, showing the address. Continue opens it in a new tab, Cancel
+      stays, and neither selects an app.
 
 ## Shorter silent FM scan checks
 

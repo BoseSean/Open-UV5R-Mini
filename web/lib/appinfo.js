@@ -123,3 +123,39 @@ export function appPicture(a) {
   d.className = 'app-pic app-tile'; d.textContent = a.title.replace(/^(BT|BLE) /, '').slice(0, 4).toUpperCase(); d.setAttribute('aria-hidden', 'true');
   return d;
 }
+
+// Only inline HTTPS links are supported; all other card text stays literal text.
+export function appText(text) {
+  const out = [], pattern = /\[([^\]\r\n]+)\]\((https:\/\/[^\s<>"'()]+)\)/g;
+  let end = 0;
+  for (const match of text.matchAll(pattern)) {
+    let url;
+    try { url = new URL(match[2]); } catch { continue; }
+    if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) continue;
+    out.push(text.slice(end, match.index));
+    const a = document.createElement('a');
+    a.href = url.href; a.textContent = match[1]; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    // the label says what the writer of the card likes, so ask first, showing where it goes; the card isn't picked
+    a.onclick = a.onauxclick = e => { e.preventDefault(); e.stopPropagation(); if (e.button !== 2) leaving(a.href); };
+    out.push(a); end = match.index + match[0].length;
+  }
+  out.push(text.slice(end));
+  return out;
+}
+
+// "You're leaving this site": the full address, then Cancel or Continue.
+export function leaving(href) {
+  const make = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+  const d = make('dialog', 'leaving', ''), acts = make('div', 'leaving-acts', '');
+  const stay = make('button', '', 'Cancel'), go = make('button', 'primary', 'Continue');
+  stay.type = go.type = 'button';
+  stay.onclick = () => d.close();
+  go.onclick = () => { d.close(); window.open(href, '_blank', 'noopener,noreferrer'); };
+  d.onclose = () => d.remove();
+  acts.append(stay, go);
+  d.append(make('h2', '', "You're leaving Open UV-5R Mini"),
+    make('p', '', "This link goes to a site that isn't part of this project. We don't run it or check what's on it."),
+    make('p', 'leaving-url', href), acts);
+  document.body.append(d);
+  d.showModal();
+}

@@ -24,9 +24,23 @@ reference for how the hardware works; none of it is in this repo or in our build
 
 ## Which radio
 
-**The firmware is made for radios whose MENU › Radio Info says `Hardware:V1.7`.** You can still flash a `V1.0` radio, at your own risk, as long as the file matches its kind, NRF or NRFB.
-But you won't have a way to get back: we have no file of the firmware it came with. On one, the two PTT buttons came out
-swapped ([issue 62](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/62)).
+**The firmware is made for radios whose MENU › Radio Info says `Hardware:V1.7`.** A `V1.0` radio that shipped with
+stock NRF `V0.26` has its own build (`nrfhw10`, `make ufw-nrfhw10 ENABLE_SWAP_PTT=1`, or V1.0 and V0.26 on the web
+page). **Nobody has run it on a radio yet, so flash it at your own risk.** What differs on such a radio
+([issue 43](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/43), [issue 62](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/62)):
+
+- Its app slot is 128 bytes shorter than V0.27's. The build keeps the voice and tone files where V0.26 has them. A
+  build for V0.27 (`V1.7`) does not, so don't flash that one onto it.
+- The two PTT buttons are the other way round (the build swaps them), and update mode is PTT-B + `=`.
+- It uses its own stock file, `stock-nrf-v0.26-hw1.0.ufw`, from the
+  [stock files folder](https://mega.nz/folder/R25ngQJK#OpOpTyoHMnsCIPoTMHCykw), with the loader of the V0.27 patch.
+  We assembled that file from a flash dump of a V0.26 radio; Baofeng publishes none that we know of. The page downloads
+  it, and the Stock choice puts it back.
+
+A `V1.0` radio that shipped with `V0.27` takes the normal NRF build (people report on
+[issue 43](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/43) that it works). Its PTT buttons need swapping
+([issue 62](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/62)), and the page turns the swap on. Going back to stock
+with the page's V0.27 file, which is V1.7's, is expected to leave them reversed. If yours shows another version, say so on issue 43 first.
 
 There are two kinds of UV-5R Mini with `Hardware:V1.7`: the same radio with two builds of the stock firmware. To see
 which one you have:
@@ -35,9 +49,9 @@ which one you have:
 
 | Suffix | Firmware | Stock file | Status here |
 | --- | --- | --- | --- |
-| `5RMINI NRF` | `V0.27` | [stock-nrf-v0.27.ufw](https://mega.nz/file/U5NSDIhZ#DqRVur6RPVay1ylKZFQsz2zrXnR3ZrAMBToPHgPnPvQ) | the kind our firmware is tried on |
-| `5RMINI NRFB` | `V0.04` | [stock-nrfb-v0.04.ufw](https://mega.nz/file/NgFkWZTS#l4b9-Z6dSISLWBNc8OWMHYUfmzyFV_WT9f268APxnt0) | builds (`make ufw-nrfb`, and on the web page), runs on one radio: someone flashed it from the web page, it starts and its calibration reads OK ([issue 1](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/1), 2026-12-03) |
-| `5RMINI NRFB` | `V0.05` | [stock-nrfb-v0.05.ufw](https://mega.nz/file/RlNzWSRL#QL3ljcDdDuRnRi1a9hWwPLThwAUftjXgWS6pbFAkMgg) | builds (`make ufw-nrfb05`, and on the web page). Users report it works; one radio got stuck after flashing 1.0.24 ([issue 51](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/51)) |
+| `5RMINI NRF` | `V0.27` | [stock-nrf-v0.27-hw1.7.ufw](https://mega.nz/folder/R25ngQJK#OpOpTyoHMnsCIPoTMHCykw) | the kind our firmware is tried on |
+| `5RMINI NRFB` | `V0.04` | [stock-nrfb-v0.04-hw1.7.ufw](https://mega.nz/folder/R25ngQJK#OpOpTyoHMnsCIPoTMHCykw) | builds (`make ufw-nrfb`, and on the web page), runs on one radio: someone flashed it from the web page, it starts and its calibration reads OK ([issue 1](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/1), 2026-12-03) |
+| `5RMINI NRFB` | `V0.05` | [stock-nrfb-v0.05-hw1.7.ufw](https://mega.nz/folder/R25ngQJK#OpOpTyoHMnsCIPoTMHCykw) | builds (`make ufw-nrfb05`, and on the web page). Users report it works; one radio got stuck after flashing 1.0.24 ([issue 51](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/51)) |
 
 **On an NRFB radio, check whether it shipped with V0.04 or V0.05.** A V0.05 radio that is sent the V0.04 file erases
 its firmware and does not start ([MM9PDY's recovery notes](https://github.com/pskillen/mm9pdy-firmware/blob/main/docs/baofeng-uv5rmini/recovery.md)).

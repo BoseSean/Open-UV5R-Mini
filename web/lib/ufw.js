@@ -10,7 +10,7 @@
 // the other (its stock file, loader, app window and the update mode's marker are all checked against its own kind).
 export const KINDS = {
   nrf: {
-    kind: 1, label: 'NRF', stockName: 'V0.27', stockFile: 'stock-nrf-v0.27.ufw', base: 'nrf-v0.27', vm: 0x94000,
+    kind: 1, label: 'NRF', stockName: 'V0.27', stockFile: 'stock-nrf-v0.27-hw1.7.ufw', base: 'nrf-v0.27', vm: 0x94000,
     stockSha: '811b4b37253e0685c7efbd3ff0a24aac2bcad223e5453d95b5bfc3f42c089128',
     windows: [[0x4100, 0x7BBC8], [0x4000, 0x4004], [0x4020, 0x4024]],
     loaders: {
@@ -20,7 +20,7 @@ export const KINDS = {
     writes: [[0x1000, 0x7C000], [0xFA000, 0xFE000]], goal: 'all', loaderText: 'L2 1.1.0',
   },
   nrfb: {
-    kind: 2, label: 'NRFB', stockName: 'V0.04', stockFile: 'stock-nrfb-v0.04.ufw', base: 'nrfb-v0.04', vm: 0x95000,
+    kind: 2, label: 'NRFB', stockName: 'V0.04', stockFile: 'stock-nrfb-v0.04-hw1.7.ufw', base: 'nrfb-v0.04', vm: 0x95000,
     stockSha: '02419efb44081227faeccf1525bca0e6b0340c9d988ab80b2141c2ee48a7f74e',
     windows: [[0x4100, 0x7BE1C], [0x4000, 0x4004], [0x4020, 0x4024]],
     loaders: { 'b314ace5106ed3b5ec67846b38d7bf8e65415824343b24650622efb8bdc604dd': 'L1-v2 (1.0.0)' },
@@ -29,12 +29,19 @@ export const KINDS = {
   // NRFB shipped with V0.05: the same layout and firmware as V0.04, another loader (tools/uv5r_flasher.py KINDS).
   // The radio says the same kind (2) as nrfb, so what is found by that number is nrfb; only the cable page differs.
   nrfb05: {
-    kind: 2, label: 'NRFB', stockName: 'V0.05', stockFile: 'stock-nrfb-v0.05.ufw', base: 'nrfb-v0.05', vm: 0x95000,
+    kind: 2, label: 'NRFB', stockName: 'V0.05', stockFile: 'stock-nrfb-v0.05-hw1.7.ufw', base: 'nrfb-v0.05', vm: 0x95000,
     stockSha: '054bddccd181b615b6f367179fada95f67b4f1b8611153e4f3d2836b86222772',
     windows: [[0x4100, 0x7BE4C], [0x4000, 0x4004], [0x4020, 0x4024]],
     loaders: { 'bb3e038cde0412127992206cb1461b6ce7bc5e21273c1f2b0d2a09a46ca649da': 'NRFB V0.05 (1.1.2)' },
     writes: [[0x1000, 0x7C000], [0xF9000, 0xFD000]], goal: 'nrfb', loaderText: '1.1.2',
   },
+};
+// NRF radios of hardware V1.0: their own V0.26 file, with the loader of the V0.27 patch (applyPatch).
+export const APP_LEN_V026 = 0x77A48, V026_APP_SHA = '9b463bf86b2c27c59f362920e7c453c22960c9be911aa3b9aa96020400ba01bf';
+const V026_RESULT_SHA = '4fcabc1cad0b3f07d0d955ca53771adf0b25f077f19be807ad38a6f26ac8ef05';
+KINDS.nrfhw10 = {
+  ...KINDS.nrf, stockName: 'V0.26', stockFile: 'stock-nrf-v0.26-hw1.0.ufw', v026: true,
+  stockSha: '6374eecbdbff950f874c80b828f5b4e5c79ca17e35b18ed97647ee39536198f1',
 };
 export const FLASH_SOC = 0x1000;
 export const AREA_START = 0x4000, AREA_END = 0x7C000;
@@ -129,10 +136,23 @@ export function ufwFiles(u) {
 }
 
 // --- tools/ufwpatch.py apply
+function refreshCrcs(img) {
+  const hdr = jlCrypt(img.subarray(0, 0x40));
+  const { n, files } = ufwFiles(img);
+  const fr = files['flash.bin'];
+  p16(fr.rec, 4, crc16(img.subarray(fr.off, fr.off + fr.len)));
+  img.set(jlCrypt(fr.rec), fr.recOff);
+  p16(hdr, 2, crc16(img.subarray(0x40, 0x40 + 0x50 * n)));
+  p16(hdr, 0, crc16(hdr.subarray(2, 0x40)));
+  img.set(jlCrypt(hdr), 0);
+}
+
 export async function applyPatch(p, stock) {
   if (p.name !== 'baofeng-uv5rmini-firmware' || p.format !== 1) throw new UfwError('not a baofeng-uv5rmini-firmware format 1 patch');
   const st = p.stock['.ufw'], rs = p.result['.ufw'];
-  if (stock.length !== st.size || await sha256(stock) !== st.sha256) throw new UfwError('the stock file does not match the patch');
+  // the V0.26 file has the same container as V0.27's, so the same change applies; its CRCs over flash.bin differ
+  const v026 = p.base === 'nrf-v0.27' && await sha256(stock) === KINDS.nrfhw10.stockSha;
+  if (!v026 && (stock.length !== st.size || await sha256(stock) !== st.sha256)) throw new UfwError('the stock file does not match the patch');
   const trunc = p.truncate;
   if (trunc > stock.length || p.edits.length > MAX_EDITS) throw new UfwError('patch malformed');
   const out = new Uint8Array(stock);
@@ -147,7 +167,8 @@ export async function applyPatch(p, stock) {
   const res = new Uint8Array(trunc + app.length);
   res.set(out.subarray(0, trunc));
   res.set(app, trunc);
-  if (res.length > MAX_RESULT || res.length !== rs.size || await sha256(res) !== rs.sha256) throw new UfwError('result does not match the patch');
+  if (v026) refreshCrcs(res);
+  if (res.length > MAX_RESULT || res.length !== rs.size || await sha256(res) !== (v026 ? V026_RESULT_SHA : rs.sha256)) throw new UfwError('result does not match the patch');
   return res;
 }
 
@@ -327,6 +348,7 @@ export async function checkImage(img, stock, kind = 'nrf') {
     K.loaders[lsha] || `not a pinned ${K.base} loader: ` + lsha.slice(0, 16)]);
   res.push(['Area', FLASH_SOC + fl.length <= AREA_END, `flash.bin SoC 0x${FLASH_SOC.toString(16)}..0x${(FLASH_SOC + fl.length).toString(16)}`]);
   const sfl = stock.subarray(fs['flash.bin'].off, fs['flash.bin'].off + fs['flash.bin'].len);
+  const v026 = K.kind === 1 && !!app && app.length === APP_LEN_V026;
   let out = -1;
   for (let i = 0; i < Math.min(fl.length, sfl.length); i++) {
     if (fl[i] !== sfl[i] && !K.windows.some(([a, b]) => a <= FLASH_SOC + i && FLASH_SOC + i < b)) { out = i; break; }
@@ -337,8 +359,10 @@ export async function checkImage(img, stock, kind = 'nrf') {
   let vmOk = false;
   try { vmOk = KINDS[baseKind(img, f['flash.bin'])]?.vm === K.vm; } catch { /* */ }
   res.push(['Kind', vmOk, vmOk ? K.label : 'not an ' + K.label + ' image']);
-  const [mode, detail] = updateModeStatus(app, sapp, kind);
+  let [mode, detail] = updateModeStatus(app, sapp, kind);
+  if (v026 && await sha256(app) === V026_APP_SHA) [mode, detail] = ['stock', "stock V0.26's own app, with its update mode"];
   res.push(['Update mode', mode !== 'none', detail]);
+  if (K.v026) res.push(['Layout', v026, v026 ? 'for a radio that came with V0.26' : "made for V0.27's app slot, not V0.26's"]);
   return res;
 }
 

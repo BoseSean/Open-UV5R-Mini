@@ -1,5 +1,5 @@
 // Node half of tests/web_ufw_host.py: the web flasher's .ufw code (web/lib/ufw.js) on real files.
-// usage: node tests/web_ufw.mjs KIND STOCK OTHER_STOCK PATCH OTHER_PATCH APP OTHER_APP OUT_UFW   (KIND: nrf, nrfb or nrfb05; OTHER: another one's)
+// usage: node tests/web_ufw.mjs KIND STOCK OTHER_STOCK PATCH OTHER_PATCH APP OTHER_APP OUT_UFW   (KIND: nrf, nrfhw10, nrfb or nrfb05; OTHER: another one's)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { prepareImage, applyPatch, mkufw, ufwcheck, checkImage, UfwError, KINDS } from '../web/lib/ufw.js';
 
@@ -30,7 +30,7 @@ if (!sibling) await refuses("the other kind's app refused", () => prepareImage(s
 const oImg = (await prepareImage(rd(otherStockP), JSON.parse(readFileSync(otherPatchP, 'utf8')), rd(otherAppP), other)).img;
 const cross = await checkImage(oImg, stock, kind);
 for (const c of sibling ? ['Loader', 'Stock bytes'] : ['Loader', 'Stock bytes', 'Kind', 'Update mode']) ok(`the other kind's whole .ufw fails: ${c}`, cross.some(x => x[0] === c && !x[1]));
-const back = await checkImage(base, stock, kind);
+const back = (await checkImage(base, stock, kind));
 ok('stock with the loader passes every check', back.every(x => x[1]), back.find(x => x[0] === 'Update mode')[2]);
 const noMode = app.slice();
 for (const m of ['UPDATE\0', 'OPENUV5R-UPDATE-MODE/1 writes=']) {

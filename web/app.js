@@ -6,7 +6,7 @@ import { fetchStock, fetchPatch, SOURCES } from './lib/fetchstock.js';
 import { loadIndex, loadVersion, defaultSha, buildName } from './lib/versions.js';
 import { cfgCode } from './lib/cfg.js';
 import { remember } from './lib/buildcache.js';
-import { roomOfVersion, appBySwitch, appPicture, modulesOfVersion } from './lib/appinfo.js';
+import { roomOfVersion, appBySwitch, appPicture, appText, modulesOfVersion } from './lib/appinfo.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
 const $ = id => document.getElementById(id);
@@ -27,9 +27,9 @@ function download(bytes, name, type = 'application/octet-stream') {
 // --- 1. radio and files
 // Browsers put back ticks from the last visit without telling the page. The radio kind and the risk ticks must be
 // chosen on each visit (never NRF by accident, AGENTS rule 4), so clear them all.
-for (const e of document.querySelectorAll('input[name=variant], input[name=hw], #ack, #ack-nrfb, #confirm')) e.checked = false;
+for (const e of document.querySelectorAll('input[name=hw], input[name=fwv], input[name=rkind], #ack, #ack-nrfb, #confirm')) e.checked = false;
 // The flasher can't read a radio's hardware version, so the person says it before Flash turns on. A radio that is not
-// V1.7 may be flashed, after being told there is no way back and that the PTT buttons may be swapped (issue 62).
+// V1.7 may be flashed, after being told that the stock file is V1.7's and the PTT buttons are swapped (issue 62).
 const hwOk = () => !!document.querySelector('input[name=hw]:checked');
 document.querySelectorAll('input[name=hw]').forEach(r => r.addEventListener('change', async () => {
   // a version from before the switch cannot swap the buttons: take the newest one, as for NRFB below
@@ -38,50 +38,97 @@ document.querySelectorAll('input[name=hw]').forEach(r => r.addEventListener('cha
     await pickVersion(index.head);
   }
   applyHw();
+  askFirmware();
   refresh();
+}));
+// Step 1 asks one thing at a time: hardware, then firmware version, then NRF or NRFB. Changing an answer takes back
+// the ones after it, so the kind is always chosen on purpose.
+const picked = name => document.querySelector(`input[name=${name}]:checked`)?.value;
+const untick = name => { for (const e of document.querySelectorAll(`input[name=${name}]`)) e.checked = false; };
+function askFirmware() {
+  const hw = picked('hw');
+  $('q-fw').hidden = false;
+  $('o-fw26').hidden = hw === '17';
+  // V1.0 radios have been seen with V0.26 and V0.27
+  for (const v of ['04', '05']) $('o-fw' + v).hidden = hw === 'other';
+  untick('fwv'); untick('rkind');
+  $('q-kind').hidden = true;
+  clearVariant();
+}
+document.querySelectorAll('input[name=fwv]').forEach(r => r.addEventListener('change', () => {
+  untick('rkind');
+  $('q-kind').hidden = false;
+  clearVariant();
+}));
+document.querySelectorAll('input[name=rkind]').forEach(r => r.addEventListener('change', () => {
+  const fw = picked('fwv'), nrf = r.value === 'nrf';
+  if (nrf === (fw === '27' || fw === '26')) setVariant(nrf ? (fw === '26' ? 'nrfhw10' : 'nrf') : fw === '05' ? 'nrfb05' : 'nrfb');
+  else {
+    clearVariant();
+    msg($('variant-msg'), `V0.${fw} and ${nrf ? 'NRF' : 'NRFB'} don't go together. Check both on the radio before going on.`, 'bad');
+  }
 }));
 const SWAP = 'ENABLE_SWAP_PTT';
 let movedFrom = '';   // the version left for one that has the switch
 // V1.0 turns the PTT swap on and V1.7 turns it off. A radio already on ours keeps the person's own setting.
 function applyHw() {
   const hw = document.querySelector('input[name=hw]:checked')?.value, box = $('ft-' + SWAP);
+  // a V1.0 radio's update mode is on the other button: the core, which looks for it, never swaps
+  for (const e of document.querySelectorAll('.upd-key')) e.textContent = hw === 'other' ? 'PTT-B' : 'PTT-A';
   if (box && (hw === '17' || hw === 'other') && box.checked !== (hw === 'other')) {
     box.checked = hw === 'other';
     saveFeatures(); state.bin = null; state.img = null; state.checks = null; showChecks(); featureHints();
   }
-  msg($('hw-msg'), hw !== 'other' ? '' : 'You can still flash this radio, at your own risk, as long as you pick its own kind above, NRF or NRFB. '
-    + 'You won\'t have a way to get back: we have no file of the firmware it came with. On a V1.0 radio PTT-A and PTT-B came out swapped. '
-    + (box ? 'Swap PTT-A and PTT-B is now on, under Features. Update mode is not swapped: it is PTT-B + =.'
-      : 'This version cannot swap them back; pick a newer one. Update mode is PTT-B + =.')
-    + (movedFrom ? ' The newest version is picked, because ' + movedFrom + ' cannot swap them.' : ''), 'warn');
+  msg($('hw-msg'), hw !== 'other' ? '' : 'Hardware V1.0 is experimental: we have no V1.0 radio to test on, so you flash at your own risk. '
+    + 'Keep a flash dump if you can. Update mode on these radios is PTT-B + =. '
+    + (box ? '' : 'This version cannot swap PTT-A and PTT-B; pick a newer one. ')
+    + (movedFrom ? 'The newest version is picked, because ' + movedFrom + ' cannot swap them.' : ''), 'warn');
 }
-document.querySelectorAll('input[name=variant]').forEach(r => r.addEventListener('change', () => {
-  // nothing of one kind may be left over for the other: files, build and ticks all start again
-  if (state.variant !== r.value) {
-    Object.assign(state, { variant: r.value, stock: null, patch: null, bin: null, img: null, checks: null, own: null, ownName: '', appCheck: null });
-    for (const id of ['f-stock', 'f-patch', 'f-own']) $(id).value = '';
-    for (const id of ['m-stock', 'm-patch', 'm-own', 'src-msg']) msg($(id), '');
-    $('ack').checked = $('confirm').checked = $('ack-nrfb').checked = false;
-  }
+// nothing of one kind may be left over for the other: files, build and ticks all start again
+function dropKind(v) {
+  Object.assign(state, { variant: v, stock: null, patch: null, bin: null, img: null, checks: null, own: null, ownName: '', appCheck: null });
+  for (const id of ['f-stock', 'f-patch', 'f-own']) $(id).value = '';
+  for (const id of ['m-stock', 'm-patch', 'm-own', 'src-msg']) msg($(id), '');
+  $('ack').checked = $('confirm').checked = $('ack-nrfb').checked = false;
+}
+function clearVariant() {
+  msg($('variant-msg'), '');
+  if (!state.variant) return;
+  dropKind(null);
+  $('files').hidden = true;
+  $('nrfb-risk').hidden = true;
+  showChecks(); refresh();
+}
+function setVariant(v) {
+  if (state.variant !== v) dropKind(v);
   const k = kind();
   msg($('variant-msg'), { nrf: 'NRF (V0.27): the kind our firmware runs on.',
     nrfb: 'NRFB (V0.04): our firmware has been run on this kind by a few people. Only for a radio that shipped with V0.04: a V0.05 radio would not start.',
-    nrfb05: 'NRFB (V0.05): nobody has run our firmware on a V0.05 radio.' }[r.value],
-    r.value === 'nrf' ? 'good' : 'warn');
+    nrfb05: 'NRFB (V0.05): nobody has run our firmware on a V0.05 radio.',
+    nrfhw10: 'NRF (V0.26, hardware V1.0): nobody has tried this build on one.' }[v],
+    v === 'nrf' ? 'good' : 'warn');
+  const v10 = picked('hw') === 'other';   // a V1.0 radio gets its own words, not V1.7's
+  if (v10) msg($('variant-msg'), k.v026
+    ? 'V1.0 with V0.26: nobody has flashed this build on a radio yet. It uses the V0.26 file, and PTT-A and PTT-B are swapped. '
+      + 'Going back to stock writes a V0.26 file we assembled from another radio\'s flash dump.'
+    : 'V1.0 with V0.27: others report that it flashes; we have not tried it. Swap PTT-A and PTT-B is ticked under Features: an owner '
+      + 'reported that this puts the buttons right (issue 62). Going back to stock writes a V0.27 file made for V1.7, which is expected to leave '
+      + 'A and B reversed.', 'warn');
   $('files').hidden = false;
   $('nrfb-risk').hidden = k.label === 'NRF';
-  $('stock-text').textContent = `Baofeng's ${k.stockName} update file` + (SOURCES[r.value].stock ? ' (an unofficial copy on MEGA).' : ' (your own copy: load it below).');
+  $('stock-text').textContent = `${k.v026 ? `A ${k.stockName} update file we assembled from a flash dump` : `Baofeng's ${k.stockName} update file`}` + (SOURCES[v].stock ? ' (an unofficial copy on MEGA).' : ' (your own copy: load it below).');
   $('n-stock').textContent = k.stockFile;
-  $('n-patch').textContent = SOURCES[r.value].patch;
-  $('stock-sub').textContent = `back to Baofeng's ${k.stockName}`;
+  $('n-patch').textContent = SOURCES[v].patch;
+  $('stock-sub').textContent = `back to ${k.v026 ? 'stock' : "Baofeng's"} ${k.stockName}`
+    + (picked('hw') !== 'other' ? '' : k.v026 ? ': assembled by us, untried' : ': the V1.7 file, A and B will likely be reversed');
   fetchBoth();
   if (version && !buildsKind(version)) {       // and back again for the other kind
     state.before = version.sha;
     msg($('variant-msg'), $('variant-msg').textContent + ' The version you had can\'t be built for it, so the newest one is picked below.', 'warn');
     pickVersion(index.head);
-  } else if (state.before && r.value === 'nrf') { pickVersion(state.before); state.before = null; }
+  } else if (state.before && v === 'nrf') { pickVersion(state.before); state.before = null; }
   showChecks(); refresh();
-}));
+}
 const kind = () => KINDS[state.variant];
 const buildsKind = v => kind()?.goal !== 'nrfb' || /^nrfb:/m.test(v.files.Makefile);   // the Makefile's nrfb target
 
@@ -133,7 +180,8 @@ function setPatch(p) {
     if (p.name !== 'baofeng-uv5rmini-firmware' || p.format !== 1) throw new Error('not a baofeng-uv5rmini-firmware patch');
     const k = kind();
     if (p.base !== k.base) throw new Error(`this patch is for base ${p.base}, not ${k.base}`);
-    if (p.stock?.['.ufw']?.sha256 !== k.stockSha) throw new Error('this patch is not made from ' + k.stockFile);
+    // V0.26 takes the V0.27 patch (lib/ufw.js applyPatch)
+    if (p.stock?.['.ufw']?.sha256 !== (k.v026 ? KINDS.nrf : k).stockSha) throw new Error('this patch is not made from ' + k.stockFile);
     state.patch = p;
     msg($("m-patch"), `ok: ${p.build?.name || p.version || "patch"} (adds the loader to ${k.base})`, "good");
   } catch (err) {
@@ -227,6 +275,7 @@ function firstSentence(t) {
   return one.charAt(0).toUpperCase() + one.slice(1);
 }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function cardText(cls, text) { const p = el('p', cls); p.append(...appText(text)); return p; }
 function features() {
   const out = {};
   for (const f of feats) {
@@ -295,7 +344,7 @@ function renderApps(saved, byName) {
       lab.append(i, document.createTextNode('In this build'));
       const acts = el('div', 'app-acts'); acts.append(lab);
       const m = mods[f.name];
-      b.append(head, ...(a.warn ? [el('p', 'app-warn', a.warn)] : []), el('p', 'app-text', a.text), el('p', 'app-meta', m ? `takes ${m.kb} KB` : a.builtin ? 'in the system' : ''), el('div', 'needs'), acts);
+      b.append(head, ...(a.warn ? [cardText('app-warn', a.warn)] : []), cardText('app-text', a.text), el('p', 'app-meta', m ? `takes ${m.kb} KB` : a.builtin ? 'in the system' : ''), el('div', 'needs'), acts);
       c.append(appPicture(a), b);
       g.append(c);
     }
@@ -335,7 +384,7 @@ function featureHints() {
   }
   appRoom();
   $('make-cmd').textContent = (version ? `git checkout ${version.sha.slice(0, 7)} && ` : '') +
-    [`make ${state.variant === 'nrfb05' ? 'ufw-nrfb05' : kind()?.goal === 'nrfb' ? 'ufw-nrfb' : 'ufw'} TOOLCHAIN=…`, ...Object.entries(changed()).map(([k, v]) => `${k}=${v}`)].join(' ');
+    [`make ${state.variant === 'nrfb05' ? 'ufw-nrfb05' : state.variant === 'nrfhw10' ? 'ufw-nrfhw10' : kind()?.goal === 'nrfb' ? 'ufw-nrfb' : 'ufw'} TOOLCHAIN=…`, ...Object.entries(changed()).map(([k, v]) => `${k}=${v}`)].join(' ');
 }
 $('b-defaults').addEventListener('click', () => {
   const saved = savedFeatures();
@@ -540,7 +589,7 @@ function refresh() {
   if (!meta) return;
   featureHints();
   $('b-build').disabled = state.building || !version || !state.variant;
-  for (const e of document.querySelectorAll('input[name=variant], input[name=hw]')) e.disabled = state.building || state.flashing;
+  for (const e of document.querySelectorAll('input[name=hw], input[name=fwv], input[name=rkind]')) e.disabled = state.building || state.flashing;
   $('ver').disabled = state.building;
   $('b-dl-bin').disabled = !state.bin;
   $('b-dl-ufw').disabled = !state.img || state.source !== 'build';

@@ -3,7 +3,7 @@
 
 usage:
   python tools/build_matching.py --toolchain E:/toolchains/pi32v2-llvm/bin --isa E:/pi32v2-isa
-      [--stock firmware/stock-nrf-v0.27.ufw] [--to-stock-patch firmware/uv5rmini-fw-to-stock-...json]
+      [--stock firmware/stock-nrf-v0.27-hw1.7.ufw] [--to-stock-patch firmware/uv5rmini-fw-to-stock-...json]
       [--source build/stock/app.S]  (an edited copy of the generated source; default: regenerate it)
 
 Steps, each one checked:
@@ -50,7 +50,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--toolchain', required=True)
     ap.add_argument('--isa', required=True)
-    ap.add_argument('--stock', default=os.path.join(ROOT, 'firmware', 'stock-nrf-v0.27.ufw'))
+    ap.add_argument('--stock', default=os.path.join(ROOT, 'firmware', 'stock-nrf-v0.27-hw1.7.ufw'))
     ap.add_argument('--to-stock-patch',
                     default=os.path.join(ROOT, 'firmware', 'uv5rmini-fw-to-stock-nrf-v0.27-hw1.7-1.1.0.patch.json'))
     ap.add_argument('--source', help='edited assembly source to build instead of regenerating it')
@@ -63,7 +63,7 @@ def main():
     os.makedirs(st, exist_ok=True)
 
     if sha(a.stock) != STOCK_SHA:
-        raise SystemExit('%s is not stock-nrf-v0.27.ufw (sha256 %s)' % (a.stock, STOCK_SHA))
+        raise SystemExit('%s is not stock-nrf-v0.27-hw1.7.ufw (sha256 %s)' % (a.stock, STOCK_SHA))
     if not os.path.exists(a.to_stock_patch):
         raise SystemExit('missing %s\nget it (unmodified, MM9PDY release patch licence) from:\n  %s'
                          % (a.to_stock_patch, TO_STOCK_URL))
@@ -91,7 +91,7 @@ def main():
     if identical:
         if sha(ufw) != STOCK_SHA:
             raise SystemExit('packed .ufw differs from stock')
-        print('.ufw rebuilt from source is IDENTICAL to stock-nrf-v0.27.ufw (sha256 %s)' % STOCK_SHA)
+        print('.ufw rebuilt from source is IDENTICAL to stock-nrf-v0.27-hw1.7.ufw (sha256 %s)' % STOCK_SHA)
 
     # 5: the reference flashable image = stock + pinned loader, from the published to-stock patch
     ref = os.path.join(b, 'stock-flashable-reference.ufw')
