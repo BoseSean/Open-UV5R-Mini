@@ -50,7 +50,7 @@ check(menu.split('|')[0] !== '' && !/^\d+$/.test(menu.split('|')[0]), 'RX TONE s
 await key('EXIT');
 for (let i = 0; i < 3; i++) await key('DOWN');
 await key('MENU');
-check(menu === 'OPEN|V2.0', 'FM RADIO, an app module since 1.0.22: its own version: ' + menu);
+check(menu === 'OPEN|V2.1', 'FM RADIO, an app module since 1.0.22: its own version: ' + menu);
 await key('EXIT', 800);
 check(/DELETE/.test(menu), 'EXIT held on it asks first: ' + menu);
 await key('EXIT');
