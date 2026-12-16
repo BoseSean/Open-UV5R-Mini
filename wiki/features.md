@@ -60,7 +60,7 @@ One radio and one person is what "on a radio" means so far. Treat even those as 
 
 | Feature | State | Notes |
 | --- | --- | --- |
-| Cable update mode | [[have]] | PTT-A + `=` at power-on, 9600 baud, ours in and stock back |
+| Cable update mode | [[have]] | PTT-A + `=` at power-on (V1.0 radios: PTT-B + `=`), 9600 baud, ours in and stock back |
 | Web builder and flasher | [[have]] | Builds in the browser, flashes over Web Serial |
 | Apps and system updates into a running radio | [[have]] | Single apps and system patches, by cable or Bluetooth |
 | CPS on the web page | [[have]] | Channels, zones and settings, by cable or Bluetooth |

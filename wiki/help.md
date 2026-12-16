@@ -83,5 +83,6 @@ system can run.
 ## Getting back to stock
 
 Flash the stock file for your radio with the loader patch, from the page or with `tools/uv5r_flasher.py`.
-It has been done on one radio, both ways. Read TESTING.md first: a radio of the other kind, or an NRFB
+It has been done on one radio, both ways. On a hardware V1.0 radio, see what the way back writes in
+[Installing](install.md). Read TESTING.md first: a radio of the other kind, or an NRFB
 V0.05 radio given the V0.04 file, will not start.
