@@ -74,6 +74,7 @@
 #include "driver/irq.h"
 #include "driver/keyboard.h"
 #include "driver/st7735s.h"
+#include "driver/backlight.h"
 #include "driver/system.h"
 #include "driver/wire.h"
 #include "driver/uart.h"
@@ -987,6 +988,7 @@ static const char *const L_ONOFF[] = { "OFF", "ON" };
 static const char *const L_WATCH[] = { "SINGLE VFO", "SINGLE WATCH", "DUAL WATCH" };
 static const char *const L_SKIP_TIME[] = { "SESSION", "5 MIN", "10 MIN", "15 MIN" };
 static const char *const L_BACKLIGHT[] = { "ALWAYS", "5S", "10S", "15S", "20S" };
+static const char *const L_BRIGHT[] = { "100%", "50%", "25%", "10%" };
 static const char *const L_PTTID[] = { "OFF", "BOT", "EOT", "BOTH" };
 static const char *const L_DISP[] = { "NAME", "FREQ", "NUMBER" };
 static const char *const L_SIDETONE[] = { "OFF", "KEYS", "ID", "BOTH" };
@@ -1069,6 +1071,7 @@ static const SetItem_t SET_ITEMS[] = {
 	CHOICES("MIC METER",  &s_mic_on,          2, L_ONOFF),           /* row 32: the bar on the bottom line while transmitting */
 	CHOICES("AWAKE LED",  &s_awake_led,       2, L_ONOFF),           /* row 33: the green LED blinks every 5 s while the radio is awake */
 	CHOICES("SKIP TIME",  &s_skip_time,       4, L_SKIP_TIME),       /* row 34: applies to newly skipped entries */
+	CHOICES("BRIGHTNESS", &gBacklightLevel,   BACKLIGHT_LEVELS, L_BRIGHT),  /* row 35 */
 };
 #undef NUMBER
 #undef BUTTON
@@ -1113,7 +1116,7 @@ static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE, SI(34) };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
-static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(0), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
+static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(0), SI(35), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
                                    SI(14), M_NAME, M_BTNMAP, M_TASKS,
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
@@ -3943,7 +3946,7 @@ enum {
 	EXT_SLEEP = 14,                  /* bits 0-5: sleep time index + 1 (L_SLEEP), 0 = the default; bit 6: AWAKE LED on; bit 7: MIC METER off */
 	EXT_BSAVE = 15,                  /* bits 0-2: battery save ratio + 1 (L_BSAVE), 0 = from stock's on/off byte; bits 3-7: MIC GAIN + 1 (the steps off the calibrated gain + 16), 0 = as calibrated */
 	EXT_FM = 16,                     /* the FM radio's station, 10 kHz, little-endian (16, 17); 0 = not set */
-	EXT_FM_VOL = 18,                 /* the FM radio's volume + 1; 0 = not set */
+	EXT_FM_VOL = 18,                 /* bits 0-5: the FM radio's volume + 1, 0 = not set; bits 6-7: the backlight's level */
 	EXT_DEBUG = 19,                  /* MENU -> ABOUT's debug switch + 1 (DEBUGGING builds), bits 0-1; 0 = not set (on) */
 	EXT_APRS = 20,                   /* the APRS settings, 10 bytes (20-29, radio/aprs.h APRS_Pack); 0s = not set */
 	EXT_MAGIC_VALUE = 0xA5,
@@ -4040,7 +4043,7 @@ static bool splash(void)
 		return false;
 	/* drawn in the dark, then the backlight on, so it shows all at once (drawn in sight it built up row by row,
 	 * Sean, 2026-11-27) */
-	ST7735S_SetBacklight(false);
+	BACKLIGHT_Set(false);
 	/* a few rows at a time: the flash and the LCD share SPI1 (the LCD's pixels go out by DMA), so each read finishes
 	 * before its rows are drawn and each window ends before the next read (Sean, 2026-11-27: reading inside one
 	 * open window drew two white rows, then black, then the radio restarted) */
@@ -4053,7 +4056,7 @@ static bool splash(void)
 		ST7735S_End();
 		SYSTEM_WatchdogClear();
 	}
-	ST7735S_SetBacklight(true);
+	BACKLIGHT_Set(true);
 	return true;
 }
 
@@ -4092,8 +4095,9 @@ static void start_from_stock(void)
 		uint16_t f = (uint16_t)(gStock.ext[EXT_FM] | gStock.ext[EXT_FM + 1] << 8);
 		if (f >= 6400u && f <= 10800u)
 			s_fm_10k = f;
-		if (gStock.ext[EXT_FM_VOL] && gStock.ext[EXT_FM_VOL] <= 16u)
-			s_fm_vol = (uint8_t)(gStock.ext[EXT_FM_VOL] - 1u);
+		if ((gStock.ext[EXT_FM_VOL] & 63u) && (gStock.ext[EXT_FM_VOL] & 63u) <= 16u)
+			s_fm_vol = (uint8_t)((gStock.ext[EXT_FM_VOL] & 63u) - 1u);
+		gBacklightLevel = gStock.ext[EXT_FM_VOL] >> 6;
 		if (DEBUGGING && (gStock.ext[EXT_DEBUG] & 3u))
 			gDebug = (gStock.ext[EXT_DEBUG] & 3u) == 2u;   /* as it was left (Sean, 2026-11-27) */
 		for (int i = 0; i < 10; i++)
@@ -4269,7 +4273,7 @@ static void save_now(void)
 	gStock.ext[EXT_BSAVE] = (uint8_t)((s_bsave + 1u) | (gRadioMicTrim == 15u ? 0u : ((gRadioMicTrim + 1u) << 3)));   /* bits 3-7: MIC GAIN + 1, 0 = as calibrated */
 	gStock.ext[EXT_FM] = (uint8_t)s_fm_10k;
 	gStock.ext[EXT_FM + 1] = (uint8_t)(s_fm_10k >> 8);
-	gStock.ext[EXT_FM_VOL] = s_fm_vol <= 15u ? (uint8_t)(s_fm_vol + 1u) : 0u;
+	gStock.ext[EXT_FM_VOL] = (uint8_t)((s_fm_vol <= 15u ? s_fm_vol + 1u : 0u) | gBacklightLevel << 6);
 	gStock.ext[EXT_DEBUG] = (uint8_t)((DEBUGGING ? gDebug + 1u : gStock.ext[EXT_DEBUG] & 3u) | key6(s_key_act[K_LAMP]) << 2);
 	for (int i = 0; i < 10; i++)
 		gStock.ext[EXT_APRS + i] = s_aprs[i];
@@ -4354,7 +4358,7 @@ void APP_Init(void)
 	KEYBOARD_Init();
 #ifndef SPLIT_IMAGE                          /* the core does it first (core/core.c) */
 	if (UPDATE_Requested()) {
-		ST7735S_SetBacklight(true);
+		BACKLIGHT_Set(true);
 		UPDATE_Mode();          /* PTT-A + '=' at power-on, as the stock app; does not return */
 	}
 #endif
@@ -4375,7 +4379,7 @@ void APP_Init(void)
 	if (!hidden_menu && !KEYBOARD_IsPttPressed()) {
 		KEY_Code_t k0 = KEYBOARD_Poll();
 		if (k0 == KEY_DIRECT0 || k0 == KEY_VM || k0 == KEY_AB || k0 == KEY_LAMP) {
-			ST7735S_SetBacklight(true);
+			BACKLIGHT_Set(true);
 			KEYTEST_Run();
 		}
 	}
@@ -4436,7 +4440,7 @@ void APP_Init(void)
 	while (splash_on && SYSTEM_Ms() - splash_t0 < SPLASH_MIN_MS)
 		SYSTEM_DelayMs(10);
 	ST7735S_KeepDark(false);
-	ST7735S_SetBacklight(true);          /* no picture: the light comes on with the main screen */
+	BACKLIGHT_Set(true);          /* no picture: the light comes on with the main screen */
 #if MON_ENABLE
 	gMonBt = s_bt_on && !CRASH_Safe();   /* bg_tick starts it */
 #endif
@@ -4461,7 +4465,7 @@ static void light_wake(void)
 	s_light_ms = 0;
 	if (!s_light_on) {
 		s_light_on = true;
-		ST7735S_SetBacklight(true);
+		BACKLIGHT_Set(true);
 	}
 }
 
@@ -4473,7 +4477,7 @@ static void light_tick(void)
 		return;
 	if ((s_light_ms += APP_TICK_MS) >= 5000u * bl) {
 		s_light_on = false;
-		ST7735S_SetBacklight(false);
+		BACKLIGHT_Set(false);
 	}
 }
 
@@ -4792,7 +4796,7 @@ static void sleep_enter(void)
 	}
 	s_blink_ms = 0;
 	BATTERY_Slept();
-	ST7735S_SetBacklight(false);
+	BACKLIGHT_Set(false);
 	s_light_on = false;
 	ST7735S_Sleep(true);
 #if APP_FM_ENABLE
@@ -4903,7 +4907,7 @@ static void sleep_tick(bool busy)
 	if (limit) {
 		if (!s_by_signal && s_idle_sleep_ms + SLEEP_WARN_MS >= limit && s_idle_sleep_ms < limit) {
 			/* the last 10 s: the backlight on for 0.5 s every 2 s (as F4HWN) */
-			ST7735S_SetBacklight((limit - s_idle_sleep_ms) % 2000u >= 1500u);
+			BACKLIGHT_Set((limit - s_idle_sleep_ms) % 2000u >= 1500u);
 			s_light_on = false;          /* a key then lights it again (light_wake) */
 		}
 		if (s_idle_sleep_ms >= limit) {
@@ -4978,7 +4982,7 @@ static void flat_enter(void)
 	if (s_save_due || s_fm_wait)
 		save_now();
 #endif
-	ST7735S_SetBacklight(false);
+	BACKLIGHT_Set(false);
 	ST7735S_Sleep(true);
 	IO_Lamp(false);
 	IO_LedRx(false);
@@ -5684,6 +5688,7 @@ void APP_Tick(void)
 		light_wake();
 	else
 		light_tick();
+	BACKLIGHT_Refresh();
 	if (UPD_KeepsLight())
 		light_wake();
 	if (ptt)

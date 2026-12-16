@@ -713,6 +713,9 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [x] Channels: set the squelch on one channel, scroll to others, on A and on B: each shows its own, and a channel
       never given one shows the VFO's
 
+- [ ] MENU, SYSTEM, BRIGHTNESS: 50, 25 and 10 % dim the screen without flicker; 100 % is as before; kept after a restart
+- [ ] BRIGHTNESS dimmed: no whine in the speaker, receive unchanged, LAMP and LEDs as before, BACKLIGHT timeout still works
+- [ ] BRIGHTNESS dimmed: still dimmed after the FM radio or Bluetooth is started, and after sleep
 - [ ] On the Apps and full-flash pages, follow a companion-app link in a card description or warning. It should first warn that you are leaving the site, showing the address. Continue opens it in a new tab, Cancel
       stays, and neither selects an app.
 

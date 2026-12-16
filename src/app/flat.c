@@ -8,6 +8,7 @@
 #include "driver/irq.h"
 #include "driver/keyboard.h"
 #include "driver/st7735s.h"
+#include "driver/backlight.h"
 #include "driver/system.h"
 #include "platform/jl_sdk/bt_le.h"
 #include "ui/helper.h"
@@ -103,11 +104,11 @@ void FLAT_Run(void)
 				on = true;
 				ST7735S_Sleep(false);
 				show(mv);
-				ST7735S_SetBacklight(true);
+				BACKLIGHT_Set(true);
 			}
 		} else if (on && (int32_t)(t - shown) >= 0) {
 			on = false;
-			ST7735S_SetBacklight(false);
+			BACKLIGHT_Set(false);
 			ST7735S_Sleep(true);
 		}
 	}
