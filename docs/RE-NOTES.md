@@ -128,6 +128,12 @@ DIE = 0, OUT = 0, DIR = 0, which selects the special mux for channel 0. Output c
 1's UT1_TX in CON3 bits 20–23; `src/driver/uart.c`). Not yet tried on a radio; in particular, whether Timer 0 reaches
 `TMR0_PWM_OUT` without CON bit 8 comes from the SDK's output-channel branch and was not measured here.
 
+**Flashlight and green LED dimming** (2026-12-16). The motor PWM (MCPWM, `0x1E3000`) has fixed pins: PB6 is channel
+2's L pin and PB9 is channel 3's H pin (`pwm_hw_h_pin`, `pwm_hw_l_pin` in the SDK's `cpu/br23/mcpwm.c`; registers in
+`br23.h`, `JL_MCPWM_TypeDef`). Channel 3's L pin is PB10, the power latch, so only its H output is ever enabled
+(`src/driver/ledpwm.c`). The red LED is PR0 and has no PWM. Not tried on a radio: the clock, the polarity and the
+pins are from the SDK.
+
 **SPI1 registers and DMA** (2026-11-23). Stock: BAUD (+4) = SPI clock / Hz − 1 (`sub_01E3E3B8`, 20 MHz; in the
 emulator BAUD = 2); a DMA send clears CON bit 12, writes ADR (+0xC) then CNT (+0x10), `csync`, then waits for CON
 bit 15 and clears it with bit 14 (`sub_01E3E430`, `sub_01E3E3DC`); the flash read sets CON bit 12 (receive). Stock's

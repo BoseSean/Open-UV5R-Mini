@@ -717,6 +717,9 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [ ] BRIGHTNESS 50, 25 and 10 %: PB7 shows a steady PWM (no blinking) on a scope or meter; at 100 % and off PB7 is steady high/low and the PWM is disconnected
 - [ ] BRIGHTNESS dimmed: no whine in the speaker, receive unchanged, LAMP and LEDs as before, BACKLIGHT timeout still works
 - [ ] BRIGHTNESS dimmed: still dimmed after the FM radio or Bluetooth is started, and after sleep
+- [ ] An app using `light->level`: the flashlight and the green LED dim at 10, 25 and 50 without flicker, 100 is full and 0 is off (lower number is dimmer, not brighter); the red LED is on or off
+- [ ] After the app closes, the flashlight key, the green squelch LED and the screen BRIGHTNESS work as before
+- [ ] The radio stays on while an app dims the green LED (its PWM channel's other pin is the power latch, PB10)
 - [ ] On the Apps and full-flash pages, follow a companion-app link in a card description or warning. It should first warn that you are leaving the site, showing the address. Continue opens it in a new tab, Cancel
       stays, and neither selects an app.
 

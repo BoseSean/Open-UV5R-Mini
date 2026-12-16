@@ -11,6 +11,9 @@
 extern uint8_t gBacklightLevel;          /* 0 = 100 %, 1 = 50 %, 2 = 25 %, 3 = 10 % */
 
 void BACKLIGHT_Set(bool on);
+/* An open app's own level, 0-100, in place of the setting until BACKLIGHT_AppEnd. */
+void BACKLIGHT_App(uint8_t percent);
+void BACKLIGHT_AppEnd(void);
 /* Call every tick: applies a changed level, and restores the PWM if anything disturbed it. */
 void BACKLIGHT_Refresh(void);
 

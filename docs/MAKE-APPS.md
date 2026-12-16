@@ -315,8 +315,9 @@ The full behaviour of a table is under [Features an app can do without](#feature
 | `store` | `load` | how many bytes were read into `buf` from `key`; 0: nothing there or refused | `uint32_t kept; st->load(0x4B455953u, &kept, sizeof kept);` |
 | `store` | `save` | how many bytes were written; 0: refused. The open app only, at most one save every 5 s | `st->save(0x4B455953u, &kept, sizeof kept);` |
 | `light` | `flashlight` | on or off: PB6, the LAMP light | `light->flashlight(true);` |
-| `light` | `backlight` | on or off: PB7, the LCD light; no brightness | `light->backlight(false);` |
+| `light` | `backlight` | on or off: PB7, the LCD light | `light->backlight(false);` |
 | `light` | `led` | red and green, each on or off (PR0, PB9) | `light->led(true, true);` |
+| `light` | `level` | brightness 0 to 100 of `LIGHT_SCREEN`, `LIGHT_FLASHLIGHT`, `LIGHT_GREEN`; `LIGHT_RED` is on or off. Revision 2: check `size` | `light->level(LIGHT_GREEN, 25);` |
 | `zone` | `get` | the side's zone (0 is A, 1 is B): 0 all channels, 1 to the count; 0 if the side is neither | `unsigned z = zone->get(0);` |
 | `zone` | `set` | the selected side into that zone; false, and nothing changed, when there are no zones, the side shows a VFO, the number is past the count, or the zone has no filled channel | `zone->set(z);` |
 | `theme` | `get` | the color of one role, `THEME_BG` to `THEME_WARN`, in the order of the `COLOR_*` macros; 0 for a role that is not there | `uint16_t bg = theme->get(THEME_BG);` |
