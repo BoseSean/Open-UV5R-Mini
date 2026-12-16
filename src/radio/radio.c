@@ -138,6 +138,7 @@ static bool     s_rx_asleep;   /* the BK4819 is asleep (RADIO_RxSleep) until RAD
 static uint16_t s_cw_wait_ms;            /* just retuned or woken: the level is still settling */
 static uint16_t s_cw_sig_ms;             /* left of the time the chip's squelch counts as open */
 static void beep_end(void);
+static void roger_tick(void);
 static bool     s_probe;       /* the spectrum has the receiver (RADIO_ProbeBegin) */
 
 static void rx_squelch_reset(void)
@@ -775,6 +776,8 @@ void RADIO_Tick(void)
 {
 	bool sq;
 
+	if (s_state == RADIO_TX)
+		roger_tick();
 	if (s_mute_ms && (s_mute_ms = s_mute_ms > 10u ? (uint16_t)(s_mute_ms - 10u) : 0) == 0 && s_state == RADIO_RX_OPEN)
 		audio(true);
 	if (s_beep_ms) {
@@ -1245,32 +1248,72 @@ static const uint16_t DTMF_HZ[16][2] = {
 };
 /* codes 17-20, stock bytes in 10 Hz at 0x01E654A2 */
 static const uint16_t SINGLE_HZ[4] = { 1000, 1450, 1750, 2100 };
-static bool s_txtone, s_txmon, s_txdual;
+/* s_txmon: heard locally; s_txbk: through the BK4819's own monitor (no DAC, or APRS), else through the MCU's DAC */
+static bool s_txtone, s_txmon, s_txdual, s_txbk;
+static uint8_t  s_roger;                 /* the roger's note now, 1 or 2; 0 = none */
+static uint16_t s_roger_ms;
+static bool     s_roger_tail;            /* the squelch tail tone when it ends */
 
-bool RADIO_TxTone(uint8_t code, bool monitor)
+/* The local sound of a sent tone. Stock monitors it through the BK4819 (TX mode 4, AF out at a fixed low gain); on
+ * these radios that gave a speaker pop and no tone (issue 96, NRFB V0.04 and V0.05), so it is played on the MCU's
+ * DAC as the key beeps and the CW sidetone are. Without the DAC (FM radio playing, or a build without it) the BK4819
+ * monitor as before. */
+bool (*gRadioToneHook)(uint16_t hz1, uint16_t hz2, uint16_t ms);
+#define TX_LOCAL_MS 60000u               /* long enough for any held key; ended by RADIO_TxToneOff */
+
+static void tx_local(uint16_t hz1, uint16_t hz2)
+{
+	if (s_txbk)
+		return;
+	if (gRadioToneHook && gRadioToneHook(hz1, hz2, TX_LOCAL_MS))
+		return;
+	IO_Amp(AUDIO_TONE, true);
+	BK4819_TxMonitor(true);
+	s_txbk = true;
+}
+
+/* The generator on with the mic out, a first pitch pair, heard locally or not (dac: may use the MCU's DAC) */
+static void tx_tone_begin(bool dual, uint16_t hz1, uint16_t hz2, uint16_t w1, uint16_t w2, bool monitor, bool dac)
+{
+	pitch_off();
+	RADIO_TxToneOff();
+	BK4819_TxTonesOn(dual);
+	BK4819_TxTonePair(w1, w2);
+	BK4819_TxToneMode(true);
+	if (monitor) {
+		if (!dac) {
+			IO_Amp(AUDIO_TONE, true);
+			BK4819_TxMonitor(true);
+			s_txbk = true;
+		} else
+			tx_local(hz1, hz2);
+	}
+	s_txtone = true;
+	s_txdual = dual;
+	s_txmon = monitor;
+}
+
+static bool tx_tone(uint8_t code, bool monitor, bool dac)
 {
 	if (s_state != RADIO_TX || s_cw_tx.active || (code > 15 && (code < 17 || code > 20)))
 		return false;
-	if (s_txtone && s_txdual && code < 16 && s_txmon == monitor) {     /* the next code of a sequence */
-		BK4819_TxTonePair(BK4819_ToneWord(DTMF_HZ[code][0]), BK4819_ToneWord(DTMF_HZ[code][1]));
-		return true;
-	}
-	pitch_off();
-	RADIO_TxToneOff();
-	BK4819_TxTonesOn(code < 16);
-	if (monitor) {
-		IO_Amp(AUDIO_TONE, true);
-		BK4819_TxMonitor(true);
-	}
-	if (code < 16)
-		BK4819_TxTonePair(BK4819_ToneWord(DTMF_HZ[code][0]), BK4819_ToneWord(DTMF_HZ[code][1]));
-	else
-		BK4819_TxTonePair((uint16_t)((uint32_t)(SINGLE_HZ[code - 17] / 10u) * 1032444u / 10000u), 0);   /* stock sub_01E40B52 */
-	s_txtone = true;
-	s_txdual = code < 16;
-	s_txmon = monitor;
+	if (code < 16) {
+		uint16_t lo = DTMF_HZ[code][0], hi = DTMF_HZ[code][1];
+		if (s_txtone && s_txdual && !s_roger && s_txmon == monitor) {   /* the next code of a sequence */
+			BK4819_TxTonePair(BK4819_ToneWord(lo), BK4819_ToneWord(hi));
+			if (monitor)
+				tx_local(lo, hi);
+			return true;
+		}
+		tx_tone_begin(true, lo, hi, BK4819_ToneWord(lo), BK4819_ToneWord(hi), monitor, dac);
+	} else
+		tx_tone_begin(false, SINGLE_HZ[code - 17], 0,
+		              (uint16_t)((uint32_t)(SINGLE_HZ[code - 17] / 10u) * 1032444u / 10000u), 0,   /* stock sub_01E40B52 */
+		              monitor, dac);
 	return true;
 }
+
+bool RADIO_TxTone(uint8_t code, bool monitor) { return tx_tone(code, monitor, true); }
 
 /* An AX.25 frame as Bell 202 AFSK (APRS), while transmitting: the one-tone generator in the stock DTMF-sidetone
  * mode (mic off, heard locally), its frequency word changed at each bit, 1200 Hz or 2200 Hz, 1200 bits a second
@@ -1283,7 +1326,7 @@ bool RADIO_SendAfsk(const uint8_t *frame, unsigned len, unsigned pre_flags)
 	uint32_t t0, tps = SYSTEM_TicksPerSec(), k = 0;
 	const uint16_t mark = BK4819_ToneWord(1200), space = BK4819_ToneWord(2200);
 
-	if (!RADIO_TxTone(17, true))
+	if (!tx_tone(17, true, false))            /* heard through the BK4819: the DAC can't follow the bits */
 		return false;
 	AX25_TxStart(&t, frame, len, pre_flags, 3);
 	t0 = SYSTEM_Raw();
@@ -1319,39 +1362,65 @@ bool RADIO_TxPitch(uint16_t hz1, uint16_t hz2)
 
 void RADIO_TxToneSilence(void)
 {
-	if (s_txtone)
-		BK4819_TxTonePair(0, 0);
+	if (!s_txtone)
+		return;
+	BK4819_TxTonePair(0, 0);
+	if (s_txmon && !s_txbk && gRadioToneHook)
+		(void)gRadioToneHook(0, 0, TX_LOCAL_MS);   /* silence, the amp kept on: no pop between codes */
 }
 
 void RADIO_TxToneOff(void)
 {
+	s_roger = 0;
 	if (!s_txtone)
 		return;
 	BK4819_TxTonesOff();
-	if (s_txmon) {
+	if (s_txbk) {
 		BK4819_TxMonitor(false);
 		BK4819_SetVolume(gVfo.volume);
 		IO_Amp(AUDIO_TONE, false);
+	} else {
+		if (s_txmon && gRadioToneHook)
+			(void)gRadioToneHook(0, 0, 0);
+		BK4819_TxToneMode(false);         /* the mic back */
 	}
-	s_txtone = s_txmon = false;
+	s_txtone = s_txmon = s_txbk = false;
 }
 
 bool RADIO_TxToneOn(void) { return s_txtone; }
 
-void RADIO_Roger(void)
+/* Roger beep: stock's two pitches, 1000 Hz then 850 Hz, each RADIO_ROGER_NOTE_MS (stock: 40 ms, which was too short
+ * to be heard on the air once the transmitter had settled). Played by RADIO_Tick, so nothing blocks. */
+static const uint16_t ROGER_HZ[2] = { 1000, 850 };
+
+bool RADIO_Roger(bool tail_after)
 {
 	if (s_state != RADIO_TX || s_cw_tx.active)
+		return false;
+	tx_tone_begin(false, ROGER_HZ[0], 0, BK4819_ToneWord(ROGER_HZ[0]), 0, true, true);
+	s_roger = 1;
+	s_roger_ms = RADIO_ROGER_NOTE_MS;
+	s_roger_tail = tail_after;
+	return true;
+}
+
+bool RADIO_RogerBusy(void) { return s_roger != 0; }
+
+static void roger_tick(void)
+{
+	if (!s_roger || (s_roger_ms = s_roger_ms > 10u ? (uint16_t)(s_roger_ms - 10u) : 0) != 0)
 		return;
-	RADIO_TxToneOff();
-	BK4819_TxTonesOn(true);
-	IO_Amp(AUDIO_TONE, true);
-	BK4819_TxMonitor(true);
-	BK4819_TxTonePair(BK4819_ToneWord(1000), 0);
-	SYSTEM_DelayMs(40);
-	BK4819_TxTonePair(BK4819_ToneWord(850), 0);
-	SYSTEM_DelayMs(40);
-	s_txtone = s_txmon = true;
-	RADIO_TxToneOff();
+	if (s_roger < 2u) {
+		s_roger++;
+		s_roger_ms = RADIO_ROGER_NOTE_MS;
+		BK4819_TxTonePair(BK4819_ToneWord(ROGER_HZ[1]), 0);
+		if (!s_txbk && gRadioToneHook)
+			(void)gRadioToneHook(ROGER_HZ[1], 0, TX_LOCAL_MS);
+		return;
+	}
+	RADIO_TxToneOff();                   /* s_roger = 0 */
+	if (s_roger_tail)
+		RADIO_TxTail();
 }
 
 void RADIO_MuteRx(uint16_t ms)

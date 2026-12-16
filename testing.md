@@ -768,3 +768,16 @@ acquisition still need hardware validation, as does NRFB reception.
 
 Full `make check` passed on Linux. The earlier native macOS run stopped at Clang's ELF section
 error in `appdata.c`. No update/core, storage layout, channel ABI or font asset changes.
+
+## Tones while transmitting (issue 96)
+
+The sound heard locally now comes from the MCU's DAC, as the key beeps do, and the tone mode no longer restarts the
+transmitter. Try with a second radio listening. Emulator: `node tests/tone_emu.mjs`; not yet tried on a radio.
+
+- [ ] ROGER ON: at PTT release the second radio hears 1000 Hz then 850 Hz (100 ms each), and this radio plays the same beep, with no pop alone
+- [ ] ROGER ON with TAIL ELIM ON: the roger is heard first, then the squelch tail; a CTCSS receiver does not hear a squelch burst
+- [ ] PTT ID BOTH (menu, on a channel whose own PTT-ID is OFF): the up code after PTT and the down code at release; the second radio decodes both
+- [ ] SIDETONE ID: the PTT-ID codes are heard on this radio, with no click between codes; SIDETONE OFF: silent here, still sent
+- [ ] SIDETONE KEYS: a digit held while transmitting is heard here and decoded on the second radio; = held sends 1750 Hz
+- [ ] PTT pressed again during the roger or the down code: the new transmission starts cleanly
+- [ ] With the FM radio playing (it has the DAC), the tones still go out; heard locally through the radio chip as before

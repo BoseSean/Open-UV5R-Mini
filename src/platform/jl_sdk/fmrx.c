@@ -1239,6 +1239,7 @@ static const int16_t BEEP_SIN[32] = {
 	0, -2341, -4592, -6667, -8485, -9978, -11087, -11769, -12000, -11769, -11087, -9978, -8485, -6667, -4592, -2341
 };
 static uint32_t s_bph, s_bstep, s_bleft;    /* phase, phase step a sample (2^32 = one cycle), samples of tone left */
+static uint32_t s_bph2, s_bstep2;           /* a second tone mixed in (a DTMF pair heard locally); step 0 = none */
 static uint16_t s_bms;                      /* ms the amp stays on */
 
 static void beep_fill(void)
@@ -1248,8 +1249,9 @@ static void beep_fill(void)
 	while ((DAC_SWN & 0xFFFFu) >= 32u) {
 		for (unsigned i = 0; i < 32u; i++) {
 			if (s_bleft) {
-				b[i] = BEEP_SIN[s_bph >> 27];
+				b[i] = s_bstep2 ? (int16_t)((BEEP_SIN[s_bph >> 27] + BEEP_SIN[s_bph2 >> 27]) / 2) : BEEP_SIN[s_bph >> 27];
 				s_bph += s_bstep;
+				s_bph2 += s_bstep2;
 				s_bleft--;
 			} else
 				b[i] = 0;
@@ -1287,7 +1289,12 @@ static volatile uint32_t s_pin, s_pout;
 static volatile bool     s_pcm_on;
 static int16_t           s_pprev;
 
-bool FMRX_Beep(uint16_t hz, uint16_t ms)
+static uint32_t beep_step(uint16_t hz)
+{
+	return (uint32_t)hz * 89478u + (uint32_t)hz * 485u / 1000u;   /* hz * 2^32 / 48000 */
+}
+
+static bool beep_start(uint16_t hz, uint16_t hz2, uint16_t ms)
 {
 	if (s_pcm_on)
 		return true;                     /* an app's sound plays: no key beeps over it */
@@ -1295,13 +1302,30 @@ bool FMRX_Beep(uint16_t hz, uint16_t ms)
 		return false;                    /* the FM radio has the DAC */
 	if (!FMRX_BeepPrepare())
 		return false;
-	s_bph = 0;
-	s_bstep = (uint32_t)hz * 89478u + (uint32_t)hz * 485u / 1000u;   /* hz * 2^32 / 48000 */
+	s_bph = s_bph2 = 0;
+	s_bstep = beep_step(hz);
+	s_bstep2 = beep_step(hz2);
 	s_bleft = (uint32_t)ms * (DAC_RATE / 1000u);
 	s_bms = (uint16_t)(ms + BEEP_TAIL_MS);
 	IO_Amp(AUDIO_BEEP, true);
 	beep_fill();
 	return true;
+}
+
+bool FMRX_Beep(uint16_t hz, uint16_t ms) { return beep_start(hz, 0, ms); }
+
+/* A tone sent while transmitting, heard locally: one or two pitches (both 0: silence with the amp kept on, between
+ * the codes of a PTT-ID). ms 0 ends it softly: the amp stays on while the DAC's ring plays out, so no click. */
+bool FMRX_Tone2(uint16_t hz1, uint16_t hz2, uint16_t ms)
+{
+	if (!ms) {
+		s_bleft = 0;
+		s_bstep2 = 0;
+		if (s_bms > BEEP_TAIL_MS)
+			s_bms = BEEP_TAIL_MS;
+		return true;
+	}
+	return beep_start(hz1, hz2, ms);
 }
 
 void FMRX_BeepTick(uint16_t dt_ms)
@@ -1322,6 +1346,7 @@ void FMRX_BeepTick(uint16_t dt_ms)
 void FMRX_BeepCancel(void)
 {
 	s_bleft = 0;
+	s_bstep2 = 0;
 	s_bms = 0;
 	IO_Amp(AUDIO_BEEP, false);
 }
