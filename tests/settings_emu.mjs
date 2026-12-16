@@ -76,8 +76,6 @@ await put('SHIFT', 2, '-');
 await put('SHIFT', 0, 'OFF');
 await put('BANDWIDTH', 1, 'NARROW');
 await put('STEP', 4, /K$/);
-await put('SCAN FROM', 430, '430 MHZ');
-await put('SCAN FROM', 480, /^refused/);
 await put('A/B', 1, 'B');
 await put('A/B', 0, 'A');
 await put('BACKLIGHT', 9, /^refused: not one/);

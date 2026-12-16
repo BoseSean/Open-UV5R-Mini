@@ -596,6 +596,11 @@ Needs a zone table in the radio (MM9PDY's MMZ1 format, written over the programm
 - [ ] Sorting the channel list and writing: each channel keeps its zones
 - [ ] A phone at 360 px: the zone list and its channel ticks fit, and the page does not scroll sideways
 
+## Scan keys and range
+
+- [ ] A memory scan and a frequency scan stopped on a signal: UP goes on upwards, DOWN downwards (issue 105); the signal stops it again the next time round
+- [ ] A frequency scan goes on from where it is through 660 MHz to 840, through 1300 to 18 MHz, both ways, without looping in a part; EXIT comes back
+
 ## Scan display and progress
 
 Matched SDK builds against upstream `216d599` used the same compiler, options and build identifier

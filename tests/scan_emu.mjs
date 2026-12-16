@@ -1,0 +1,72 @@
+// Scanning in the built image in the emulator: a VFO scan goes on from where it is, past SCAN TO, and UP/DOWN leave a stop on a signal (issue 105).
+//   make ufw ...; node tests/scan_emu.mjs
+import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { LineLink } from '../web/lib/remote.js';
+import { readConf, readSection, putSetting } from '../web/lib/settings.js';
+
+let bad = 0;
+const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
+class Emu extends LineLink {
+  constructor() {
+    super();
+    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--calib'], { stdio: ['pipe', 'pipe', 'inherit'] });
+    createInterface({ input: this.p.stdout }).on('line', l => {
+      if (/OUTSIDE/.test(l)) check(false, l);
+      else if (l !== '.' && l[0] !== '#') this.gotText(l + '\n');
+    });
+  }
+  async write(b) { this.p.stdin.write(new TextDecoder().decode(b).replace(/\r\n/, '\n') + '\n\n'); }
+  cmd(c) { return super.cmd(c, 300000); }
+  async state() { return (await this.cmd('state'))[0]; }
+  async freq() { return Number(/freq ([\d.]+)/.exec(await this.state())[1]); }
+  async up() { return Number(/up_ms (\d+)/.exec(await this.state())[1]); }
+  async wait(ms) { const t = await this.up(); while (await this.up() - t < ms) for (let i = 0; i < 20; i++) await this.cmd('ping'); }
+  async key(k, ms = 70) { await this.cmd(`key ${k} ${ms}`); await this.wait(ms + 150); }
+  signal(on) { this.p.stdin.write(`RX ${on ? 1 : 0}\n`); }
+  end() { this.p.stdin.write('QUIT\n'); this.p.kill(); }
+}
+
+const r = new Emu();
+await r.state();
+await r.wait(3000);
+for (let i = 0; i < 4 && !(await r.state()).includes('screen MAIN'); i++) await r.key('EXIT');
+const tune = async f => { for (const c of f) await r.key(c); await r.wait(1700); };
+for (const s of (await readConf(r)).sections) {       // one side only: with dual watch the state shows the side listened to
+  const row = (await readSection(r, s.id)).find(x => x.name === 'WATCH MODE');
+  if (row) await putSetting(r, row.id, 1);
+}
+
+await tune('133350');
+check(await r.freq() === 133.35, 'tuned to 133.350: ' + await r.freq());
+await r.key('#', 900);
+await r.wait(600);
+let f = await r.freq();
+check(f > 133.35 && f < 200, 'the scan goes on from 133.350: ' + f);
+await r.key('EXIT');
+check(await r.freq() === 133.35, 'EXIT comes back: ' + await r.freq());
+
+await tune('469000');                              // just under the default SCAN TO
+await r.key('#', 900);
+await r.wait(900);
+f = await r.freq();
+check(f > 470, 'it goes on past 470, not round a part: ' + f);
+
+r.signal(true);                                   // a signal everywhere: the scan stops
+await r.wait(800);
+const stop = await r.freq();
+await r.wait(800);
+check(await r.freq() === stop, 'stopped on the signal: ' + stop);
+await r.key('UP');
+await r.wait(500);
+const up = await r.freq();
+check(up > stop, 'UP goes on upwards: ' + up);
+await r.key('DOWN');
+await r.wait(500);
+const down = await r.freq();
+check(down < up, 'DOWN goes on downwards: ' + down);
+r.signal(false);
+await r.key('EXIT');
+r.end();
+console.log(bad ? bad + ' FAILED' : 'scan_emu: all passed');
+process.exit(bad ? 1 : 0);

@@ -29,6 +29,7 @@ void         SCAN_Stop(void);
 bool         SCAN_Active(void);
 bool         SCAN_Holding(void);          /* stopped on a signal */
 int          SCAN_Dir(void);
+void SCAN_SetDir(int dir);     /* the way it goes, without a new start: a stop on a signal stays until SCAN_Skip */
 void         SCAN_Skip(void);             /* not holding any more: the caller hops */
 void         SCAN_Found(bool fm);         /* FM starts at SCAN_PROBE_MS; other modes keep SCAN_CHECK_MS */
 void         SCAN_Carrier(void);          /* any hardware squelch opening preserves the full check, even if it fades */

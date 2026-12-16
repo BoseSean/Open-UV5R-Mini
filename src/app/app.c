@@ -980,11 +980,11 @@ static void draw_main(void)
 
 /* ------------------------------------------------------------------------------------------- menu */
 enum { M_AB, M_DW, M_MEM, M_SCAN, M_SCANMODE, M_SQL, M_VOL, M_STEP, M_BW, M_MOD, M_RXTONE, M_TXTONE, M_SHIFT,
-       M_OFFSET, M_POWER, M_TSCAN, M_TSCANSAVE, M_CHSAVE, M_CHDEL, M_SCANADD, M_CHNAME, M_FREQ, M_SCANLO, M_SCANHI, M_NAME, M_ZONE, M_SET0 };
+       M_OFFSET, M_POWER, M_TSCAN, M_TSCANSAVE, M_CHSAVE, M_CHDEL, M_SCANADD, M_CHNAME, M_FREQ, M_GONE1, M_GONE2 /* were SCAN FROM and TO: ids over the link stay */, M_NAME, M_ZONE, M_SET0 };
 static const char *const MENU_NAMES[M_SET0] = {
 	"A/B", "WATCH MODE", "MEMORY", "SCAN", "SCAN MODE", "SQUELCH", "VOLUME", "STEP", "BANDWIDTH", "MODULATION",
 	"RX TONE", "TX TONE", "SHIFT", "OFFSET", "TX POWER", "TONE SCAN", "TSCAN SAVE", "SAVE CH", "DEL CH", "SCAN ADD",
-	"CH NAME", "FREQUENCY", "SCAN FROM", "SCAN TO", "RADIO NAME", "ZONE",
+	"CH NAME", "FREQUENCY", "", "", "RADIO NAME", "ZONE",
 };
 
 /* Settings with a menu row each, kept in one byte: a list of names, or a number shown as add + mul x value with a unit
@@ -1136,7 +1136,7 @@ static bool s_menu_hidden;               /* the hidden items are in the list */
 #define BT_ROW (MON_ENABLE && BT_LE_ENABLE)  /* BLUETOOTH ON/OFF, before the Bluetooth apps */
 static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT, M_OFFSET, M_POWER, M_BW, M_MOD,
                                   M_STEP, M_SQL, M_SCANADD, M_CHSAVE, M_CHDEL };
-static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_SCANLO, M_SCANHI, M_TSCAN, M_TSCANSAVE, M_ZONE, SI(34) };
+static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_TSCAN, M_TSCANSAVE, M_ZONE, SI(34) };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
 static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(0), SI(35), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
                                    SI(14), M_NAME, M_BTNMAP, M_TASKS,
@@ -1493,8 +1493,6 @@ static TextEntry_t s_name_te;            /* the channel name being typed (ui/tex
 static uint32_t s_freq_khz;
 static uint8_t  s_freq_n;
 
-static void scan_range(uint32_t *lo, uint32_t *hi);
-static void scan_range_set(bool low, uint32_t mhz);
 
 static const char *const L_MOD[] = { "AUTO", "FM", "AM", "USB" };
 static const char *const L_TSAVE[] = { "RX+TX", "RX", "TX" };
@@ -1526,12 +1524,6 @@ static const char *menu_value(int i, char *b)
 	case M_DW:      return L_WATCH[watch_mode()];
 	case M_MEM:     return L_MEM[s_mr ? 1 : 0];
 	case M_SCAN:    return "START";
-	case M_SCANLO: case M_SCANHI: {
-		uint32_t lo, hi;
-		scan_range(&lo, &hi);
-		copy_text(put_num(b, (unsigned)((i == M_SCANLO ? lo : hi) / 100000u)), " MHZ", 5);
-		return b;
-	}
 	case M_TSCAN:   return "START";
 	case M_TSCANSAVE: return L_TSAVE[tsave_index()];
 	case M_SCANMODE: return L_SCANMODE[scanmode_index()];
@@ -1832,12 +1824,6 @@ static void menu_change(int i, int dir)
 	case M_TSCANSAVE:
 		gStock.raw[0x2B] = (uint8_t)((tsave_index() + 3 + dir) % 3);
 		break;
-	case M_SCANLO: case M_SCANHI: {      /* 1 MHz a step */
-		uint32_t lo, hi;
-		scan_range(&lo, &hi);
-		scan_range_set(i == M_SCANLO, (i == M_SCANLO ? lo : hi) / 100000u + (uint32_t)dir);
-		return;
-	}
 	case M_SCANMODE:
 		gStock.raw[SET_SCAN_MODE] = (uint8_t)((scanmode_index() + 3 + dir) % 3);
 		break;
@@ -2245,41 +2231,6 @@ static void tscan_tick(void)
 }
 
 /* ------------------------------------------------------------------------------------------- scanning */
-/* The stock VFO scan range, whole MHz (setting bytes 0x2C-0x2F); stock defaults 400-470. */
-static void scan_range(uint32_t *lo, uint32_t *hi)
-{
-	uint32_t l = (uint32_t)(gStock.raw[0x2C] | gStock.raw[0x2D] << 8), h = (uint32_t)(gStock.raw[0x2E] | gStock.raw[0x2F] << 8);
-
-	if (!l || h <= l || h > FREQ_GAP_LO / 100000u) {
-		l = 400;
-		h = 470;
-	}
-	*lo = l * 100000u;
-	*hi = h * 100000u;
-}
-
-/* one end of it, whole MHz; refused (a low beep) where it would cross the other end or leave the receiver's range */
-static void scan_range_set(bool low, uint32_t mhz)
-{
-	uint32_t lo, hi;
-
-	scan_range(&lo, &hi);
-	lo /= 100000u;
-	hi /= 100000u;
-	if (low)
-		lo = mhz;
-	else
-		hi = mhz;
-	if (lo < FREQ_MIN / 100000u || hi > FREQ_GAP_LO / 100000u || lo >= hi) {
-		RADIO_Beep(400, 80);
-		return;
-	}
-	gStock.raw[0x2C] = (uint8_t)lo;
-	gStock.raw[0x2D] = (uint8_t)(lo >> 8);
-	gStock.raw[0x2E] = (uint8_t)hi;
-	gStock.raw[0x2F] = (uint8_t)(hi >> 8);
-}
-
 /* Fast scanning (ENABLE_FAST_SCAN; the idea is OneOfEleven's on the UV-K5, Sean, 2026-11-28): the frequencies are
  * only looked at for their level (RADIO_Probe*, about 4 ms each, SWEEP_N a tick) until one reaches the squelch's
  * level; there the receiver is set up in full and the squelch and tone decide as ever. The channels with the scan
@@ -2393,16 +2344,21 @@ static bool scan_next(void)
 		RADIO_Beep(400, 150);
 		return false;
 	}
-	uint32_t lo, hi, st = RADIO_Steps[gVfo.step], f;
-	scan_range(&lo, &hi);
-	f = gVfo.freq - gVfo.freq % st;
-	f = SCAN_Dir() > 0 ? f + st : f - st;
-	if (f < lo || f > hi || gVfo.freq < lo || gVfo.freq > hi)
-		f = SCAN_Dir() > 0 ? lo : hi;
-	for (unsigned i = 0; i < SKIP_F && skipped(f); i++) {
-		f = SCAN_Dir() > 0 ? f + st : f - st;
-		if (f < lo || f > hi)
-			f = SCAN_Dir() > 0 ? lo : hi;
+	/* The whole receive range, one end to the other and round again, stepping over the gap (Sean, 2026-12-16: a VFO
+	 * scan is not held in a part of it). */
+	uint32_t st = RADIO_Steps[gVfo.step], f = gVfo.freq - gVfo.freq % st;
+
+	for (unsigned i = 0; i <= SKIP_F; i++) {
+		if (SCAN_Dir() > 0)
+			f += st;
+		else
+			f = f > FREQ_MIN ? f - st : 0u;
+		if (f > FREQ_GAP_LO && f < FREQ_GAP_HI)
+			f = SCAN_Dir() > 0 ? FREQ_GAP_HI : FREQ_GAP_LO;
+		if (f < FREQ_MIN || f > FREQ_MAX)
+			f = SCAN_Dir() > 0 ? FREQ_MIN : FREQ_MAX;
+		if (!skipped(f))
+			break;
 	}
 	vfo_retune(f);
 	return true;
@@ -2602,9 +2558,16 @@ static void key_main(KEY_Code_t k)
 		tscan_stop();
 		return;
 	}
-	if (SCAN_Active()) {                 /* any key ends the scan; UP/DOWN turn it round */
-		if (k == KEY_ACT_UP || k == KEY_ACT_DOWN)
-			scan_start(k == KEY_ACT_UP ? +1 : -1);
+	if (SCAN_Active()) {                 /* any key ends the scan; UP/DOWN go on that way */
+		if (k == KEY_ACT_UP || k == KEY_ACT_DOWN) {
+			/* also from a signal it stopped on: off it without the skip list (0 is the skip). A new start stayed
+			 * there and stopped on the same signal (issue 105; the fix is cvhviz's, from pull request 101). */
+			SCAN_SetDir(k == KEY_ACT_UP ? +1 : -1);
+			if (SCAN_Holding()) {
+				SCAN_Skip();
+				scan_hop();
+			}
+		}
 		else if (k == KEY_0) {           /* same action as a mapped side button */
 			temp_skip();
 		} else if (k == KEY_1) {
@@ -3712,13 +3675,6 @@ static void key_menu(KEY_Code_t k)
 			} else
 				RADIO_Beep(400, 120);
 		}
-	} else if (d >= 0 && s_menu_edit && (s_menu_sel == M_SCANLO || s_menu_sel == M_SCANHI)) {
-		/* three digits: MHz */
-		s_freq_khz = s_freq_n ? s_freq_khz * 10u + (uint32_t)d : (uint32_t)d;
-		if (++s_freq_n == 3) {
-			s_freq_n = 0;
-			scan_range_set(s_menu_sel == M_SCANLO, s_freq_khz);
-		}
 	} else if (d >= 0 && s_menu_edit && s_menu_sel == M_OFFSET) {
 		/* typed in kHz: 6 0 0 = 600 kHz, 5 0 0 0 = 5 MHz */
 		int sh = vfo_shift();
@@ -3909,6 +3865,7 @@ static const char HELP_MAIN[] =
 	"#  F\n"
 	"*  W/N\n"
 	"WHILE SCANNING:\n"
+	"UP/DN  GO ON THAT WAY\n"
 	"0  SKIP\n"
 	"1  UNSKIP\n"
 	"AFTER F:\n"
@@ -6258,7 +6215,6 @@ const char *SETLIST_Option(int id, int k, char b[24])
 bool SETLIST_Get(int id, SetRow_t *o)
 {
 	const Extra_t *x = extra(id);
-	uint32_t lo, hi;
 	int n, at = 0;
 
 	if (!listed(id))
@@ -6286,13 +6242,6 @@ bool SETLIST_Get(int id, SetRow_t *o)
 	case M_OFFSET:
 		o->b = 99;
 		copy_text(put_dec(o->buf, (int32_t)vfo_offset()), " MHZ", 5);
-		break;
-	case M_SCANLO: case M_SCANHI:
-		scan_range(&lo, &hi);
-		o->kind = SETK_NUM;
-		o->a = (int)(FREQ_MIN / 100000u);
-		o->b = (int)(FREQ_GAP_LO / 100000u);
-		copy_text(put_num(o->buf, (unsigned)((id == M_SCANLO ? lo : hi) / 100000u)), " MHZ", 5);
 		break;
 	case M_NAME: case M_CHNAME:
 		o->kind = SETK_TEXT;
@@ -6397,14 +6346,6 @@ static const char *put_other(int id, const char *v)
 			shift_set(n);
 		RADIO_Apply();
 		return 0;
-	case M_SCANLO: case M_SCANHI: {
-		uint32_t lo, hi;
-		if (!get_int(v, &n))
-			return "whole MHz";
-		scan_range_set(id == M_SCANLO, (uint32_t)n);
-		scan_range(&lo, &hi);
-		return (id == M_SCANLO ? lo : hi) == (uint32_t)n * 100000u ? 0 : "out of range";
-	}
 	case M_NAME: case M_CHNAME:
 #if SETTINGS_ENABLE_SAVE
 		return put_name(id, v);
