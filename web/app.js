@@ -7,6 +7,7 @@ import { loadIndex, loadVersion, defaultSha, buildName } from './lib/versions.js
 import { cfgCode } from './lib/cfg.js';
 import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, appPicture, appText, modulesOfVersion } from './lib/appinfo.js';
+import { working } from './lib/working.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
 
 const $ = id => document.getElementById(id);
@@ -524,21 +525,26 @@ $('b-flash').addEventListener('click', async () => {
   const log = logTo($('flash-log'));
   $('flash-log').textContent = '';
   state.trace = []; state.cancel = false; state.flashing = true; refresh();
-  let link;
+  working.begin('Flashing the radio', 'Starting. Keep the radio connected and switched on.');
+  const log0 = log, show = t => { log0(t); working.line(t); };
+  let link, last = ['Stopped.', 'bad'];
   try {
     const port = await navigator.serial.requestPort();
     link = new WebSerialLink(port);
     await link.open(APP_BAUD);
     const [ok, text] = await flashRadio(link, state.img, {
-      log, progress: p => { $('progress').value = p; }, cancelled: () => state.cancel,
+      log: show, progress: p => { $('progress').value = p; working.progress(p, 1); }, cancelled: () => state.cancel,
       trace: l => state.trace.push(l),
     });
     log((ok ? 'OK: ' : 'NOT DONE: ') + text);
+    last = [(ok ? 'OK: ' : 'NOT DONE: ') + text, ok ? 'good' : 'bad'];
   } catch (e) {
     log('Stopped: ' + e.message);
+    last = ['Stopped: ' + e.message, 'bad'];
     if (/open/i.test(e.message)) log('Another program probably has the cable port open (CHIRP, a serial monitor, another flasher, or this page in a second tab). Close it and press Flash again.');
   }
   if (link) await link.close();
+  working.end(...last);
   state.flashing = false; refresh();
 });
 $('b-cancel').addEventListener('click', () => { state.cancel = true; });
@@ -561,23 +567,27 @@ async function showPic() {
 }
 $('f-pic').addEventListener('change', () => showPic().catch(e => msg($('pic-msg'), 'Not a picture: ' + e.message, 'bad')));
 $('pic-fit').addEventListener('change', () => showPic().catch(() => {}));
-async function picJob(what, job) {
+async function picJob(what, job, writing = false) {
   for (const b of ['b-pic-up', 'b-pic-read', 'b-pic-off']) $(b).disabled = true;
   msg($('pic-msg'), what + '...');
-  try { await withProgLink(job); }
-  catch (e) { msg($('pic-msg'), e.message, 'bad'); }
+  if (writing) working.begin(/picture/.test(what) ? what : what + ' the picture', 'The radio is receiving it.');
+  try { await withProgLink(job); if (writing) working.end($('pic-msg').textContent, 'good'); }
+  catch (e) { msg($('pic-msg'), e.message, 'bad'); if (writing) working.end('Not done: ' + e.message, 'bad'); }
   $('b-pic-up').disabled = !pic; $('b-pic-read').disabled = false; $('b-pic-off').disabled = false;
 }
-const picProgress = p => { $('pic-progress').value = p; };
+const picProgress = p => { $('pic-progress').value = p; working.progress(p, 1); };
 $('b-pic-up').addEventListener('click', () => picJob('Uploading', async link => {
   await writePicture(link, pic, { progress: picProgress });
   msg($('pic-msg'), 'Done and read back. Switch the radio off and on to see it.', 'good');
-}));
+}, true));
 $('b-pic-off').addEventListener('click', () => picJob('Removing the picture', async link => {
-  if (!confirm('Remove the power-on picture from the radio? Its own boot picture is gone after this unless you have a copy (Read from radio first).')) return;
+  if (!confirm('Remove the power-on picture from the radio? Its own boot picture is gone after this unless you have a copy (Read from radio first).')) {
+    msg($('pic-msg'), 'Nothing removed.');
+    return;
+  }
   await writePicture(link, BLANK_PICTURE(), { progress: picProgress });
   msg($('pic-msg'), 'Removed: the radio starts straight on its main screen.', 'good');
-}));
+}, true));
 $('b-pic-read').addEventListener('click', () => picJob('Reading', async link => {
   pic = await readPicture(link, { progress: picProgress });
   drawRgb565($('pic'), pic);
