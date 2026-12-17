@@ -4,7 +4,8 @@ PC side (tools/radio_update.py) and, with node, by the web page's (web/lib/updat
 
     python tests/updater_host.py [--image build/fw/firmware.bin]
 
-Windows only (the image is mapped at the radio's own addresses). Needs a host gcc and a built firmware.bin.
+Windows and Linux (the image is mapped at the radio's own addresses; macOS has no memory there). Needs a host gcc
+and a built firmware.bin.
 """
 import argparse
 import os
@@ -329,8 +330,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--image', default=os.path.join(ROOT, 'build', 'fw', 'firmware.bin'))
     a = ap.parse_args()
-    if os.name != 'nt':
-        print('Windows only')
+    if sys.platform == 'darwin':
+        print('skip: macOS has no memory at the radio\'s addresses (Windows and Linux do)')
         return 0
     d = tempfile.mkdtemp(prefix='upd-')
     exe = os.path.join(d, 'u.exe')

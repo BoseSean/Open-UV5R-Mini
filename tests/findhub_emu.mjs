@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { LineLink } from '../web/lib/remote.js';
+import { PYTHON, ISA } from './python.mjs';
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
@@ -15,7 +16,7 @@ class Emu extends LineLink {
   constructor(ext) {
     super();
     this.adv = []; this.air = false; this.outside = 0; this.sec = 0;
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
+    this.p = spawn(PYTHON, ['emu/boot_chain.py', '--isa', ISA, '--serve', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (l.startsWith('#adv ')) { this.adv.push(l.slice(5)); this.air = l !== '#adv off'; }
       else if (l.startsWith('EXT WRITE OUTSIDE')) { this.outside++; console.log(l); }

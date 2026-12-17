@@ -7,6 +7,7 @@ import { createInterface } from 'node:readline';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
 import { buildCode, extImage } from './userbuild.mjs';
+import { PYTHON, ISA } from './python.mjs';
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
@@ -15,7 +16,7 @@ const b = await buildCode(readFileSync('tests/powertest_app.c', 'utf8').replace(
 console.log(`${b.name}: ${b.size} bytes`);
 
 async function boot(ext) {
-  const q = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--texts', '--ext', ext], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const q = spawn(PYTHON, ['emu/boot_chain.py', '--isa', ISA, '--serve', '--texts', '--ext', ext], { stdio: ['pipe', 'pipe', 'inherit'] });
   const e = new LineLink(), latch = [];
   let shown = new Map();
   createInterface({ input: q.stdout }).on('line', s => { if (/OUTSIDE/.test(s)) check(false, s); if (s === '#cls') shown = new Map(); else if (s.startsWith('#text ')) { const [, y, , t] = /^#text (\d+) (\d+) ?(.*)$/.exec(s); shown.set(+y, t); } else if (s.startsWith('#latch ')) latch.push(+s.slice(7)); else if (s !== '.' && s[0] !== '#') e.gotText(s + '\n'); });

@@ -458,19 +458,34 @@ void MODULES_ModeNames(uint8_t id, char out[20])
 	out[18] = out[19] = 0;
 }
 
-unsigned MODULES_Shortcuts(uint8_t id, char out[20])
+/* the module header's zero byte: the shortcut count in bits 0-2, MOD_ZERO_HOME; the flags of the row in *flags */
+static uint8_t zero_of(uint8_t id, uint8_t *flags)
 {
-	uint8_t n = 0, flags = 0;
+	uint8_t n = 0;
 
 	for (uint8_t k = 0; k < s_n; k++)
 		if (s_app[k].id == id && (s_app[k].shelf || s_app[k].head)) {
-			flags = s_app[k].flags;
+			*flags = s_app[k].flags;
 			if (s_app[k].shelf)
 				SHELF_ReadHead(s_app[k].shelf, (uint32_t)__builtin_offsetof(ModHead_t, zero), &n, 1u);
 			else
 				n = s_app[k].head->zero;
 			break;
 		}
+	return n;
+}
+
+bool MODULES_Home(uint8_t id)
+{
+	uint8_t flags = 0, n = zero_of(id, &flags);
+
+	return !(flags & MOD_F_MODE) && (n & MOD_ZERO_HOME);
+}
+
+unsigned MODULES_Shortcuts(uint8_t id, char out[20])
+{
+	uint8_t flags = 0, n = (uint8_t)(zero_of(id, &flags) & ~MOD_ZERO_HOME);
+
 	if ((flags & MOD_F_MODE) || n > 4u)
 		return 0;
 	if (n)

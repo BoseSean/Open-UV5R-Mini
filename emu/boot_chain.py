@@ -51,6 +51,7 @@ def main():
     ap.add_argument('--ptt-no-pulls', action='store_true', help='model lost paddle pull-ups at startup and trace CW sidetone')
     ap.add_argument('--texts', action='store_true', help='with --serve: what is printed, and the power-hold latch (PB10), as event lines')
     ap.add_argument('--lcd', action='store_true', help='with --serve: the display is drawn, and LCD prints the screen')
+    ap.add_argument('--tones', action='store_true', help='with --serve: the BK4819 tone registers (0x30, 0x70-0x72) and the DAC sidetone (FMRX_Tone2, answered as played) as event lines')
     ap.add_argument('--pins', action='store_true', help='with --serve: changes of the lamp/backlight/LED pins and the P33 red LED, as event lines')
     ap.add_argument('--drop', type=lambda x: int(x, 16), help='a module address to leave empty')
     ap.add_argument('--add', action='append', default=[], metavar='ADDR=FILE', help='a module put into the flash at an address')
@@ -169,10 +170,15 @@ def main():
             rom_call(c)
     m.rom.call = ram
     low = ()
-    ptt = [0]                                    # the PTT switches: PA4 and PA12, held low
+    ptt = [0, 0]                                 # the PTT switches: PA4 and PA12, held low; [1] clock ms to let go at
     for at in (0x1E5004, 0x1E5044, 0x1E5084, 0x1E50C4):      # the ports' inputs: nothing pressed
         p.read_hooks[at] = lambda base: 0xFFFF
-    p.read_hooks[0x1E5004] = lambda base: 0xFFFF & ~ptt[0]
+
+    def ptt_now():                               # a timed hold ends by itself (the link is not read while sending)
+        if ptt[1] and clock[0] >= ptt[1]:
+            ptt[0] = ptt[1] = 0
+        return ptt[0]
+    p.read_hooks[0x1E5004] = lambda base: 0xFFFF & ~ptt_now()
     pa_pull_up, ptt_pins = 0x1E5010, 0x1010        # PA pull-up register, PA4 and PA12
     if a.ptt_no_pulls:
         # Model floating paddle inputs reading low, independently of a physically held contact.
@@ -268,9 +274,10 @@ def main():
             if line.startswith('KEY '):      # KEY n: a key of the radio's own held for a while, once the keys are read
                 held[:] = [int(line[4:]), 60]
                 line = ''
-            if line.startswith('PTT '):      # PTT a|b|ab|-: the PTT switches, held as a finger does (PA4, PA12 low)
-                w = line[4:].strip()
-                ptt[0] = (0x10 if 'a' in w else 0) | (0x1000 if 'b' in w else 0)   # PA4, PA12
+            if line.startswith('PTT '):      # PTT a|b|ab|- [ms]: the PTT switches, held as a finger does (PA4, PA12 low), let go after ms
+                w = line[4:].split()
+                ptt[0] = (0x10 if 'a' in w[0] else 0) | (0x1000 if 'b' in w[0] else 0)   # PA4, PA12
+                ptt[1] = clock[0] + int(w[1]) if len(w) > 1 and ptt[0] else 0
                 line = ''
             if line.startswith('KEYLATER '):  # as KEY, once the power-hold latch is low
                 later[0] = int(line[9:])
@@ -445,6 +452,8 @@ def main():
         def bk_write(c):
             r, v = c.R[0], c.R[1]
             bk[r] = v
+            if a.tones and r in (0x30, 0x70, 0x71, 0x72):
+                print('#tone %d %02X %04X' % (clock[0], r, v), flush=True)
             if r == 0x59 and v & 0x8000:
                 air.clear()
             if r == 0x5F:
@@ -462,6 +471,11 @@ def main():
                     fsk[1] = max(fsk[1], 0)
             ret()
         m.observe[sysm['BK4819_WriteRegister']] = bk_write
+        if a.tones and 'FMRX_Tone2' in sysm:
+            def dac_tone(c):
+                print('#dac %d %d %d %d' % (clock[0], c.R[0], c.R[1], c.R[2]), flush=True)
+                ret(1)
+            m.observe[sysm['FMRX_Tone2']] = dac_tone
         if a.calib:
             for n, v in (('CALIB_Present', lambda c: 1), ('CALIB_PaBias', lambda c: 40 if c.R[1] & 255 else 100), ('CALIB_PaGain', lambda c: 0x80)):
                 m.observe[sysm[n]] = lambda c, v=v: ret(v(c))
@@ -487,6 +501,7 @@ def main():
             m.observe[sysm['UI_PrintString']] = m.observe[sysm['UI_PrintPadded']] = text
             m.observe[sysm['ST7735S_FillRect']] = fill
             p.write_hooks[0x1E5040] = latch
+            p.p33_restart = lambda: print('#restart', flush=True)
         ak, ad = [], []                          # the AES block (src/driver/aes.c)
 
         def aes_con(base, v):

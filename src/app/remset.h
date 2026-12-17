@@ -26,6 +26,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "app/menu.h"
 
 /* 0 = done, else why not (after "@err ") */
 const char *REMSET_Command(const char *args);
@@ -34,13 +35,6 @@ const char *REMSET_Font(const char *args);
 bool        REMSET_Busy(void);           /* a picture is coming in: read the link faster */
 
 /* ---- what the radio has (app.c) */
-enum { SETK_LIST, SETK_TEXT, SETK_NUM, SETK_DEC, SETK_STEP };
-typedef struct {
-	const char *name, *value;
-	uint8_t     kind;
-	int         a, b;
-	char        buf[32];                 /* for value */
-} SetRow_t;
 int         SETLIST_Sections(void);
 const char *SETLIST_Section(int sec);
 int         SETLIST_Row(int sec, int r);     /* the id of its r-th setting; -1 after the last */

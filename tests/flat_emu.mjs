@@ -4,12 +4,13 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { LineLink } from '../web/lib/remote.js';
+import { PYTHON, ISA } from './python.mjs';
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); return ok; };
 const mv = v => Math.round(v / 10.875);
 function boot() {
-  const q = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--texts', '--calib'], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const q = spawn(PYTHON, ['emu/boot_chain.py', '--isa', ISA, '--serve', '--texts', '--calib'], { stdio: ['pipe', 'pipe', 'inherit'] });
   q.stdin.on('error', () => {});   // killed with lines waiting
   const e = new LineLink(), r = { latch: [], texts: [], said: 0, q };
   createInterface({ input: q.stdout }).on('line', s => {

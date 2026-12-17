@@ -21,6 +21,7 @@
 #define SYS_FEATURE_MEMORY 9u         /* app/memory.h: MemoryFeature_t, revision MEMORY_FEATURE_REV */
 #define SYS_FEATURE_ZONE 10u          /* app/zone.h: ZoneFeature_t, revision ZONE_FEATURE_REV */
 #define SYS_FEATURE_THEME 11u         /* ui/theme.h: ThemeFeature_t, revision THEME_FEATURE_REV */
+#define SYS_FEATURE_MENU 12u         /* app/menu.h: MenuFeature_t, revision MENU_FEATURE_REV */
 
 /* app/appdata.h */
 #define APPDATA_MAX        256u        /* revision 1 guarantee; kept for existing app sources */
@@ -121,6 +122,33 @@ typedef struct {
 	bool (*save)(uint16_t n, const Channel_t *ch);
 	bool (*remove)(uint16_t n);      /* the slot empty; the same refusals */
 } MemoryFeature_t;
+
+/* app/menu.h */
+#define MENU_FEATURE_REV 1u
+typedef struct {
+	uint16_t size, rev;
+	int         (*sections)(void);
+	int         (*row)(int sec, int r);                      /* the id of its r-th setting; -1 after the last */
+	bool        (*get)(int id, SetRow_t *o);                 /* false: not in this radio */
+	const char *(*option)(int id, int k, char b[24]);        /* the k-th choice of a list setting */
+	/* 0, or why not. REGION, TX LOCK and HOME APP are refused: those stay with whoever holds the radio. */
+	const char *(*put)(int id, const char *v);
+	/* The main screen's scan on the selected side: 1 up, -1 down (started, or turned and off a signal it stopped
+	 * on), 0 stop. It ends when the app closes. */
+	void        (*scan)(int dir);
+	int         (*scanning)(void);                           /* 0 no, 1 scanning, 2 stopped on a signal */
+	bool        (*is_home)(void);                            /* the open app is the home app */
+	/* The key lock (* held does the same): 1 lock, 0 unlock, -1 only read. -> whether it is on. While it is, only
+	 * PTT and * held reach anything. */
+	int         (*keylock)(int set);
+	/* The squelch open for as long as the key that was just pressed stays down. Call it from the key handler. */
+	void        (*monitor)(void);
+	/* Take the person into the radio's own menu: the section by its name ("APPS", "CHANNEL", "SYSTEM", ...) and, in it,
+	 * the row of a setting id from row(), or -1 for the first row. Then return APPS_EXIT from the key handler: the
+	 * app closes and the menu opens there; leaving the menu goes on as from any menu (back to the home app, for a home
+	 * app). Not to REGION, TX LOCK or HOME APP. false: nothing is done. */
+	bool        (*open)(const char *section, int id);
+} MenuFeature_t;
 
 /* app/rf.h */
 typedef struct {
@@ -604,6 +632,8 @@ void *memset(void *to, int v, size_t n);
 
 /* The app itself, once, at the end of the file: its name in the menu (capitals, 12 characters at most), its four
  * functions, and the help page the flashlight key held shows (lines of up to 21 characters, "\n" between them). */
+/* #define APP_HOME 1: the app can be the home screen (docs/HOME-APPS.md). The radio asks "SET AS HOME?" when it is
+ * first opened. As the home screen it opens by itself, and APPS_EXIT from it opens the radio's menu. */
 /* #define APP_SHORTCUTS "PLAY,STOP" (up to 4 names; not with APP_MODE or APP_RF): BUTTON MAP lists "YOURAPP PLAY" and
  * a key set to it opens the app. APP_Shortcut(), called once in enter(), says which: 1 the first name, 0 none. */
 static inline int APP_Shortcut(void)

@@ -17,7 +17,7 @@ const exe = 'build/extra_host/bitchat_host.exe';
 const objs = sourcesOfApp('bitchat').filter(n => n.endsWith('.cpp')).map(n => [`${APPS}/bitchat/${n}`, `build/extra_host/bc_${n}.o`]).concat([['tests/bitchat_host.cpp', 'build/extra_host/bc_host.o']]);
 for (const [src, o] of objs) execFileSync('g++', ['-std=c++17', '-O1', '-g', '-Wall', '-Wno-attributes', '-Wno-unknown-pragmas', '-fno-exceptions', '-fno-rtti', '-DREMOTE_ENABLE=0', '-include', 'tests/cxx_app.hpp', '-Itests/stubs', '-Isrc', `-I${APPS}/bitchat`, '-c', '-o', o, src], { stdio: 'inherit' });
 execFileSync('gcc', ['-std=c11', '-O1', '-g', '-Wall', '-Wno-attributes', '-Wno-unused-variable', '-DREMOTE_ENABLE=0', '-DAPPFILE="app_extern.h"', '-Itests', '-Itests/stubs', '-Isrc', '-o', exe,
-  'tests/bitchat_host.c', ...objs.map(x => x[1]), 'src/driver/crypt.c', ...['helper', 'font', 'icons', 'status', 'textentry'].map(n => `src/ui/${n}.c`)], { stdio: 'inherit' });
+  'tests/bitchat_host.c', ...objs.map(x => x[1]), 'src/driver/crypt.c', ...['helper', 'font', 'userfont', 'icons', 'status', 'textentry'].map(n => `src/ui/${n}.c`)], { stdio: 'inherit' });
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };

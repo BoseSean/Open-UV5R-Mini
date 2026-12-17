@@ -105,6 +105,17 @@ void BK4819_TxTonePair(uint16_t a, uint16_t b)
 }
 void BK4819_TxTonesOff(void) { tx_tones_on = 0; tx_w1 = tx_w2 = 0; }
 void BK4819_TxMonitor(bool on) { tx_mon = on; reg30 = on ? 0xC3FA : 0xC1FE; }
+void BK4819_TxToneMode(bool on) { reg30 = on ? 0xC3FA : 0xC1FE; }
+/* the MCU's DAC for a sent tone heard locally (app.c's FMRX_Tone2): the last call, and whether it may play */
+static int dac_ok, dac_n;
+static uint16_t dac_hz1, dac_hz2, dac_ms;
+static bool dac_tone(uint16_t a, uint16_t b, uint16_t ms)
+{
+	if (!dac_ok)
+		return false;
+	dac_hz1 = a; dac_hz2 = b; dac_ms = ms; dac_n++;
+	return true;
+}
 void SYSTEM_DelayMs(uint32_t ms) { delay_ms += ms; }
 static uint32_t raw_clock, raw_step = 50u;
 static uint32_t raw_jump_at, raw_jump_by;
@@ -617,9 +628,46 @@ int main(void)
 		RADIO_TxToneOff();
 		tx_log_n = 0;
 		delay_ms = 0;
-		RADIO_Roger();
-		CHECK(tx_log_n >= 2 && tx_log[0][0] == 0x2854 && !tx_log[0][1] && tx_log[1][0] == 0x2248 && delay_ms == 80 &&
-		      !tx_tones_on && !tx_mon, "roger: 1000 Hz then 850 Hz, 40 ms each (stock words 0x2854, 0x2248)");
+		gVfo.tx_tone = 0;
+		tail_mode = -1;
+		CHECK(RADIO_Roger(true) && RADIO_RogerBusy() && delay_ms == 0 && tx_tones_on == 1 && tx_w1 == 0x2854 &&
+		      !tx_w2 && reg30 == 0xC3FA, "roger: 1000 Hz at once (stock word 0x2854), mic out, nothing blocks");
+		ticks(RADIO_ROGER_NOTE_MS / 10 - 1);
+		CHECK(tx_w1 == 0x2854 && RADIO_RogerBusy(), "roger: 1000 Hz for its note");
+		ticks(1);
+		CHECK(tx_w1 == 0x2248 && RADIO_RogerBusy() && tail_mode == -1, "roger: then 850 Hz (0x2248)");
+		ticks(RADIO_ROGER_NOTE_MS / 10);
+		CHECK(!RADIO_RogerBusy() && !tx_tones_on && !tx_mon && reg30 == 0xC1FE && !RADIO_TxToneOn() && tail_mode == 0,
+		      "roger: done, the mic back, then the tail tone");
+		RADIO_Roger(false);
+		ticks(3);
+		RADIO_TxTone(1, false);
+		CHECK(!RADIO_RogerBusy() && tx_tones_on == 2, "a key's tone cuts the roger short");
+		RADIO_TxToneOff();
+
+		/* heard locally on the MCU's DAC when it can (issue 96), the BK4819 monitor when not */
+		gRadioToneHook = dac_tone;
+		dac_ok = 1;
+		amp = 0;
+		CHECK(RADIO_TxTone(5, true) && dac_hz1 == 770 && dac_hz2 == 1336 && dac_ms && !tx_mon && reg30 == 0xC3FA && !amp,
+		      "DTMF 5 heard on the DAC (770 + 1336 Hz), the BK4819 monitor off, mic out");
+		RADIO_TxToneSilence();
+		CHECK(!dac_hz1 && !dac_hz2 && dac_ms, "between codes: the DAC silent, the amp kept on");
+		CHECK(RADIO_TxTone(6, true) && dac_hz1 == 770 && dac_hz2 == 1477 && tx_w2 == BK4819_ToneWord(1477),
+		      "the next code on the DAC too");
+		RADIO_TxToneOff();
+		CHECK(!dac_ms && reg30 == 0xC1FE && !tx_tones_on, "off: the DAC tone ended, the mic back");
+		RADIO_Roger(false);
+		CHECK(dac_hz1 == 1000 && !dac_hz2 && !tx_mon, "roger heard on the DAC");
+		ticks(RADIO_ROGER_NOTE_MS / 10);
+		CHECK(dac_hz1 == 850, "roger's second note on the DAC");
+		ticks(RADIO_ROGER_NOTE_MS / 10);
+		CHECK(!dac_ms && !RADIO_RogerBusy(), "roger's DAC tone ended");
+		dac_ok = 0;                      /* the FM radio has the DAC */
+		CHECK(RADIO_TxTone(19, true) && tx_mon && amp, "no DAC: the BK4819 monitor as before");
+		RADIO_TxToneOff();
+		CHECK(!tx_mon && !amp, "and off again");
+		gRadioToneHook = 0;
 		gVfo.tx_tone = 0;
 		RADIO_TxTail();
 		CHECK(tail_mode == 0, "tail with no tone: 55 Hz as stock");
