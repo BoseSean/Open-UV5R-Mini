@@ -59,7 +59,7 @@ for n, keys in RUNS.items():
                 subprocess.run((['g++', '-std=c++17', '-include', os.path.join(ROOT, 'tests', 'cxx_app.hpp')] if f.endswith('.cpp') else ['gcc', '-std=c11']) +
                                ['-O1', '-Wall', '-Wno-attributes', '-Wno-unknown-pragmas', '-fno-exceptions', '-c', '-o', objs[-1], os.path.join(APPS, n, f)] + inc, check=True)
     subprocess.run(['gcc', '-std=c11', '-O1', '-Wall', '-Wno-attributes', '-DAPPFILE="%s"' % appfile] + inc + ['-o', exe, os.path.join(ROOT, 'tests', 'extra_preview.c')] + objs +
-                   [os.path.join(SRC, 'ui', f) for f in ('helper.c', 'font.c', 'icons.c', 'status.c', 'textentry.c', '../driver/crypt.c', 'screen_apps.c', '../radio/morse.c')], check=True)
+                   [os.path.join(SRC, 'ui', f) for f in ('helper.c', 'font.c', 'userfont.c', 'icons.c', 'status.c', 'textentry.c', '../driver/crypt.c', 'screen_apps.c', '../radio/morse.c')], check=True)
     for i, more in enumerate(keys if keys and isinstance(keys[0], list) else [keys]):
         r = subprocess.run([exe, os.path.join(UI, 'extra_%s%s.ppm' % (n, i or ''))] + more, stdout=subprocess.PIPE, text=True)
         print(n, r.stdout.strip())

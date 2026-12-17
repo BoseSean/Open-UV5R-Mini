@@ -9,7 +9,8 @@ import { createInterface } from 'node:readline';
 import { mkdirSync } from 'node:fs';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
-import { appNames, buildExtra, extImage } from './userbuild.mjs';
+import { appCode, appNames, buildExtra, extImage } from './userbuild.mjs';
+import { PYTHON, ISA } from './python.mjs';
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
@@ -20,7 +21,7 @@ class Emu extends LineLink {
   constructor(ext) {
     super();
     this.texts = [];                 // what the radio draws, as --texts prints it
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--texts', '--ble-link', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
+    this.p = spawn(PYTHON, ['emu/boot_chain.py', '--isa', ISA, '--serve', '--texts', '--ble-link', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (l.startsWith('EXT WRITE OUTSIDE')) check(false, l);
       else if (l.startsWith('#text ')) this.texts.push(l.slice(6).split(' ').slice(2).join(' '));
@@ -90,6 +91,7 @@ for (let b = 0; b < built.length; b += BATCH) {
     let s = await r.state();
     check(s.includes(`app ${x.m.name.replace(/ /g, '_')}`), `${x.m.name} ${x.m.ver >> 8}.${x.m.ver & 255} opens: ${s}`);
     check(r.texts.length > 0, `${x.m.name} draws its first frame (${r.texts.length} lines)`);
+    if (/^[ \t]*#[ \t]*define[ \t]+APP_HOME[ \t]+1/m.test(appCode(x.dir))) await r.key('EXIT');   // "SET AS HOME?": no
     await r.key('EXIT');
     s = await r.state();
     check(s.includes('screen MAIN') && !s.includes(' mode '), `${x.m.name} leaves on EXIT: ${s}`);

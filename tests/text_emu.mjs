@@ -8,6 +8,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { LineLink } from '../web/lib/remote.js';
 import { buildExtra, extImage } from './userbuild.mjs';
 import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
+import { PYTHON, ISA } from './python.mjs';
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); return ok; };
@@ -65,7 +66,7 @@ class Emu extends LineLink {
   constructor(ext, more = []) {
     super();
     this.air = []; this.text = []; this.at = 0;
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--calib', '--ext', ext, ...more], { stdio: ['pipe', 'pipe', 'inherit'] });
+    this.p = spawn(PYTHON, ['emu/boot_chain.py', '--isa', ISA, '--serve', '--calib', '--ext', ext, ...more], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (l.startsWith('#fsk ')) { const [, f, pa, hex, r72, ms] = l.split(' '); this.air.push({ f: +f, pa: +pa, hex, r72: +r72, ms: +ms }); return; }
       if (l.startsWith('#text ')) this.text.push(l.slice(6));

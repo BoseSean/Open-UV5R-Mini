@@ -43,10 +43,16 @@ def cfg_block(text):
     return '\n'.join(l for l in text.splitlines() if l.startswith(('CFG_', 'cfgdef', 'cfgval')))
 
 
+# make reads the Makefile as the page's make does, which has no OS: Windows sets OS=Windows_NT, and with it the
+# Makefile picks python where the page's make picks python3. And as if run by hand: under another make it
+# would print "Entering directory" and take that make's flags.
+MAKE_ENV = {k: v for k, v in os.environ.items() if k not in ('OS', 'MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'MAKEOVERRIDES')}
+
+
 def make_var(d, name, sw):
     make = shutil.which('make') or 'C:/msys64/usr/bin/make.exe'
     r = subprocess.run([make, '-p', '-n', 'TOOLCHAIN=' + TC, 'FW_BUILD=web', 'all'] + ['%s=%s' % kv for kv in sw.items()],
-                       cwd=d, capture_output=True, text=True)
+                       cwd=d, capture_output=True, text=True, env=MAKE_ENV)
     for line in r.stdout.splitlines():
         m = re.match(r'^%s :?= ?(.*)$' % re.escape(name), line)
         if m:
@@ -57,7 +63,7 @@ def make_var(d, name, sw):
 def make_cmds(d, sw):
     make = shutil.which('make') or 'C:/msys64/usr/bin/make.exe'
     r = subprocess.run([make, '-n', '-B', 'TOOLCHAIN=' + TC, 'FW_BUILD=web', 'all'] + ['%s=%s' % kv for kv in sw.items()],
-                       cwd=d, capture_output=True, text=True)
+                       cwd=d, capture_output=True, text=True, env=MAKE_ENV)
     if r.returncode:
         return None, r.stderr.strip().splitlines()[-1:]
     return [l for l in r.stdout.splitlines() if l.strip()], None

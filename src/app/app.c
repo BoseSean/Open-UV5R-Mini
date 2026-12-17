@@ -27,6 +27,8 @@
 #include "store/zones.h"
 #include "app/keys.h"
 #include "app/launch.h"
+#include "app/home.h"
+#include "app/menu.h"
 #include "app/memory.h"
 #include "app/zone.h"
 #if KEYTEST_ENABLE
@@ -139,6 +141,9 @@ static bool     s_ptt_armed;             /* both PTTs released since power-on be
 static uint32_t s_ptt_filtered;         /* voice debounce state, also used to keep handoffs muted during CW waits */
 #endif
 static KEY_Code_t s_key_held;           /* the key down now (key_event; defined there) */
+static bool s_home_skip, s_home_ask, s_app_scan;
+static int8_t  s_go_sec = -1;           /* the menu section an app asked to be taken to, and the row in it */
+static uint8_t s_go_row;    /* EXIT held at power-on, or it did not load; "SET AS HOME?" shown */
 static uint8_t  s_awake_led;            /* AWAKE LED: 1 blinks the green LED for 50 ms every 5 s while awake (asleep it is the red one, always); saved in bit 6 of EXT_SLEEP */
 static bool     s_awake_blink;          /* the blink is lit now: the tick that finds the radio busy puts it out */
 static uint8_t  s_mic_on = 1;            /* MIC METER: 1 shows the bar and reads the chip for it, 0 neither; saved in bit 7 of EXT_SLEEP (inverted) */
@@ -802,6 +807,7 @@ static void status_fill(void)
 	int lvl = BATTERY_Level();
 
 	v->fkey = s_fkey ? UI_F_KEY : UI_F_NONE;
+	v->locked = gStock.raw[SET_KEY_LOCK] != 0;
 #if BT_LE_ENABLE
 	if (!s_fkey && BTLE_IsOn())
 		v->fkey = BT_IsConnected() || gBtRaw.links ? UI_F_BT : UI_F_BT_WAITS;
@@ -994,11 +1000,11 @@ static void draw_main(void)
 
 /* ------------------------------------------------------------------------------------------- menu */
 enum { M_AB, M_DW, M_MEM, M_SCAN, M_SCANMODE, M_SQL, M_VOL, M_STEP, M_BW, M_MOD, M_RXTONE, M_TXTONE, M_SHIFT,
-       M_OFFSET, M_POWER, M_TSCAN, M_TSCANSAVE, M_CHSAVE, M_CHDEL, M_SCANADD, M_CHNAME, M_FREQ, M_GONE1, M_GONE2 /* were SCAN FROM and TO: ids over the link stay */, M_NAME, M_ZONE, M_SET0 };
+       M_OFFSET, M_POWER, M_TSCAN, M_TSCANSAVE, M_CHSAVE, M_CHDEL, M_SCANADD, M_CHNAME, M_FREQ, M_HOME, M_GONE2 /* M_HOME and this were SCAN FROM and TO: ids over the link stay */, M_NAME, M_ZONE, M_SET0 };
 static const char *const MENU_NAMES[M_SET0] = {
 	"A/B", "WATCH MODE", "MEMORY", "SCAN", "SCAN MODE", "SQUELCH", "VOLUME", "STEP", "BANDWIDTH", "MODULATION",
 	"RX TONE", "TX TONE", "SHIFT", "OFFSET", "TX POWER", "TONE SCAN", "TSCAN SAVE", "SAVE CH", "DEL CH", "SCAN ADD",
-	"CH NAME", "FREQUENCY", "", "", "RADIO NAME", "ZONE",
+	"CH NAME", "FREQUENCY", "HOME APP", "", "RADIO NAME", "ZONE",
 };
 
 /* Settings with a menu row each, kept in one byte: a list of names, or a number shown as add + mul x value with a unit
@@ -1153,7 +1159,7 @@ static const uint8_t SEC_CH[] = { M_FREQ, M_CHNAME, M_RXTONE, M_TXTONE, M_SHIFT,
 static const uint8_t SEC_SCAN[] = { M_AB, M_MEM, M_DW, M_SCAN, M_SCANMODE, M_TSCAN, M_TSCANSAVE, M_ZONE, SI(34) };
 static const uint8_t SEC_TX[] = { SI(2), SI(3), SI(4), SI(5), SI(6), SI(7), SI(8), SI(9), SI(10), SI(11), SI(12), SI(32) };
 static const uint8_t SEC_SYS[] = { M_VOL, SI(31), SI(1), SI(0), SI(35), SI(15), SI(16), M_BATT, M_BSAVE, M_SLEEP, SI(30), SI(33), M_SLEEPNOW, SI(13), M_LOCKPTT, SI(28),
-                                   SI(14), M_NAME, M_BTNMAP, M_TASKS,
+                                   SI(14), M_NAME, M_BTNMAP, M_TASKS, M_HOME,
 #if KEYTEST_ENABLE
                                    M_KEYTEST,
 #endif
@@ -1527,6 +1533,7 @@ static uint8_t bw_count(void) { return APP_FM_ENABLE && gVfo.freq >= BCAST_MIN &
 
 static bool naming(void) { return s_menu_edit && (s_menu_sel == M_CHNAME || s_menu_sel == M_NAME); }
 
+static bool home_open(void);
 static const char *menu_value(int i, char *b)
 {
 	if (i >= M_SET0 && i < M_SETEND)
@@ -1598,6 +1605,8 @@ static const char *menu_value(int i, char *b)
 	case M_SLEEPNOW: case M_BTNMAP: return "PRESS MENU";
 	case M_NAME:
 		return s_menu_edit ? s_name_buf : gRadioName;
+	case M_HOME:
+		return HOME_NameAt(HOME_Index());
 	case M_ZONE:
 		if (!s_zones)
 			return "NO ZONES";
@@ -1755,6 +1764,12 @@ static void menu_change(int i, int dir)
 		return;
 	}
 	switch (i) {
+	case M_HOME: {
+		int n = HOME_Choices();
+		HOME_Set(HOME_IdAt((HOME_Index() + n + (dir < 0 ? -1 : 1)) % n));
+		s_home_skip = false;             /* chosen now: it counts from now */
+		break;
+	}
 	case M_ZONE: {                       /* the next zone that has a channel, and all of them */
 		unsigned z = zone_of(s_active);
 		if (!s_zones || !s_mr) {
@@ -2455,6 +2470,81 @@ static void scan_start(int dir)
 	s_entry_len = 0;
 }
 
+static void scan_turn(int dir)
+{
+	SCAN_SetDir(dir);
+	if (SCAN_Holding()) {
+		SCAN_Skip();
+		scan_hop();
+	}
+}
+
+void APP_Scan(int dir)
+{
+	if (!dir)
+		SCAN_Stop();
+	else if (SCAN_Active())
+		scan_turn(dir);
+	else if (RADIO_State() != RADIO_TX) {
+		scan_start(dir);
+		s_app_scan = true;
+	}
+}
+
+int  APP_Scanning(void) { return !SCAN_Active() ? 0 : SCAN_Holding() ? 2 : 1; }
+bool APP_IsHome(void) { return home_open(); }
+
+/* The squelch held open while the key just pressed stays down (eq_tick ends it at the let-go): an app's MONITOR key */
+void APP_Monitor(void)
+{
+	if (s_key_held != KEY_INVALID && RADIO_State() != RADIO_TX) {
+		s_mon_held = s_key_held;
+		RADIO_Monitor(true);
+	}
+}
+
+/* An app's way into the radio's menu (app/menu.h): it then returns APPS_EXIT, and app_result opens it there. */
+bool APP_MenuOpen(const char *section, int id)
+{
+	if (s_screen != SCREEN_APP || !section)
+		return false;
+	for (int sec = 0; sec < SEC_COUNT; sec++) {
+		const char *a = SECTIONS[sec].name, *b = section;
+		while (*a && *a == *b)
+			a++, b++;
+		if (*a || *b)
+			continue;
+		if (id < 0) {
+			s_go_row = sec_len(sec) ? sec_item(sec, 0) : 0;
+		} else {
+			int i = 0;
+			while (i < sec_len(sec) && sec_item(sec, i) != id)
+				i++;
+			if (i == sec_len(sec) || id == M_REGION || id == M_TXLOCK || id == M_HOME)
+				return false;
+			s_go_row = (uint8_t)id;
+		}
+		s_go_sec = (int8_t)sec;
+		return true;
+	}
+	return false;
+}
+
+/* The key lock, for the * hold and for an app (app/menu.h): SET 0 or 1 sets it, -1 only reads. -> the state */
+int APP_KeyLock(int set)
+{
+	if (set >= 0 && set != gStock.raw[SET_KEY_LOCK]) {
+		gStock.raw[SET_KEY_LOCK] = (uint8_t)set;
+		note(set ? "KEYS LOCKED" : "KEYS UNLOCKED", COLOR_WARN);
+		RADIO_Beep(set ? 800 : 1200, 60);
+#if SETTINGS_ENABLE_SAVE
+		save_soon();
+#endif
+		s_idle_ms = 0;
+	}
+	return gStock.raw[SET_KEY_LOCK];
+}
+
 static void key_action(uint8_t a);
 static void key_do(int k);
 #if SETTINGS_ENABLE_SAVE
@@ -2576,11 +2666,7 @@ static void key_main(KEY_Code_t k)
 		if (k == KEY_ACT_UP || k == KEY_ACT_DOWN) {
 			/* also from a signal it stopped on: off it without the skip list (0 is the skip). A new start stayed
 			 * there and stopped on the same signal (issue 105; the fix is cvhviz's, from pull request 101). */
-			SCAN_SetDir(k == KEY_ACT_UP ? +1 : -1);
-			if (SCAN_Holding()) {
-				SCAN_Skip();
-				scan_hop();
-			}
+			scan_turn(k == KEY_ACT_UP ? +1 : -1);
 		}
 		else if (k == KEY_0) {           /* same action as a mapped side button */
 			temp_skip();
@@ -2992,6 +3078,10 @@ bool APP_Background(void (*tick)(bool run))
 
 static void app_leave(const AppDef_t *a)
 {
+	if (s_app_scan) {                    /* a scan it started ends with it */
+		s_app_scan = false;
+		SCAN_Stop();
+	}
 	if (a && !s_paused) {
 		s_leaving = a;
 		a->leave();
@@ -3152,6 +3242,12 @@ static const AppDef_t *app_ready(const AppDef_t *a)
 	return a;
 }
 
+/* the open app is the home app */
+static bool home_open(void)
+{
+	return s_app && HOME_Get() && MODULES_Id(s_app) == HOME_Get();
+}
+
 static void app_open(const AppDef_t *a)
 {
 	ModRow_t r;
@@ -3201,6 +3297,10 @@ static void app_open(const AppDef_t *a)
 	APPDATA_Open(a);                     /* and its own bytes in the flash, if it is on the shelf (app/appdata.c) */
 	LAUNCH_Opening(a);                   /* a message another app left for it (app/launch.c) */
 	a->enter();
+	{
+		uint8_t id = MODULES_Id(a);
+		s_home_ask = id && s_app_from != SCREEN_APP && id != HOME_Get() && MODULES_Home(id) && !HOME_Asked(id);
+	}
 	go(SCREEN_APP);
 }
 
@@ -4421,6 +4521,7 @@ void APP_Init(void)
 	/* The screen's colors (ui/theme.c): the record, or the defaults when EXIT is held at power-on, which is the
 	 * way back from a record that cannot be read. Scanned here, as the key test does, because this is before the
 	 * main loop. */
+	s_home_skip = KEYBOARD_Poll() == KEY_EXIT || CRASH_Safe();   /* the way back from a home app that misbehaves */
 	THEME_Init(s_xf_ok && KEYBOARD_Poll() != KEY_EXIT);   /* and with it the two fonts (ui/userfont.c) */
 	SHELF_Init();
 	MODULES_Reshelve();
@@ -4428,6 +4529,7 @@ void APP_Init(void)
 	if (gAppsFlashOk) {
 		mode_load();
 		batcal_load();
+		HOME_Load();
 	}
 	if (s_xf_ok) {
 		uint8_t *cal = gScratch;         /* copied by CALIB_Set; nothing has the scratch RAM yet at power-on */
@@ -5385,6 +5487,27 @@ static void find_tick(void)
 		f->busy();
 }
 
+/* The home app takes the main screen's place, as soon as the radio is not in the middle of something there. */
+static void home_tick(bool ptt)
+{
+	uint8_t id = HOME_Get();
+	const AppDef_t *a;
+
+	if (!id || s_home_skip || s_app || s_screen != SCREEN_MAIN || ptt || s_key_held != KEY_INVALID)
+		return;
+	if (RADIO_State() == RADIO_TX || s_tx_swapped || s_tail_ms || s_eot || s_entry_len || SCAN_Active() || s_tscan
+	    || UPD_WantsScreen())
+		return;
+	if (!(a = MODULES_Find(id))) {
+		if (gAppsFlashOk)
+			HOME_Forget();               /* it was taken off the radio */
+		return;
+	}
+	app_open(a);
+	if (!s_app)
+		s_home_skip = true;              /* it did not load: the normal screen until the next power-on */
+}
+
 static void app_result(AppsResult_t r)
 {
 	if (r == APPS_RELOAD) {              /* BT CHIRP wrote new channels and settings: as after a cable upload */
@@ -5393,9 +5516,20 @@ static void app_result(AppsResult_t r)
 	}
 	if (r != APPS_STAY) {
 		const AppDef_t *next;
+		bool home = home_open();
 		app_close(r);
 		if ((next = TASKS_Chosen()) != 0 || (next = LAUNCH_Next()) != 0)   /* TASK MANAGER, or the app asked for one */
 			app_open(next);
+		else if (r == APPS_EXIT && s_go_sec >= 0) {
+			if (s_screen != SCREEN_MENU)
+				go(SCREEN_MENU);         /* the app asked for a place in the menu (MenuFeature_t open) */
+			menu_open(s_go_sec, s_go_row);
+		} else if (home && r == APPS_EXIT && s_screen == SCREEN_MAIN) {
+			go(SCREEN_MENU);             /* the home app's way to the menu; leaving the menu comes back to it */
+			s_menu_sec = -1;
+			s_menu_edit = 0;
+		}
+		s_go_sec = -1;
 	}
 }
 
@@ -5493,10 +5627,22 @@ void APP_Tick(void)
 #endif
 			IO_Amp(0xFF, false);
 			BACKLIGHT_FadeOut();         /* the screen dims out, then the power goes */
+			uint8_t back = 0;
 			while (BACKLIGHT_Fading()) {
 				SYSTEM_DelayMs(10);
 				SYSTEM_WatchdogClear();
 				BACKLIGHT_Refresh(10);
+				/* switched on again while it dims (Sean, 2026-12-17): restart now, don't wait for the fade. The power
+				 * latch is still held, so the chip's own restart (as updater.c's) is a power-on. Two reads in a row, so that
+				 * contact bounce is not taken for it. */
+				back = POWER_SWITCH_OFF() ? 0u : (uint8_t)(back + 1u);
+				if (back >= 2u) {
+					CRASH_CleanOff();
+					IRQ_GlobalOff();
+					P33_Write(0xA0u, 0x10u);
+					for (;;)
+						;
+				}
 			}
 			CRASH_CleanOff();            /* switched off: not a crash */
 			BOARD_PowerOff();
@@ -5822,13 +5968,7 @@ void APP_Tick(void)
 	/* Key lock (stock setting 0x1B, kept across power-off): * held 1 s locks and unlocks; while locked, only PTT
 	 * works. Auto lock (setting 0x10): locks after KEY_AUTOLOCK_MS on the main screen with no key (our timing). */
 	if (k == KEY_ACT_LOCK) {
-		gStock.raw[SET_KEY_LOCK] = !gStock.raw[SET_KEY_LOCK];
-		note(gStock.raw[SET_KEY_LOCK] ? "KEYS LOCKED" : "KEYS UNLOCKED", COLOR_WARN);
-		RADIO_Beep(gStock.raw[SET_KEY_LOCK] ? 800 : 1200, 60);
-#if SETTINGS_ENABLE_SAVE
-		save_soon();
-#endif
-		s_idle_ms = 0;
+		APP_KeyLock(!gStock.raw[SET_KEY_LOCK]);
 		k = KEY_INVALID;
 	} else if (k != KEY_INVALID && gStock.raw[SET_KEY_LOCK] && !(k == KEY_ACT_LAMP && s_key_act[K_LAMP] == KA_LAMP)
 	           && k != KEY_LONG(KEY_ACT_LAMP)
@@ -5920,7 +6060,19 @@ void APP_Tick(void)
 			else if (s_fkey && a == KEY_ACT_DOWN)
 				a = KEY_STAR;
 			s_fkey = false;                      /* F is for one key, then off */
-			if (s_app && app_frozen()) {     /* a call: EXIT closes the app, MENU to the main screen; the rest waits */
+			if (s_home_ask && s_app) {
+				if (a == KEY_ACT_MENU || a == KEY_ACT_EXIT) {
+					uint8_t id = MODULES_Id(s_app);
+					HOME_MarkAsked(id);
+					if (a == KEY_ACT_MENU) {
+						HOME_Set(id);
+						s_home_skip = false;
+					}
+					s_home_ask = false;
+					s_redraw = true;
+				}
+				r = APPS_STAY;
+			} else if (s_app && app_frozen()) {     /* a call: EXIT closes the app, MENU to the main screen; the rest waits */
 				if (a == KEY_ACT_MENU)
 					s_app_from = SCREEN_MAIN;
 				r = a == KEY_ACT_EXIT || a == KEY_ACT_MENU ? APPS_EXIT : APPS_STAY;
@@ -5965,6 +6117,7 @@ void APP_Tick(void)
 		s_news_ms = s_news_ms > APP_TICK_MS ? (uint16_t)(s_news_ms - APP_TICK_MS) : 0;
 		IO_LedRx(s_news_ms % 200u >= 100u || RADIO_State() == RADIO_RX_OPEN);
 	}
+	home_tick(ptt);
 	status_fill();
 	if (s_redraw)
 		UI_StatusHide();                   /* the screen draws its bar again, or has none */
@@ -5995,7 +6148,15 @@ void APP_Tick(void)
 		} else {
 			bool full = s_redraw && !s_asleep;
 			s_redraw = false;            /* an app that closes here leaves the next screen to be drawn whole */
-			app_result(s_app ? s_app->tick(full) : APPS_EXIT);
+			if (s_home_ask && s_app) {
+				if (full) {
+					ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
+					UI_TitleBar(s_app->name, "");
+					UI_PrintString("SET AS HOME?", 28, 48, COLOR_TEXT, COLOR_BG, 1);
+					UI_PrintString("MENU YES   EXIT NO", 10, 80, COLOR_DIM, COLOR_BG, 1);
+				}
+			} else
+				app_result(s_app ? s_app->tick(full) : APPS_EXIT);
 		}
 		if (!s_asleep && s_screen == SCREEN_APP)
 			UI_StatusRefresh();
@@ -6173,6 +6334,7 @@ static int list_info(int id, int *at)
 	}
 	switch (id) {
 	case M_AB:       *at = s_active; return 2;
+	case M_HOME:     *at = HOME_Index(); return HOME_Choices();
 	case M_DW:       *at = (int)watch_mode(); return 3;
 	case M_MEM:      *at = s_mr; return 2;
 	case M_SCANMODE: *at = scanmode_index(); return 3;
@@ -6206,6 +6368,7 @@ const char *SETLIST_Option(int id, int k, char b[24])
 	if (id >= M_SET0 && id < M_SETEND)
 		return set_label(&SET_ITEMS[id - M_SET0], (uint8_t)k, b);
 	switch (id) {
+	case M_HOME:     return HOME_NameAt(k);
 	case M_AB:       return L_AB[k];
 	case M_DW:       return L_WATCH[k];
 	case M_SCANADD:  return L_ONOFF[k];
@@ -6303,6 +6466,7 @@ static const char *put_list(int id, int k)
 		return 0;
 	}
 	switch (id) {
+	case M_HOME:   HOME_Set(HOME_IdAt(k)); s_home_skip = false; return 0;
 	case M_RXTONE: gVfo.rx_tone = TONE_Step(0, k); RADIO_Apply(); return 0;
 	case M_TXTONE: gVfo.tx_tone = TONE_Step(0, k); RADIO_Apply(); return 0;
 	case M_STEP:   gVfo.step = (uint8_t)k; RADIO_Apply(); channel_keep(); return 0;
@@ -6407,7 +6571,7 @@ static const char *put_other(int id, const char *v)
 	}
 }
 
-const char *SETLIST_Put(int id, const char *v)
+static const char *set_put(int id, const char *v, bool by_app)
 {
 	const char *why;
 	int at, k;
@@ -6420,7 +6584,7 @@ const char *SETLIST_Put(int id, const char *v)
 		return "the radio is scanning";
 	if (s_entry_len || (s_screen == SCREEN_MENU && s_menu_edit))
 		return "typing on the radio";
-	if (s_screen == SCREEN_APP && (id < M_SET0 || id >= M_APP0 || id == M_REGION || id == M_TXLOCK))
+	if (!by_app && s_screen == SCREEN_APP && !home_open() && (id < M_SET0 || id >= M_APP0 || id == M_REGION || id == M_TXLOCK))
 		return "an app is open";   /* it has the VFO, or keeps its own copy */
 	sleep_wake();
 	dw_end();
@@ -6438,6 +6602,15 @@ const char *SETLIST_Put(int id, const char *v)
 	return why;
 }
 #endif
+
+const char *SETLIST_Put(int id, const char *v) { return set_put(id, v, false); }
+
+const char *APP_MenuPut(int id, const char *v)
+{
+	if (id == M_REGION || id == M_TXLOCK || id == M_HOME)
+		return "not for an app";         /* where it may transmit, and what it opens as, are the owner's */
+	return set_put(id, v, true);
+}
 
 /* ui/theme.c: the colors changed, so the screen in sight is drawn again. */
 void APP_ThemeChanged(void) { s_redraw = true; }

@@ -111,6 +111,7 @@ start. Then the Bluetooth apps. [Bluetooth](bluetooth.md) has the detail.
 | RADIO NAME | text | The name other radios and phones see |
 | BUTTON MAP | | The page that sets what six key gestures do |
 | TASK MANAGER | | Memory, flash, what is running and the apps |
+| HOME APP | NORMAL or an app | An app that takes the main screen's place, such as SIMPLE HOME. `EXIT` held at power-on starts the normal screen |
 
 A sleeping radio flashes the red LED every 5 s.
 

@@ -35,7 +35,7 @@ a percentage or volts; MENU then SYSTEM then BATTERY picks which. A running TIME
 battery's place, three seconds of battery, five seconds of timer.
 
 The Bluetooth sign appears there while a Bluetooth link is up, and a yellow `F` marks the F key as
-switched on.
+switched on. A padlock marks the key lock, also in an app's top bar.
 
 ## The bottom line
 

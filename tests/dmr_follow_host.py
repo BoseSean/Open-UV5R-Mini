@@ -28,6 +28,11 @@ open(stub, 'w').write(r'''
 #include <string.h>
 #include <stdio.h>
 #include "app/userapp.h"
+#ifdef _WIN32
+#define EXPORT __declspec(dllexport)
+#else
+#define EXPORT                 /* the default visibility exports it */
+#endif
 #include "app/monitor.h"
 #include "driver/bk4819.h"
 #include "driver/system.h"
@@ -61,15 +66,15 @@ void ST7735S_FillRect(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t c) { 
 void UI_TitleBar(const char *a, const char *b) { (void)a; (void)b; }
 uint8_t UI_PrintPadded(const char *t, uint8_t x, uint8_t y, uint16_t c, uint16_t bg, uint8_t n) { (void)x; (void)c; (void)bg; (void)n; unsigned r = (y - 16) / 11; if (r < 10) strncpy(rows[r], t, 47); return 0; }
 char *APPS_PutInt(char *o, int v) { return o + sprintf(o, "%d", v); }
-__declspec(dllexport) void sim_reset(void) { nchan = nsig = 0; T = 1000; }
-__declspec(dllexport) void sim_chan(uint32_t f) { chans[nchan++] = f; }
-__declspec(dllexport) void sim_signal(uint32_t f, const int16_t *x, uint32_t n) { sig[nsig].f = f; sig[nsig].x = x; sig[nsig].n = n; nsig++; }
-__declspec(dllexport) void sim_open(uint32_t f) { gVfo.freq = f; enter(); tick(true); }
-__declspec(dllexport) void sim_key(int k) { key((KEY_Code_t)k); }
-__declspec(dllexport) void sim_close(void) { leave(); }
-__declspec(dllexport) int sim_k3(void) { return KEY_3; }
-__declspec(dllexport) int sim_k4(void) { return KEY_4; }
-__declspec(dllexport) void sim_step(void)                       /* 10 ms */
+EXPORT void sim_reset(void) { nchan = nsig = 0; T = 1000; }
+EXPORT void sim_chan(uint32_t f) { chans[nchan++] = f; }
+EXPORT void sim_signal(uint32_t f, const int16_t *x, uint32_t n) { sig[nsig].f = f; sig[nsig].x = x; sig[nsig].n = n; nsig++; }
+EXPORT void sim_open(uint32_t f) { gVfo.freq = f; enter(); tick(true); }
+EXPORT void sim_key(int k) { key((KEY_Code_t)k); }
+EXPORT void sim_close(void) { leave(); }
+EXPORT int sim_k3(void) { return KEY_3; }
+EXPORT int sim_k4(void) { return KEY_4; }
+EXPORT void sim_step(void)                       /* 10 ms */
 {
 	int16_t b[240]; int i = here();
 	for (unsigned k = 0; k < 240; k++) b[k] = i >= 0 && T + k < sig[i].n ? sig[i].x[T + k] : (int16_t)(rand() % 8000 - 4000);
@@ -77,14 +82,15 @@ __declspec(dllexport) void sim_step(void)                       /* 10 ms */
 	for (unsigned k = 0; wtap && k < 240; k += 32) wtap(b + k, k + 32 <= 240 ? 32 : 240 - k);
 	tick(false);
 }
-__declspec(dllexport) void sim_state(uint32_t *o) { o[0] = tuned; o[1] = s_follow ? s_state : 99; o[2] = s_followed; o[3] = gDmr.voice; o[4] = pcm_samples; o[5] = s_nmap; o[6] = s_nlog; o[7] = s_dst; }
-__declspec(dllexport) const char *sim_row(int r) { return rows[r]; }
+EXPORT void sim_state(uint32_t *o) { o[0] = tuned; o[1] = s_follow ? s_state : 99; o[2] = s_followed; o[3] = gDmr.voice; o[4] = pcm_samples; o[5] = s_nmap; o[6] = s_nlog; o[7] = s_dst; }
+EXPORT const char *sim_row(int r) { return rows[r]; }
 ''')
 env = dict(os.environ, PATH=os.environ['PATH'] + os.pathsep + r'C:\msys64\mingw64\bin')
 dll = os.path.join(OUT, 'dmr_app.dll')
 files = [os.path.join(D, f) for f in ('dmrrx.c', 'dmrdata.c', 'avoice.c', 'mbe_mbelib.c', 'mbe_ambe3600x2450.c', 'mbe_ecc.c')]
-subprocess.run(['gcc', '-std=gnu11', '-O2', '-w', '-shared', '-I', D, '-I', os.path.join(ROOT, 'src'), '-o', dll, stub] + files, check=True, env=env)
-os.add_dll_directory('C:/msys64/mingw64/bin')
+subprocess.run(['gcc', '-std=gnu11', '-O2', '-w', '-shared', '-fPIC', '-I', D, '-I', os.path.join(ROOT, 'src'), '-o', dll, stub] + files, check=True, env=env)
+if os.name == 'nt' and os.path.isdir('C:/msys64/mingw64/bin'):
+    os.add_dll_directory('C:/msys64/mingw64/bin')
 L = ctypes.CDLL(dll)
 L.sim_row.restype = ctypes.c_char_p
 symbols, cach, data_burst, call, air, bytes_bits = (G[n] for n in ('symbols', 'cach', 'data_burst', 'call', 'air', 'bytes_bits'))

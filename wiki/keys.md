@@ -92,7 +92,7 @@ tone burst.
 
 ## Key lock
 
-Hold `*` for a second, and again to unlock. MENU then SYSTEM then LOCK PTT makes the lock hold PTT as well. AUTO LOCK does
+Hold `*` for a second, and again to unlock. A padlock shows in the top bar while the keys are locked. MENU then SYSTEM then LOCK PTT makes the lock hold PTT as well. AUTO LOCK does
 it by itself after a while.
 
 ## Typing text
