@@ -487,6 +487,7 @@ def main():
             m.observe[sysm['UI_PrintString']] = m.observe[sysm['UI_PrintPadded']] = text
             m.observe[sysm['ST7735S_FillRect']] = fill
             p.write_hooks[0x1E5040] = latch
+            p.p33_restart = lambda: print('#restart', flush=True)
         ak, ad = [], []                          # the AES block (src/driver/aes.c)
 
         def aes_con(base, v):

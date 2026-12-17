@@ -439,6 +439,8 @@ def add_p33_pr(periph, lcd):
                     regs[reg] = regs.get(reg, 0) & val
                 else:
                     regs[reg] = val
+                if reg == 0xA0 and val == 0x10 and getattr(periph, 'p33_restart', None):
+                    periph.p33_restart()        # the chip's own restart (app.c, updater.c)
                 if reg == 0x8099:
                     value = regs.get(reg, 0)
                     lcd.dc = (value >> 1) & 1

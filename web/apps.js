@@ -12,6 +12,7 @@ import { buildOwn, withApp } from './lib/ownbuild.js';
 import { systemNews, appNews } from './lib/news.js';
 import { APP_ROOM, RUN_KB, appPicture, appText, appAuthor } from './lib/appinfo.js';
 import { KINDS } from './lib/ufw.js';
+import { working } from './lib/working.js';
 import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, radioState, inSlot, bye, compare, install, commitOf } from './lib/updater.js';
 
 const $ = id => document.getElementById(id);
@@ -47,9 +48,12 @@ export const hasApp = id => !!have?.all.some(m => m.id === id);   // in the conn
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function cardText(cls, text) { const p = el('p', cls); p.append(...appText(text)); return p; }
-function msg(t, kind = '') { for (const id of ['amsg', 'upmsg']) { $(id).textContent = t; $(id).className = 'msg ' + kind; } }
-function log(t) { const l = $('alog'); l.textContent += t + '\n'; l.scrollTop = l.scrollHeight; }
-function bar(a, b) { $('abar').hidden = false; $('abar').max = b; $('abar').value = a; }
+function msg(t, kind = '') {
+  for (const id of ['amsg', 'upmsg']) { $(id).textContent = t; $(id).className = 'msg ' + kind; }
+  working.say(t, kind);
+}
+function log(t) { const l = $('alog'); l.textContent += t + '\n'; l.scrollTop = l.scrollHeight; working.line(t); }
+function bar(a, b) { $('abar').hidden = false; $('abar').max = b; $('abar').value = a; working.progress(a, b); }
 const kb = n => (n / 1024).toFixed(1) + ' KB';
 const split = v => 'src/module/map.h' in v.files;
 // the radio's build and the site's newest, as commits of the site's index
@@ -237,11 +241,12 @@ function systemLine() {
 // --- doing things: one at a time, buttons off, the page's other polling stopped
 async function run(fn) {
   if (busy || !link) return;
-  busy = true; render();
+  busy = true; render(); working.begin('Updating the radio', $('amsg').textContent);
   let awake = null;                      // a phone's screen going off would stop the transfer
   try { awake = await navigator.wakeLock?.request('screen'); } catch { /* not allowed now */ }
   try { await fn(); } catch (e) { msg('Not done: ' + e.message, 'bad'); log('Not done: ' + e.message); }
   try { await awake?.release(); } catch { /* */ }
+  working.end();
   busy = false; $('abar').hidden = true; render();
 }
 
@@ -291,7 +296,8 @@ const ownMenu = async (n, label, notes) => {
   const r = await waitMenu(link, () => !!link);
   if (r !== 'go') { await bye(link); throw new Error(r === 'no' ? 'Later was chosen on the radio. Nothing changed.' : 'Nobody pressed MENU on the radio. Nothing changed.'); }
 };
-export const installOwn = (mods, say, progress) => ownRun(async () => {
+export const installOwn = (mods, say0, progress0) => ownRun(async () => {
+  const say = (t, k) => { say0(t, k); working.say(t, k); }, progress = (a, b) => { progress0?.(a, b); working.progress(a, b); };
   const one = mods.length === 1, same = have.all.some(x => x.id === mods[0].id);
   await ownMenu(mods.length, one ? mods[0].name : `${mods.length} OWN APPS`, [...(one ? [same ? 'YOUR OWN APP AGAIN' : 'YOUR OWN APP'] : mods.slice(0, 4).map(m => m.name)), 'NOT CHECKED BY US']);
   say('Sending. Keep the radio on.');
@@ -299,7 +305,8 @@ export const installOwn = (mods, say, progress) => ownRun(async () => {
   say(`${mods.map(m => m.name).join(', ')}: sent. Look in MENU, APPS after the restart.`, 'good');
   sent(false);
 });
-export const removeOwn = (mod, say) => ownRun(async () => {
+export const removeOwn = (mod, say0) => ownRun(async () => {
+  const say = (t, k) => { say0(t, k); working.say(t, k); };
   await ownMenu(1, 'DELETE ' + mod.name, []);
   await install(link, have, null, { system: false, mods: [], removes: [mod], log });
   say(`${mod.name} is out. The radio is restarting.`, 'good');

@@ -754,6 +754,7 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [ ] MENU, SYSTEM, BRIGHTNESS: 50, 25 and 10 % dim the screen without flicker, also while the CPU is busy (SPECTRUM, scanning, Bluetooth); 100 % is as before; kept after a restart
 - [-] The backlight timeout, and the power switch: the screen dims to dark over about 3/4 s from each BRIGHTNESS level, with no flash at the start or end; a key during the timeout's fade brings the light back (NRF, 2026-12-16, v1.0.25-46-ge9de230: the fade works; each level and a key during the fade not reported)
 - [ ] BRIGHTNESS 50, 25 and 10 %: PB7 shows a steady PWM (no blinking) on a scope or meter; at 100 % and off PB7 is steady high/low and the PWM is disconnected
+- [x] Switch the radio off, then on again while the screen is still dimming: it restarts at once instead of finishing the fade (and then powering off); a switch left off still dims and powers off as before (NRF, 2026-12-17: tried by Sean, works; also `tests/poweroff_emu.mjs` in the emulator)
 - [ ] BRIGHTNESS dimmed: no whine in the speaker, receive unchanged, LAMP and LEDs as before, BACKLIGHT timeout still works
 - [ ] BRIGHTNESS dimmed: still dimmed after the FM radio or Bluetooth is started, and after sleep
 - [-] An app using `light->level`: the flashlight and the green LED dim at 10, 25 and 50 without flicker, 100 is full and 0 is off (lower number is dimmer, not brighter); the red LED is on or off (NRF, 2026-12-16: the flashlight and green LED dim; each level and flicker not reported)
@@ -781,3 +782,11 @@ acquisition still need hardware validation, as does NRFB reception.
 
 Full `make check` passed on Linux. The earlier native macOS run stopped at Clang's ELF section
 error in `appdata.c`. No update/core, storage layout, channel ABI or font asset changes.
+
+## Update window (web pages)
+
+- [ ] Apps page, Update all (or one app): a window in the middle of the page says what it is doing (building, press MENU, sending), shows a bar with a percentage, and says not to leave the page; it cannot be closed with Esc until the work ends, then it has a Close button
+- [ ] Build and flash page, Flash: the same window appears during the cable flash, the bar and the percentage move, and it ends with the result
+- [ ] Tools, CPS, Write to radio (after the confirmation): the window appears while the channels are written and ends with the "Written" line
+- [ ] Power-on picture, Upload picture / No picture: the window appears while it is written; Read from radio does not show it
+- [ ] Every progress bar on the pages is thicker and has its percentage beside it (also on a phone)
