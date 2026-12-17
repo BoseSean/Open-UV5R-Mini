@@ -39,6 +39,8 @@ bool             MODULES_RowOf(const AppDef_t *def, ModRow_t *r);
 void             MODULES_ModeNames(uint8_t id, char out[20]);
 /* How many BUTTON MAP shortcuts the app of that id has (0 to 4); out gets their names, each ended by a 0. The count
  * is ModHead_t's zero byte and the names are in its modes (#define APP_SHORTCUTS; not with MOD_F_MODE). */
+#define MOD_ZERO_HOME    0x80u
+bool             MODULES_Home(uint8_t id);      /* it can be the home app (#define APP_HOME 1): ModHead_t zero bit 7 */
 unsigned         MODULES_Shortcuts(uint8_t id, char out[20]);
 /* What can be run: def itself, or the app copied into the run slot, which takes up to a second. 0: it can't, *why says so */
 const AppDef_t  *MODULES_Ready(const AppDef_t *def, const char **why);

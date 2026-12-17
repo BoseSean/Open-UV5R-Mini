@@ -596,6 +596,16 @@ Needs a zone table in the radio (MM9PDY's MMZ1 format, written over the programm
 - [ ] Sorting the channel list and writing: each channel keeps its zones
 - [ ] A phone at 360 px: the zone list and its channel ticks fit, and the page does not scroll sideways
 
+## Home app (SIMPLE HOME)
+
+- [ ] SIMPLE HOME asks SET AS HOME?; yes: it opens at power-on; other apps come back to it
+- [ ] Its MENU: change VOLUME and SQUELCH, SCAN and stop it, LOCK KEYS and * held to unlock
+- [ ] V/M in its menu: take a row out and add one; kept after a restart
+- [ ] V/M and UP/DOWN on its screen do not blink; the colors follow the THEME app
+- [ ] The key lock (* held, or LOCK KEYS): a padlock in the top bar of any app, gone again on unlock
+- [ ] EXIT held at power-on gives the normal screen; removing the app does too; HOME APP NORMAL switches it off
+- [ ] PTT and receive on the home app, and a signal while it is open
+
 ## Scan keys and range
 
 - [ ] A memory scan and a frequency scan stopped on a signal: UP goes on upwards, DOWN downwards (issue 105); the signal stops it again the next time round

@@ -14,6 +14,7 @@
 #include "app/launch.h"
 #include "app/light.h"
 #include "app/memory.h"
+#include "app/menu.h"
 #include "app/rf.h"
 #include "app/serial.h"
 #include "app/zone.h"
@@ -63,6 +64,10 @@ _Static_assert(sizeof(void *) != 4 || (sizeof(MemoryFeature_t) == 12 && offsetof
                "MemoryFeature_t changed: an app built against the old one reads it wrong");
 _Static_assert(sizeof(void *) != 4 || (sizeof(ZoneFeature_t) == 12 && offsetof(ZoneFeature_t, size) == 0 && offsetof(ZoneFeature_t, rev) == 2 && offsetof(ZoneFeature_t, get) == 4 && offsetof(ZoneFeature_t, set) == 8),
                "ZoneFeature_t changed: an app built against the old one reads it wrong");
+_Static_assert(sizeof(void *) != 4 || (sizeof(SetRow_t) == 52 && offsetof(SetRow_t, name) == 0 && offsetof(SetRow_t, value) == 4 && offsetof(SetRow_t, kind) == 8 && offsetof(SetRow_t, a) == 12 && offsetof(SetRow_t, b) == 16 && offsetof(SetRow_t, buf) == 20),
+               "SetRow_t changed: an app built against the old one reads it wrong");
+_Static_assert(sizeof(void *) != 4 || (sizeof(MenuFeature_t) == 40 && offsetof(MenuFeature_t, size) == 0 && offsetof(MenuFeature_t, rev) == 2 && offsetof(MenuFeature_t, sections) == 4 && offsetof(MenuFeature_t, row) == 8 && offsetof(MenuFeature_t, get) == 12 && offsetof(MenuFeature_t, option) == 16 && offsetof(MenuFeature_t, put) == 20 && offsetof(MenuFeature_t, scan) == 24 && offsetof(MenuFeature_t, scanning) == 28 && offsetof(MenuFeature_t, is_home) == 32 && offsetof(MenuFeature_t, keylock) == 36),
+               "MenuFeature_t changed: an app built against the old one reads it wrong");
 _Static_assert(sizeof(void *) != 4 || (sizeof(ThemeFeature_t) == 36 && offsetof(ThemeFeature_t, size) == 0 && offsetof(ThemeFeature_t, rev) == 2 && offsetof(ThemeFeature_t, get) == 4 && offsetof(ThemeFeature_t, set) == 8 && offsetof(ThemeFeature_t, reset) == 12 && offsetof(ThemeFeature_t, font_get) == 16 && offsetof(ThemeFeature_t, font_set) == 20 && offsetof(ThemeFeature_t, font_info) == 24 && offsetof(ThemeFeature_t, sysfont_get) == 28 && offsetof(ThemeFeature_t, sysfont_set) == 32),
                "ThemeFeature_t changed: an app built against the old one reads it wrong");
 _Static_assert(sizeof(void *) != 4 || (sizeof(ModRow_t) == 16 && offsetof(ModRow_t, def) == 0 && offsetof(ModRow_t, name) == 4 && offsetof(ModRow_t, ver) == 8 && offsetof(ModRow_t, size) == 10 && offsetof(ModRow_t, id) == 12 && offsetof(ModRow_t, flags) == 13 && offsetof(ModRow_t, shelf) == 14),

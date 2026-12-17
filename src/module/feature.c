@@ -11,6 +11,9 @@
 #include "app/rf.h"
 #include "app/serial.h"
 #include "app/zone.h"
+#include "app/menu.h"
+#include "app/monitor.h"
+#include "app/remset.h"
 #include "ui/theme.h"
 #include "ui/userfont.h"
 
@@ -122,6 +125,23 @@ static const ZoneFeature_t ZONE_FEATURE = {
 	.set = APP_ZoneSet,
 };
 
+#if MON_ENABLE
+/* The menu's settings and the main screen's scan (app/app.c). */
+static const MenuFeature_t MENU_FEATURE = {
+	.size = sizeof(MenuFeature_t),
+	.rev = MENU_FEATURE_REV,
+	.sections = SETLIST_Sections,
+	.row = SETLIST_Row,
+	.get = SETLIST_Get,
+	.option = SETLIST_Option,
+	.put = APP_MenuPut,
+	.scan = APP_Scan,
+	.scanning = APP_Scanning,
+	.is_home = APP_IsHome,
+	.keylock = APP_KeyLock,
+};
+#endif
+
 /* The screen's ten colors and the fonts (ui/theme.c, ui/userfont.c), which the system's screens draw with: the
  * channel name's, and the system font every string is drawn in. */
 static const ThemeFeature_t THEME_FEATURE = {
@@ -154,6 +174,9 @@ static const struct {
 	{ SYS_FEATURE_MEMORY, &MEMORY_FEATURE },
 	{ SYS_FEATURE_ZONE, &ZONE_FEATURE },
 	{ SYS_FEATURE_THEME, &THEME_FEATURE },
+#if MON_ENABLE
+	{ SYS_FEATURE_MENU, &MENU_FEATURE },
+#endif
 #if !INPUT_ENABLE
 	{ 0u, 0 },                            /* nothing more: SYS_Feature answers NULL for an id that is not here */
 #endif
