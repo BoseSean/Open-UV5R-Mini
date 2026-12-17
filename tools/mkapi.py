@@ -72,7 +72,7 @@ ABI = [
     ('RfFeature_t', 'app/rf.h', 40,
      [('size', 0), ('rev', 2), ('request', 4), ('prepare', 8), ('key', 12), ('release', 16), ('session', 20),
       ('overlay', 24), ('sidetone', 28), ('cancel', 32), ('why', 36)]),
-    ('StorageFeature_t', 'app/appdata.h', 12, [('size', 0), ('rev', 2), ('load', 4), ('save', 8)]),
+    ('StorageFeature_t', 'app/appdata.h', 16, [('size', 0), ('rev', 2), ('load', 4), ('save', 8), ('capacity', 12)]),
     ('LightFeature_t', 'app/light.h', 20,
      [('size', 0), ('rev', 2), ('flashlight', 4), ('backlight', 8), ('led', 12), ('level', 16)]),
     ('LaunchFeature_t', 'app/launch.h', 12, [('size', 0), ('rev', 2), ('open', 4), ('read', 8)]),

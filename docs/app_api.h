@@ -24,15 +24,19 @@
 #define SYS_FEATURE_MENU 12u         /* app/menu.h: MenuFeature_t, revision MENU_FEATURE_REV */
 
 /* app/appdata.h */
-#define APPDATA_MAX        256u        /* bytes an app may keep */
-#define APPDATA_FEATURE_REV 1u
+#define APPDATA_MAX        256u        /* revision 1 guarantee; kept for existing app sources */
+#define APPDATA_FEATURE_REV 2u
 /* SYS_Feature(SYS_FEATURE_STORE, APPDATA_FEATURE_REV). Size first, then the revision; members are only added at the end.
- * Both return the number of bytes read or written; 0 is "nothing there" or a refusal, and saves no bytes. */
+ * Load and save return the number of bytes read or written; 0 is "nothing there" or a refusal, and saves no bytes. */
 typedef struct {
 	uint16_t size;
 	uint16_t rev;
 	uint32_t (*load)(uint32_t key, void *buf, uint32_t len);
 	uint32_t (*save)(uint32_t key, const void *buf, uint32_t len);
+	/* Revision 2: usable bytes for the open foreground app, or 0 without storage.
+	 * Ask for revision 1 to support older firmware; check rev and size before
+	 * calling this member, and use APPDATA_MAX on revision 1. Saves are synchronous. */
+	uint32_t (*capacity)(void);
 } StorageFeature_t;
 
 /* app/input.h */

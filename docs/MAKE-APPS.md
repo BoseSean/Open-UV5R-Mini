@@ -386,7 +386,7 @@ can check for it and do without at run time — but what that takes to *install*
 | 3 | `IoFeature_t` (`app/io.h`) | the pins the core says are free, the receive-audio wire (PC6) as a 24 kHz stream, and read |
 | 4 | `PerfFeature_t` (`app/io.h`) | two fixed clock levels: 0 the system's, 1 the FM receiver's 160 MHz |
 | 5 | `RfFeature_t` (`app/rf.h`) | guarded RF for an **APP_RF** app: request, prepare, key, release, session, overlay, sidetone, cancel, and `why()` for the last refusal |
-| 6 | `StorageFeature_t` (`app/appdata.h`) | an app's own 256 bytes in the external flash: load and save |
+| 6 | `StorageFeature_t` (`app/appdata.h`) | an app's own persistent record: load, save and capacity (revision 2) |
 | 7 | `LightFeature_t` (`app/light.h`) | the flashlight, the LCD backlight and the red/green LEDs, driven directly |
 | 8 | `LaunchFeature_t` (`app/launch.h`) | open another app and hand it a message |
 | 9 | `MemoryFeature_t` (`app/memory.h`) | save and remove memory channels |
@@ -469,7 +469,8 @@ commands are bytes like any other, so an open session sees them and the monitor 
 has no monitor). `web/examples/serial.c` is the example: it shows what came and what it sent, MENU sends a line, and it
 says `NO FEATURE` on a system without the table, else `NO SESSION` when the link is programming's or refused.
 
-The storage feature is an app's **own 256 bytes**, kept in the external flash (the owner's option E, `docs/APP-API-DECISIONS.md`).
+The storage feature keeps an app's own record in external flash. Revision 1 guarantees **256 bytes**;
+revision 2 adds `capacity()` and permits up to **4076 bytes** in the same allocation.
 It is `SYS_FEATURE_STORE`: `load(key, buf, len)` and `save(key, buf, len)`, both returning the bytes read or written (0:
 nothing there, or refused). `key` is the app's own tag for the bytes, so an app that changes its layout can start again.
 Only an app of the external flash has the two 4 KB sectors after its image; one built into the system gets 0 from both.
@@ -478,6 +479,21 @@ before it; a sequence number and a CRC pick the newest, and at most one save hap
 (opening the app again does not buy another, and one app's save does not spend another's). Nothing is saved while the app is in the background, and taking the app off the shelf erases its
 sectors with the rest of it. A system without the table answers NULL and the app runs without storage: `web/examples/keys.c`
 shows the count it keeps, or `NO STORE`.
+
+For compatibility, request `SYS_FEATURE_STORE` revision **1**, check that `size` covers
+`save`, then use 256 bytes unless `rev >= 2` and `size` covers `capacity`. Call
+`capacity()` only in that case. It returns zero outside the owning foreground app
+or when that app has no storage sectors. `APPDATA_MAX` stays 256 for existing source
+code; the larger limit is `APPDATA_CAPACITY`. Existing compiled apps keep the same
+load/save member offsets. A small load buffer receives only that many bytes.
+
+The 4076-byte limit leaves 20 bytes for the existing sector header. There is no new
+flash allocation or permanent RAM buffer. Calls are synchronous: save only changed
+data at a quiet point, and measure reception/control latency on hardware before
+frequent large saves. The five-second limit remains a ceiling, not a recommended
+save interval. Downgrading to revision 1 firmware makes records larger than 256
+bytes unreadable; reconnect to the data source or reset that app's saved data.
+The key identifies one record format, not a collection of separately stored keys.
 
 The pins feature is the **core's own table of free pins**, and it is short on purpose. Only **PC6** is measured free
 (the receive-audio wire may be soldered to it); every other pin — the power hold and switch, both PTTs, the external

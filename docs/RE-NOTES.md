@@ -1,5 +1,15 @@
 # Reverse-engineering notes (stock v0.27, `app.bin` at 0x01E00100)
 
+## App storage capacity (2026-12-16)
+
+Storage revision 2 exposes the usable 4076 bytes in each existing 4 KB data
+sector. The 20-byte header and two-copy recovery format are unchanged. The
+implementation keeps its small CRC read buffer and adds no permanent RAM.
+Host checks cover full records across restart, legacy records, old table callers,
+buffer limits and interrupted header/payload writes. Hardware save latency and
+reception/control behavior still require measurement.
+
+
 Addresses are from `tools/disasm.py` output for stock firmware `stock-nrf-v0.27-hw1.7.ufw`.
 
 ## RF chip: Beken BK4819 (same family as the UV-K5)

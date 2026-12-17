@@ -783,6 +783,14 @@ acquisition still need hardware validation, as does NRFB reception.
 Full `make check` passed on Linux. The earlier native macOS run stopped at Clang's ELF section
 error in `appdata.c`. No update/core, storage layout, channel ABI or font asset changes.
 
+## Larger app storage records
+
+- [ ] Save and reload a 4076-byte record after power-off on NRF and NRFB.
+- [ ] Measure 256-byte versus 4076-byte save latency while idle and receiving.
+- [ ] Check audio continuity, keypad response and Bluetooth during a large save.
+- [ ] Check the previous full record survives an interrupted replacement.
+- [ ] Open an existing app using revision 1 storage and confirm its saved settings.
+
 ## Tones while transmitting (issue 96)
 
 The sound heard locally now comes from the MCU's DAC, as the key beeps do, and the tone mode no longer restarts the
