@@ -53,7 +53,7 @@ _Static_assert(sizeof(void *) != 4 || (sizeof(PerfFeature_t) == 12 && offsetof(P
                "PerfFeature_t changed: an app built against the old one reads it wrong");
 _Static_assert(sizeof(void *) != 4 || (sizeof(RfFeature_t) == 40 && offsetof(RfFeature_t, size) == 0 && offsetof(RfFeature_t, rev) == 2 && offsetof(RfFeature_t, request) == 4 && offsetof(RfFeature_t, prepare) == 8 && offsetof(RfFeature_t, key) == 12 && offsetof(RfFeature_t, release) == 16 && offsetof(RfFeature_t, session) == 20 && offsetof(RfFeature_t, overlay) == 24 && offsetof(RfFeature_t, sidetone) == 28 && offsetof(RfFeature_t, cancel) == 32 && offsetof(RfFeature_t, why) == 36),
                "RfFeature_t changed: an app built against the old one reads it wrong");
-_Static_assert(sizeof(void *) != 4 || (sizeof(StorageFeature_t) == 12 && offsetof(StorageFeature_t, size) == 0 && offsetof(StorageFeature_t, rev) == 2 && offsetof(StorageFeature_t, load) == 4 && offsetof(StorageFeature_t, save) == 8),
+_Static_assert(sizeof(void *) != 4 || (sizeof(StorageFeature_t) == 16 && offsetof(StorageFeature_t, size) == 0 && offsetof(StorageFeature_t, rev) == 2 && offsetof(StorageFeature_t, load) == 4 && offsetof(StorageFeature_t, save) == 8 && offsetof(StorageFeature_t, capacity) == 12),
                "StorageFeature_t changed: an app built against the old one reads it wrong");
 _Static_assert(sizeof(void *) != 4 || (sizeof(LightFeature_t) == 20 && offsetof(LightFeature_t, size) == 0 && offsetof(LightFeature_t, rev) == 2 && offsetof(LightFeature_t, flashlight) == 4 && offsetof(LightFeature_t, backlight) == 8 && offsetof(LightFeature_t, led) == 12 && offsetof(LightFeature_t, level) == 16),
                "LightFeature_t changed: an app built against the old one reads it wrong");

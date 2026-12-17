@@ -1,5 +1,17 @@
 # App API: owner decisions and open blockers
 
+## Storage capacity extension (proposed)
+
+Revision 2 of `StorageFeature_t` appends `capacity()` without moving `load` or
+`save`. The existing two 4 KB sectors can each hold a 4076-byte payload and the
+20-byte header. No new allocation or permanent RAM is needed. Revision 1 callers
+and existing 256-byte records remain supported. CRC validation, alternating
+copies, foreground ownership and the per-app five-second write limit remain.
+This extends the settings-only decision below for compact offline datasets.
+Saves remain synchronous; hardware latency and audio acceptance are pending.
+See [the app API](MAKE-APPS.md) for discovery and downgrade behavior.
+
+
 The app interface is being turned from "held by discipline" into "held by checks" (see `CLAUDE.md`/`AGENTS.md`,
 `docs/MAKE-APPS.md`, and the goal file the work follows). Most of it is mechanical. These are the places where a
 decision is the owner's, not the code's. Sections 1-5 keep the options; section 10 records the owner's decisions. Until

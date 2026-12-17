@@ -79,12 +79,13 @@ static const RfFeature_t RF_FEATURE = {
 	.why = RF_Why,
 };
 
-/* An app's own 256 bytes in the external flash (app/appdata.c): only an app of the shelf has them. */
+/* An app's own persistent record in the external flash (app/appdata.c): only an app of the shelf has them. */
 static const StorageFeature_t STORE_FEATURE = {
 	.size = sizeof(StorageFeature_t),
 	.rev = APPDATA_FEATURE_REV,
 	.load = APP_Load,
 	.save = APP_Save,
+	.capacity = APP_Capacity,
 };
 
 /* The flashlight, the LCD backlight and the two LEDs (app/light.c). Always in the build: the core resets them when

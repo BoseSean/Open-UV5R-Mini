@@ -19,7 +19,7 @@
 #define MOD_DEF_PTT_STAYS 21u
 #define SHELF_MAX     64            /* 32 until 1.0.18 */
 #define SHELF_SECTORS 255u              /* for apps */
-#define SHELF_DATA    2u                /* sectors after the image: the app's own 256 bytes (app/appdata.h) */
+#define SHELF_DATA    2u                /* sectors after the image: the app's own persistent record (app/appdata.h) */
 #define SHELF_MAGIC   0x31504158u       /* "XAP1" */
 
 typedef struct {

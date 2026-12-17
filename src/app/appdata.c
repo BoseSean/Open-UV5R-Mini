@@ -22,6 +22,7 @@ typedef struct {
 } DataHead_t;
 
 _Static_assert(sizeof(DataHead_t) == DATA_HEAD, "the record's head changed");
+_Static_assert(APPDATA_CAPACITY + DATA_HEAD == 4096u, "app data must fit one sector");
 
 enum { F_OPEN = 1u, F_FG = 2u, F_HAVE = 4u };
 
@@ -66,7 +67,7 @@ static bool valid(unsigned i, DataHead_t *h)
 	if (!(s_data.flags & F_HAVE))
 		return false;
 	EXTFLASH_Read(at, (uint8_t *)h, sizeof *h);
-	return h->magic == DATA_MAGIC && h->seq && h->len && h->len <= APPDATA_MAX && h->crc == crc_of(at, h->len);
+	return h->magic == DATA_MAGIC && h->seq && h->len && h->len <= APPDATA_CAPACITY && h->crc == crc_of(at, h->len);
 }
 
 /* 0 or 1: the newest valid record; -1: neither */
@@ -116,6 +117,12 @@ void APPDATA_Foreground(bool fg)
 		s_data.flags &= (uint8_t)~F_FG;   /* whose tick it is: not the storage's (those are the owner's, APPDATA_Reset) */
 }
 
+uint32_t APP_Capacity(void)
+{
+	return (s_data.flags & (F_OPEN | F_FG | F_HAVE)) == (F_OPEN | F_FG | F_HAVE)
+	       ? APPDATA_CAPACITY : 0;
+}
+
 uint32_t APP_Load(uint32_t key, void *buf, uint32_t len)
 {
 	DataHead_t a, b;
@@ -151,7 +158,7 @@ uint32_t APP_Save(uint32_t key, const void *buf, uint32_t len)
 	uint32_t *ent = 0, *spare = 0;
 
 	if ((s_data.flags & (F_OPEN | F_FG)) != (F_OPEN | F_FG) || !(s_data.flags & F_HAVE) || !buf || !len
-	    || len > APPDATA_MAX)
+	    || len > APPDATA_CAPACITY)
 		return 0;
 	for (unsigned i = 0; i < SAVE_SLOTS; i++) {
 		uint32_t v = s_data.save_at[i];
