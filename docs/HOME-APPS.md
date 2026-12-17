@@ -1,6 +1,6 @@
 # Launchers and widgets
 
-Launchers are built and tested in the emulator, not on a radio. Widgets are a design only.
+Launchers are built. The first one, SIMPLE HOME, has been tried on one radio by one person (squelch, key lock, theme colors and the short menu; typing a frequency in VFO mode was not yet). Widgets are a design only.
 
 Apps should be able to change the home screen, as on a phone:
 
@@ -41,13 +41,26 @@ SIMPLE HOME, in the apps repository, is the first launcher.
 
 The system asks the `SET AS HOME?` question, not the app. An app cannot make itself the home app.
 
+### What the menu feature gives an app
+
+`SYS_FEATURE_MENU` (`app/menu.h`, revision 1):
+
+| Member | What it does |
+| --- | --- |
+| `sections`, `row`, `get`, `option`, `put` | the web page's settings, listed by name and written the same way. REGION, TX LOCK and HOME APP are refused |
+| `scan`, `scanning` | the main screen's scan on the selected side: 1 up, -1 down, 0 stop; 0, 1 or 2 (stopped on a signal) |
+| `is_home` | the open app is the home app |
+| `keylock` | the key lock, as `*` held does it (the padlock shows in the top bar) |
+| `monitor` | the squelch open while the key just pressed stays down. SIMPLE HOME uses it for `=`, with no hold time |
+
 ### What the app does
 
 A launcher is an ordinary app with one new declaration, for example `#define APP_HOME 1`. It draws the screen and
 handles the keys. For PTT it uses `USER_APP_FULL` with `ptt_stays`, as the signal meter does.
 
-A launcher has only what it is built with. Dual watch, the A and B view, typing a frequency and the key shortcuts of
-the normal home screen do not come with it.
+A launcher has only what it is built with. Dual watch, the A and B view and the key shortcuts of the normal home screen do
+not come with it. SIMPLE HOME types a frequency itself in VFO mode (`APP_TuneFreq`): the MHz, `*` for the point, then the
+decimals, set at eight digits, on MENU or after a pause.
 
 A launcher is unloaded while another app is open and starts again afterward. What it wants to keep, it saves with the
 storage feature.

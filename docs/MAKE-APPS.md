@@ -262,7 +262,7 @@ round those checks, so don't. You are the one who is on the air.
 
 `SYS_Feature` gives one of these tables, or 0 where the system has not got it: check it, and let the app run without it.
 Each member is called through the pointer, as the examples do. The tables are in `app/input.h`, `app/serial.h`,
-`app/io.h` (IO and PERF), `app/rf.h` (RF), `app/appdata.h` (store), `app/light.h` (lights), `app/zone.h` (zones) and `ui/theme.h` (theme); `app/userapp.h` includes
+`app/io.h` (IO and PERF), `app/rf.h` (RF), `app/appdata.h` (store), `app/light.h` (lights), `app/zone.h` (zones), `ui/theme.h` (theme) and `app/menu.h` (menu); `app/userapp.h` includes
 all but `app/rf.h`, which an **APP_RF** app includes itself. The examples assume these, each 0 on a system without the table:
 
 ```c
@@ -280,6 +280,7 @@ const LaunchFeature_t  *launch = (const LaunchFeature_t *)SYS_Feature(SYS_FEATUR
 const MemoryFeature_t  *mem   = (const MemoryFeature_t *)SYS_Feature(SYS_FEATURE_MEMORY, MEMORY_FEATURE_REV);
 const ZoneFeature_t    *zone  = (const ZoneFeature_t *)SYS_Feature(SYS_FEATURE_ZONE, ZONE_FEATURE_REV);
 const ThemeFeature_t   *theme = (const ThemeFeature_t *)SYS_Feature(SYS_FEATURE_THEME, THEME_FEATURE_REV);
+const MenuFeature_t    *menu  = (const MenuFeature_t *)SYS_Feature(SYS_FEATURE_MENU, MENU_FEATURE_REV);
 ```
 
 The full behaviour of a table is under [Features an app can do without](#features-an-app-can-do-without).
@@ -323,6 +324,15 @@ The full behaviour of a table is under [Features an app can do without](#feature
 | `theme` | `get` | the color of one role, `THEME_BG` to `THEME_WARN`, in the order of the `COLOR_*` macros; 0 for a role that is not there | `uint16_t bg = theme->get(THEME_BG);` |
 | `theme` | `set` | all ten colors (`THEME_COUNT`) in `THEME_*` order; false, and nothing changed, when the count is not 10 or a color would be unreadable on `THEME_BG` | `uint16_t c[THEME_COUNT] = { COLOR_BG, COLOR_BAR, COLOR_TEXT, COLOR_DIM, COLOR_FAINT, COLOR_ACCENT, COLOR_INFO, COLOR_RX, COLOR_TX, COLOR_WARN }; theme->set(c, THEME_COUNT);` |
 | `theme` | `reset` | the defaults, written over the record | `theme->reset();` |
+| `menu` | `sections`, `row` | the settings, as the web page's settings tab lists them: the number of sections, and the id of the r-th setting of a section (-1 after the last) | `int id = menu->row(0, 0);` |
+| `menu` | `get` | one setting as a `SetRow_t`: `name`, `value`, `kind` (`SETK_LIST`, `SETK_TEXT`, `SETK_NUM`, `SETK_DEC`, `SETK_STEP`), `a`, `b`; false if this radio has no such setting | `SetRow_t r; if (menu->get(id, &r)) ...` |
+| `menu` | `option` | the k-th choice of a list setting, in `b` (24 bytes) | `char b[24]; menu->option(id, 2, b);` |
+| `menu` | `put` | writes a setting: a list setting takes its number as text, `SETK_STEP` takes `"+"` or `"-"`. 0, or the reason it was refused. REGION, TX LOCK and HOME APP are always refused | `menu->put(id, "3");` |
+| `menu` | `scan` | the main screen's scan on the selected side: 1 up, -1 down, 0 stop. It ends when the app closes | `menu->scan(1);` |
+| `menu` | `scanning` | 0 not scanning, 1 scanning, 2 stopped on a signal | `if (menu->scanning()) ...` |
+| `menu` | `is_home` | true when the open app is the home app | `bool home = menu->is_home();` |
+| `menu` | `keylock` | the key lock: 1 lock, 0 unlock, -1 only read; gives whether it is on | `menu->keylock(1);` |
+| `menu` | `monitor` | the squelch open for as long as the key just pressed stays down. Call it from the key handler | `if (k == KEY_EQUALS) menu->monitor();` |
 
 ## The interface, and what a system promises
 
@@ -589,6 +599,27 @@ and writes them.
 The colors and the two font slots are kept in the radio's external flash and survive a restart. An app that was built into the system, or
 installed from the page, keeps the colors it was written with: its own `COLOR_*` are the defaults, not the radio's.
 Holding EXIT at power-on starts with the defaults and leaves the record alone.
+
+### The home screen, and the settings
+
+`SYS_FEATURE_MENU` (`MenuFeature_t`, `app/menu.h`). It lets an app be the radio's home screen, as a launcher is on a
+phone, and gives it the settings and the scan to build a short menu of its own. SIMPLE HOME, in the apps repository,
+is the example (`simplehome/simplehome.c`). [docs/HOME-APPS.md](HOME-APPS.md) has the design.
+
+- **Becoming the home app.** `#define APP_HOME 1` in the source marks the app. When it is opened and is not the home app,
+  the system asks `SET AS HOME?`; MENU says yes and EXIT no. The app cannot set itself. MENU, SYSTEM, `HOME APP` changes
+  it later, or goes back to `NORMAL`.
+- **As the home screen.** It opens at power-on, and closing another app returns to it. If it returns `APPS_EXIT`,
+  the radio's menu opens, and leaving the menu returns to the app. If the app is deleted or needs a newer system, the
+  normal screen is back. `EXIT` held at power-on starts the normal screen for that run, whatever the app does.
+- **The settings.** A setting is found by its name: walk `sections()` and `row(sec, r)`, read each with `get(id, &row)`,
+  and keep the ids of the names the app wants. The ids do not change between versions. `put` is the same write the web
+  page's settings tab does, so a value is checked and saved the same way.
+- **Keys.** The home screen has no dual watch, A and B view or key shortcuts of its own: it has what the app draws and
+  handles. PTT works as in other apps (`USER_APP_FULL` with `ptt_stays`). The key lock and the held `*` stay the system's:
+  `keylock(1)` locks, the held `*` unlocks, and the padlock shows in the top bar.
+- **Colors.** An installed app keeps its own `COLOR_*`; to follow the theme, read `theme->get(role)` at each redraw.
+- **Check for the table.** An older system answers 0 for `SYS_FEATURE_MENU`: the app should still run, with fewer rows.
 
 ### What happens when an app goes
 

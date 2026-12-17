@@ -68,6 +68,13 @@ await r.key('EXIT'); await r.wait(400);
 const at = await freq(); await r.wait(600);
 check(await freq() === at, 'a key stops it: ' + at);
 await on(r, 'still the home app', 'app SIMPLE_HOME');
+for (const k of ['1', '4', '6', '5', '2']) await r.key(k);   // a frequency in VFO mode: MENU sets it
+await r.key('MENU'); await r.wait(400);
+check(Math.abs(await freq() - 146.52) < 0.0005, 'typed 146.52 sets the VFO: ' + await freq());
+for (const k of ['4', '3', '5', '*', '7', '5', '0']) await r.key(k);   // 435.750 with a pause
+await r.wait(2200);
+check(Math.abs(await freq() - 435.75) < 0.0005, 'a pause after three decimals sets it: ' + await freq());
+await on(r, 'still the home app after typing', 'app SIMPLE_HOME');
 // what it lists, chosen with V/M: SCAN taken out, and kept
 await r.key('MENU'); await r.key('VM'); await r.key('UP'); await r.key('UP'); await r.key('MENU'); await r.key('EXIT');   // UP twice: SCAN
 await r.wait(400);
