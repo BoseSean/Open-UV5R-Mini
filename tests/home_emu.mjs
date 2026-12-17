@@ -51,6 +51,8 @@ await on(r, 'yes keeps it open', 'app SIMPLE_HOME');
 check((await r.row('HOME APP')).value === 'SIMPLE HOME', 'it is the home app');
 await r.key('EXIT');
 await on(r, 'EXIT stays on the home app', 'app SIMPLE_HOME');
+await r.key('EQ', 400);                                // the monitor: down and up
+await on(r, '= held and let go: still the home app', 'app SIMPLE_HOME');
 
 // its own menu: VOLUME, SQUELCH, RX TONE, TX TONE, TX POWER, AUTO LOCK, SCAN, LOCK KEYS (issue 58)
 const value = async name => (await r.row(name)).value;

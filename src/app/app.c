@@ -2478,6 +2478,15 @@ void APP_Scan(int dir)
 int  APP_Scanning(void) { return !SCAN_Active() ? 0 : SCAN_Holding() ? 2 : 1; }
 bool APP_IsHome(void) { return home_open(); }
 
+/* The squelch held open while the key just pressed stays down (eq_tick ends it at the let-go): an app's MONITOR key */
+void APP_Monitor(void)
+{
+	if (s_key_held != KEY_INVALID && RADIO_State() != RADIO_TX) {
+		s_mon_held = s_key_held;
+		RADIO_Monitor(true);
+	}
+}
+
 /* The key lock, for the * hold and for an app (app/menu.h): SET 0 or 1 sets it, -1 only reads. -> the state */
 int APP_KeyLock(int set)
 {

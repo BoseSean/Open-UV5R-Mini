@@ -35,6 +35,8 @@ typedef struct {
 	/* The key lock (* held does the same): 1 lock, 0 unlock, -1 only read. -> whether it is on. While it is, only
 	 * PTT and * held reach anything. */
 	int         (*keylock)(int set);
+	/* The squelch open for as long as the key that was just pressed stays down. Call it from the key handler. */
+	void        (*monitor)(void);
 } MenuFeature_t;
 
 const char *APP_MenuPut(int id, const char *v);
@@ -42,5 +44,6 @@ void        APP_Scan(int dir);
 int         APP_Scanning(void);
 bool        APP_IsHome(void);
 int         APP_KeyLock(int set);
+void        APP_Monitor(void);
 
 #endif

@@ -139,6 +139,7 @@ static const MenuFeature_t MENU_FEATURE = {
 	.scanning = APP_Scanning,
 	.is_home = APP_IsHome,
 	.keylock = APP_KeyLock,
+	.monitor = APP_Monitor,
 };
 #endif
 

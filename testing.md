@@ -605,6 +605,7 @@ Needs a zone table in the radio (MM9PDY's MMZ1 format, written over the programm
 - [ ] The key lock (* held, or LOCK KEYS): a padlock in the top bar of any app, gone again on unlock
 - [ ] EXIT held at power-on gives the normal screen; removing the app does too; HOME APP NORMAL switches it off
 - [ ] PTT and receive on the home app, and a signal while it is open
+- [ ] = on the home app is the monitor: the squelch opens at once while it is down and closes when it is let go
 
 ## Scan keys and range
 
