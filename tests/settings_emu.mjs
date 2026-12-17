@@ -6,8 +6,9 @@ import { createInterface } from 'node:readline';
 import { LineLink, Picture } from '../web/lib/remote.js';
 import { readConf, readSection, readOptions, putSetting, readBoot, writeBoot } from '../web/lib/settings.js';
 import { buildExtra, extImage } from './userbuild.mjs';
+import { PYTHON, ISA } from './python.mjs';
 
-const p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve',
+const p = spawn(PYTHON, ['emu/boot_chain.py', '--isa', ISA, '--serve',
   // APRS is an app of the apps repo since 1.0.18: installed on the external flash here, or not with --no-aprs
   ...(process.argv.includes('--no-aprs') ? [] : ['--ext', extImage([await buildExtra('aprs')], 'build/tmp/set_ext.bin')])], { stdio: ['pipe', 'pipe', 'inherit'] });
 let outside = 0, bad = 0;

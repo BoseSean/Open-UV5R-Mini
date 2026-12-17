@@ -17,10 +17,11 @@ open(stub, 'w').write('#include "dmr.h"\n#include <string.h>\nuint8_t gV[8192][9
                       'void DMR_Voice(unsigned t, const uint8_t b[9]) { if (nV < 8192) { memcpy(gV[nV], b, 9); gVt[nV] = gDmr.t[t].slot; } nV++; }\n')
 env = dict(os.environ, PATH=os.environ['PATH'] + os.pathsep + r'C:\msys64\mingw64\bin')
 mbe = [os.path.join(D, f) for f in ('dmrrx.c', 'dmrdata.c', 'avoice.c', 'mbe_mbelib.c', 'mbe_ambe3600x2450.c', 'mbe_ecc.c')]
-subprocess.run(['gcc', '-std=gnu11', '-O2', '-w', '-shared', '-I', D, '-o', dll, stub] + mbe, check=True, env=env)
+subprocess.run(['gcc', '-std=gnu11', '-O2', '-w', '-shared', '-fPIC', '-I', D, '-o', dll, stub] + mbe, check=True, env=env)
 for f in ('dmrrx', 'dmrdata'):
     subprocess.run(['gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-c', '-I', D, '-o', os.path.join(OUT, f + '.o'), os.path.join(D, f + '.c')], check=True, env=env)
-os.add_dll_directory('C:/msys64/mingw64/bin')
+if os.name == 'nt' and os.path.isdir('C:/msys64/mingw64/bin'):
+    os.add_dll_directory('C:/msys64/mingw64/bin')
 L = ctypes.CDLL(dll)
 
 

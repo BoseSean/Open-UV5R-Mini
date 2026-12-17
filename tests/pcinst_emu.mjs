@@ -6,6 +6,7 @@ import { createInterface } from 'node:readline';
 import { mkdirSync } from 'node:fs';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection } from '../web/lib/settings.js';
+import { PYTHON, ISA } from './python.mjs';
 
 let bad = 0, menu = '';
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
@@ -15,7 +16,7 @@ mkdirSync('build/tmp', { recursive: true });
 class Emu extends LineLink {
   constructor(...more) {
     super();
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', ...more], { stdio: ['pipe', 'pipe', 'inherit'] });
+    this.p = spawn(PYTHON, ['emu/boot_chain.py', '--isa', ISA, '--serve', ...more], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (l.startsWith('EXT WRITE OUTSIDE')) check(false, l);
       if (l.startsWith('#menu ')) menu = l.slice(6);

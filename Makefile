@@ -190,7 +190,12 @@ $(NRFB_TARGET).bin: $(BUILD)/image-nrfb.elf
 #   MM9PDY's to-stock patch        firmware/uv5rmini-fw-to-stock-nrf-v0.27-hw1.7-1.1.0.patch.json (adds the loader)
 # NRFB (make ufw-nrfb): firmware/stock-nrfb-v0.04-hw1.7.ufw and MM9PDY's NRFB to-stock patch 1.0.0 (his NRFB layout loader,
 # L1-v2), giving build/open-uv5r-mini-nrfb.ufw.
+# python.org's installer gives Windows a python and no python3; most Linux and macOS systems have only python3
+ifeq ($(OS),Windows_NT)
 PYTHON ?= python
+else
+PYTHON ?= python3
+endif
 STOCK_UFW ?= firmware/stock-nrf-v0.27-hw1.7.ufw
 TO_STOCK_PATCH ?= firmware/uv5rmini-fw-to-stock-nrf-v0.27-hw1.7-1.1.0.patch.json
 REF_UFW := build/stock-flashable-reference.ufw
@@ -286,9 +291,9 @@ check:
 	node tests/cps_host.mjs
 	node tests/fontpack_host.mjs
 	$(PYTHON) tests/fontpack_c_host.py
-	python tests/pin_host.py
-	python tests/analog_host.py
-	python tests/adc_host.py
+	$(PYTHON) tests/pin_host.py
+	$(PYTHON) tests/analog_host.py
+	$(PYTHON) tests/adc_host.py
 	$(PYTHON) tests/version_host.py
 	$(PYTHON) tests/scan_view_host.py
 	$(PYTHON) tests/ui_preview.py

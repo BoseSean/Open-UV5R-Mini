@@ -135,6 +135,7 @@ void BK4819_TxTonePair(uint16_t a, uint16_t b)
 }
 void BK4819_TxTonesOff(void) { tx_tones_on = 0; tx_w1 = tx_w2 = 0; }
 void BK4819_TxMonitor(bool on) { tx_mon = on; reg30 = on ? 0xC3FA : 0xC1FE; }
+void BK4819_TxToneMode(bool on) { reg30 = on ? 0xC3FA : 0xC1FE; }
 void SYSTEM_DelayMs(uint32_t ms) { delay_ms += ms; }
 static uint32_t raw_step = 50u;
 static bool     clock_frozen;

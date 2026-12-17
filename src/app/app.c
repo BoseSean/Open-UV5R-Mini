@@ -187,26 +187,40 @@ static bool     s_eot;         /* the down code is being sent after PTT was let 
 /* PTT-ID: the up (bit 0) or down (bit 1) code if the channel (in VFO mode setting 0x0B) and the ANI block both ask
  * for it (stock 0x01E507B0 / 0x01E508C2: channel byte 13 bit, then the ANI byte 6 bit). Stock does something else when the channel asks and
  * the ANI byte doesn't (a group call path, not followed here). */
+/* Which codes a transmission on this side sends: bit 0 the up code, bit 1 the down code. Stock (sub_01E3F9D0) takes a
+ * channel's own PTT-ID in channel mode and the menu's only in VFO mode, so the menu setting did nothing on a channel
+ * whose PTT-ID was left OFF (every channel of a CPS-written list). Here the menu's applies everywhere, and a channel
+ * can add to it. A code needs the ANI block's bit too, and the code itself. */
+static uint8_t ptt_id_bits(const Vfo_t *vf, bool mr)
+{
+	uint8_t mode = (uint8_t)(((mr ? vf->ptt_id : 0u) | gStock.raw[SET_PTT_ID]) & gStock.ani[6] & 3u);
+
+	if (gStock.up_code[0] > 15u)
+		mode &= (uint8_t)~1u;
+	if (gStock.down_code[0] > 15u)
+		mode &= (uint8_t)~2u;
+	return mode;
+}
+
 static bool ptt_id_start(uint8_t bit)
 {
 	const uint8_t *codes = bit == 1 ? gStock.up_code : gStock.down_code;
 
-	uint8_t mode = s_mr ? gVfo.ptt_id : gStock.raw[SET_PTT_ID];   /* stock sub_01E3F9D0 */
-
-	if (!(mode & bit) || !(gStock.ani[6] & bit))
+	if (!(ptt_id_bits(&gVfo, s_mr) & bit))
 		return false;
 	return DTMFSEQ_Start(codes, bit == 1 ? DTMFSEQ_WaitMs(gStock.raw[0x0C]) : 0, DTMFSEQ_TimeMs(gStock.ani[7]),
 	                     DTMFSEQ_TimeMs(gStock.ani[8]));
 }
 
-/* transmit end, the stock order: roger, tail tone, then 400 ms more (sub_01E4DCC2) */
+/* transmit end, the stock order: roger, tail tone, then 400 ms more (sub_01E4DCC2). The roger plays on radio.c's
+ * tick and starts the tail tone itself when it ends; the transmission lasts the roger's time longer. */
 static void tx_release(void)
 {
-	if (gStock.raw[SET_ROGER])
-		RADIO_Roger();
-	if (gStock.raw[SET_STE])
+	bool roger = gStock.raw[SET_ROGER] && RADIO_Roger(gStock.raw[SET_STE] != 0);
+
+	if (!roger && gStock.raw[SET_STE])
 		RADIO_TxTail();
-	s_tail_ms = RADIO_TX_TAIL_MS;
+	s_tail_ms = (uint16_t)(RADIO_TX_TAIL_MS + (roger ? 2u * RADIO_ROGER_NOTE_MS : 0u));
 }
 
 static void ptt_id_tick(void)
@@ -4484,6 +4498,7 @@ void APP_Init(void)
 	APPDATA_Init();             /* nor a stale record owner (app/appdata.c) */
 	SERIALGUARD_Reset();        /* no cable session at power-on (app/serialguard.c) */
 #if APP_FM_ENABLE
+	gRadioToneHook = FMRX_Tone2; /* sent tones heard locally on the DAC too (issue 96: the BK4819's monitor gave a pop) */
 	gRadioBeepHook = FMRX_Beep;  /* key beeps on the MCU's DAC, as stock; not the BK4819 (it blipped on the air) */
 #endif
 	BK4819_Init();
@@ -5612,10 +5627,22 @@ void APP_Tick(void)
 #endif
 			IO_Amp(0xFF, false);
 			BACKLIGHT_FadeOut();         /* the screen dims out, then the power goes */
+			uint8_t back = 0;
 			while (BACKLIGHT_Fading()) {
 				SYSTEM_DelayMs(10);
 				SYSTEM_WatchdogClear();
 				BACKLIGHT_Refresh(10);
+				/* switched on again while it dims (Sean, 2026-12-17): restart now, don't wait for the fade. The power
+				 * latch is still held, so the chip's own restart (as updater.c's) is a power-on. Two reads in a row, so that
+				 * contact bounce is not taken for it. */
+				back = POWER_SWITCH_OFF() ? 0u : (uint8_t)(back + 1u);
+				if (back >= 2u) {
+					CRASH_CleanOff();
+					IRQ_GlobalOff();
+					P33_Write(0xA0u, 0x10u);
+					for (;;)
+						;
+				}
 			}
 			CRASH_CleanOff();            /* switched off: not a crash */
 			BOARD_PowerOff();
@@ -5927,7 +5954,7 @@ void APP_Tick(void)
 				RADIO_TxTone((uint8_t)d, gStock.raw[SET_DTMF_MON] & 1u);
 			k = KEY_INVALID;
 		} else {
-			if (RADIO_TxToneOn())
+			if (tone_key != KEY_INVALID && RADIO_TxToneOn())   /* only the tone a key started: not the roger */
 				RADIO_TxToneOff();
 			if (KEY_Digit(k) >= 0 || k == KEY_STAR || k == KEY_HASH || k == KEY_EQUALS)
 				k = KEY_INVALID;           /* its let-go event: the tone was its job */
