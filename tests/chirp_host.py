@@ -33,7 +33,7 @@ def build(link):
     os.makedirs(out, exist_ok=True)
     dll = os.path.join(out, 'chirp_host_' + link.replace('-', '_') + ('.dll' if os.name == 'nt' else '.so'))
     src = os.path.join(ROOT, 'src')
-    subprocess.run(['gcc', '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror', '-shared', '-fPIC',
+    subprocess.run(['gcc', '-std=gnu11', '-O1', '-Wall', '-Wextra', '-Werror', '-shared', '-fPIC',
                     '-DPROGRAM_HOST_TEST', '-DCHANNELS_HOST_TEST', '-DSETTINGS_ENABLE_SAVE=1',
                     '-DPROGRAM_BT=%d' % bt, '-I', src,
                     os.path.join(ROOT, 'tests', 'chirp_host.c'), os.path.join(src, 'app', 'program.c'),

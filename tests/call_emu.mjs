@@ -6,10 +6,11 @@ import { createInterface } from 'node:readline';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
 import { buildExtra, extImage } from './userbuild.mjs';
+import { PYTHON, ISA } from './python.mjs';
 
 // TIMER and SPECTRUM are apps of the apps repo since 1.0.18: on the external flash here
 const EXT = extImage([await buildExtra('timer'), await buildExtra('spectrum')], 'build/tmp/call_ext.bin');
-const p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--ext', EXT], { stdio: ['pipe', 'pipe', 'inherit'] });
+const p = spawn(PYTHON, ['emu/boot_chain.py', '--isa', ISA, '--serve', '--ext', EXT], { stdio: ['pipe', 'pipe', 'inherit'] });
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
 let bars = [], call = '', text = '', timer = 0, strength = 0, gone = 0;

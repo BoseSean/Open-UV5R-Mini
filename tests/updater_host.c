@@ -4,9 +4,15 @@
  *   updater_host IMAGE FLASHOUT
  * IMAGE: firmware.bin, mapped where the radio has it (0x01E00100). Lines: "!up ..." as the cable sends them;
  * "KEY MENU" / "KEY EXIT" a press on the radio, "FAKE MENU" one over the link (no key is down), "TICK n" n ms of the
- * main loop, "BATT n", "QUIT" (the flash is written to FLASHOUT, 1 MB raw). */
+ * main loop, "BATT n", "QUIT" (the flash is written to FLASHOUT, 1 MB raw).
+ * It needs memory at the radio's addresses: Windows and Linux give it; macOS keeps the first 4 GB of a 64-bit program
+ * unmapped. */
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#else
+#include <sys/mman.h>
+#endif
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -125,14 +131,25 @@ static void ticks(int n)
 	}
 }
 
+/* n bytes of memory at address a, or NULL (the caller checks it got a) */
+static void *map_at(uintptr_t a, size_t n)
+{
+#ifdef _WIN32
+	return VirtualAlloc((void *)a, n, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+#else
+	void *p = mmap((void *)a, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+	return p == MAP_FAILED ? NULL : p;
+#endif
+}
+
 int main(int c, char **v)
 {
 	static char l[400];
-	xip = VirtualAlloc((void *)(uintptr_t)MAP_XIP, 0x80000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-	uint8_t *ram = VirtualAlloc((void *)(uintptr_t)0x20000u, 0x10000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+	xip = map_at(MAP_XIP, 0x80000);
+	uint8_t *ram = map_at(0x20000u, 0x10000);
 	FILE *f;
 
-	if (c != 3 || !xip || xip != (void *)(uintptr_t)MAP_XIP || !ram) {
+	if (c != 3 || !xip || xip != (void *)(uintptr_t)MAP_XIP || ram != (void *)(uintptr_t)0x20000u) {
 		printf("no memory at the radio's addresses\n");
 		return 3;
 	}
