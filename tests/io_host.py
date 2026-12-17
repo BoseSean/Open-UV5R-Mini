@@ -75,12 +75,13 @@ def main():
         'analog_read analog_stop',
         'table SYS_FEATURE_PERF 4 1 2 12 size rev set level',
         'table SYS_FEATURE_RF 5 3 9 40 size rev request prepare key release session overlay sidetone cancel why',
-        'table SYS_FEATURE_STORE 6 1 2 12 size rev load save',
-        'table SYS_FEATURE_LIGHT 7 1 3 16 size rev flashlight backlight led',
+        'table SYS_FEATURE_STORE 6 2 3 16 size rev load save capacity',
+        'table SYS_FEATURE_LIGHT 7 2 4 20 size rev flashlight backlight led level',
         'table SYS_FEATURE_LAUNCH 8 1 2 12 size rev open read',
         'table SYS_FEATURE_MEMORY 9 1 2 12 size rev save remove',
         'table SYS_FEATURE_ZONE 10 1 2 12 size rev get set',
         'table SYS_FEATURE_THEME 11 3 8 36 size rev get set reset font_get font_set font_info sysfont_get sysfont_set',
+        'table SYS_FEATURE_MENU 12 1 11 48 size rev sections row get option put scan scanning is_home keylock monitor open',
     ], 'api.baseline: every table is recorded, with every field in order')
     ok('sizeof(IoFeature_t) == 32' in read('src', 'module', 'abi.h'),
        'abi.h: the layout an app reads is pinned at build time')
