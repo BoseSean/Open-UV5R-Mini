@@ -6,7 +6,7 @@
 #define APP_VERSION_H
 
 #define FW_NAME    "OPEN UV5R MINI"
-#define FW_VERSION "1.0.25"
+#define FW_VERSION "1.0.26"
 #include "variant.h"
 #define FW_TARGET  (gVariant.target)     /* the only kind of radio this build is for (AGENTS.md rule 4) */
 
