@@ -5612,10 +5612,22 @@ void APP_Tick(void)
 #endif
 			IO_Amp(0xFF, false);
 			BACKLIGHT_FadeOut();         /* the screen dims out, then the power goes */
+			uint8_t back = 0;
 			while (BACKLIGHT_Fading()) {
 				SYSTEM_DelayMs(10);
 				SYSTEM_WatchdogClear();
 				BACKLIGHT_Refresh(10);
+				/* switched on again while it dims (Sean, 2026-12-17): restart now, don't wait for the fade. The power
+				 * latch is still held, so the chip's own restart (as updater.c's) is a power-on. Two reads in a row, so that
+				 * contact bounce is not taken for it. */
+				back = POWER_SWITCH_OFF() ? 0u : (uint8_t)(back + 1u);
+				if (back >= 2u) {
+					CRASH_CleanOff();
+					IRQ_GlobalOff();
+					P33_Write(0xA0u, 0x10u);
+					for (;;)
+						;
+				}
 			}
 			CRASH_CleanOff();            /* switched off: not a crash */
 			BOARD_PowerOff();

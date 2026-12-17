@@ -2,6 +2,7 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-17T18:00:00Z', text: 'Switched on again while dimming: restarts at once' },
   { at: '2026-12-17T03:00:00Z', text: 'HOME APP: an app can be the home screen' },
   { at: '2026-12-16T23:00:00Z', text: 'Scan: the whole range in VFO; UP/DOWN leave a stop' },
   { at: '2026-12-16T12:00:00Z', text: 'Apps can dim the screen, flashlight and green LED' },
