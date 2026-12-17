@@ -1,5 +1,15 @@
 # Reverse-engineering notes (stock v0.27, `app.bin` at 0x01E00100)
 
+## App storage capacity (2026-12-16)
+
+Storage revision 2 exposes the usable 4076 bytes in each existing 4 KB data
+sector. The 20-byte header and two-copy recovery format are unchanged. The
+implementation keeps its small CRC read buffer and adds no permanent RAM.
+Host checks cover full records across restart, legacy records, old table callers,
+buffer limits and interrupted header/payload writes. Hardware save latency and
+reception/control behavior still require measurement.
+
+
 Addresses are from `tools/disasm.py` output for stock firmware `stock-nrf-v0.27-hw1.7.ufw`.
 
 ## RF chip: Beken BK4819 (same family as the UV-K5)
@@ -1008,9 +1018,17 @@ LCD PB4 and PB5 (PB5 = pin 48, LCD chip select), power PB10 and PB11, PTT-B PA12
 | One tone frequency | `sub_01E40B52(f)` | `REG_71 = f x 1032444 / 10000`, f in 10 Hz; codes 17-20 = 100, 145, 175, 210 (bytes at `0x01E654A2`) |
 | Off | `0x01E5072C` | `REG_71/72 = 0`, `REG_24` bit 5 cleared, `REG_70 = 0`, back to TX mode 2, AF mute, amp source 4 off |
 | Heard locally | `sub_01E510A2`, setting `0x09` bit 0 | TX mode 4 (`REG_30 = 0xC3FA`, the mic out), `SetAF(241)` = `REG_47 = 0x6140`, `REG_48 = 0xB8A2` |
-| Roger beep | `sub_01E4DCC2`, setting `0x17` | the above with 1000 Hz then 850 Hz, 40 ms each |
+| Roger beep | `sub_01E4DCC2`, setting `0x17` | the above with 1000 Hz then 850 Hz, 40 ms each (ours: 100 ms each, see below) |
 | Tail elimination | `sub_01E4D7BA(1)` from `sub_01E4DCC2`, setting `0x14` | no tone or CTCSS: `REG_51 = (level \| 0x9000) & 0x907F`, `REG_07 = 1137` (55 Hz), `REG_52` bits 13-15 cleared; DCS: `REG_52` bit 15 set. Off: `REG_51 = 0` |
 | Transmit tail | `sub_01E4DCC2` sets a 16-bit count at `0x198C0+2797` to 40; the 10 ms tick (`0x01E55044`, inside the 2 ms timer's divide-by-5) counts it down and the main loop (`0x01E4FB9E`) keeps transmitting until 0 | 400 ms after PTT is let go, with or without the settings above |
+
+**Ours differs from stock in three ways (issue 96, 2026-12-15).** Two NRFB radios (V0.04, V0.05) gave a speaker pop
+and no tone for the roger and the sidetone. (1) The local sound is played on the MCU's DAC (`FMRX_Tone2`, the key
+beeps' path), not through the BK4819's AF output at the fixed `REG_48 = 0xB8A2`; the BK4819 monitor is only the
+fallback when the DAC is taken (FM radio) and for APRS. (2) The tone mode is `REG_30 = 0xC3FA` written straight over
+`0xC1FE` and back, as the UV-K5 open firmware's EnableTXLink does, not through `REG_30 = 0`, which stops the VCO and PA
+for a moment. (3) The roger plays on the 10 ms tick, 100 ms a note, instead of blocking 2 x 40 ms; the squelch tail
+starts after it. Emulator: `tests/tone_emu.mjs`; not yet heard on a radio.
 
 `sub_01E510A2(code)` is called only from the key handler during transmit (`0x01E5457E`): digits give their own code,
 four other keys give 12-15. `sub_01E400D6(n)` is the amp vote: odd n = a source on, even = off (9/10 = tones).
@@ -1042,7 +1060,8 @@ Timing: one counter at `0x198C0+5214` (`h[2607]`), decremented on every call of 
   `0x15`. While it isn't 0 the receive audio isn't switched on (`sub_01E4E2C0`, `0x01E50864`). Codeplug Studio counts
   it in 100 ms (decrement at `0x01E55140`).
 - VFO mode takes its PTT-ID from setting `0x0B` (0 off, 1 BOT, 2 EOT, 3 both); channel mode from channel byte 13
-  (`sub_01E3F9D0`, into `0x198C0+5905`).
+  (`sub_01E3F9D0`, into `0x198C0+5905`). Ours: the menu's setting `0x0B` in both modes, ORed with the channel's byte 13 in channel
+  mode, so the menu works on channels written with PTT-ID OFF.
 
 
 ### Keypad (checked on a radio, key test ROWS readout, 2026-11-21)

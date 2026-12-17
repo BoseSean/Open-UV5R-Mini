@@ -5,6 +5,8 @@ export const SYSTEM_NEWS = [
   { at: '2026-12-17T18:00:00Z', text: 'Switched on again while dimming: restarts at once' },
   { at: '2026-12-17T03:00:00Z', text: 'HOME APP: an app can be the home screen' },
   { at: '2026-12-16T23:30:00Z', text: 'The broadcast FM meter fills: the level is read as the negative value it is' },
+  { at: '2026-12-16T23:30:00Z', text: 'Roger, sidetone and PTT ID tones fixed' },
+  { at: '2026-12-16T23:01:00Z', text: 'Apps can keep larger offline datasets after restart' },
   { at: '2026-12-16T23:00:00Z', text: 'Scan: the whole range in VFO; UP/DOWN leave a stop' },
   { at: '2026-12-16T12:00:00Z', text: 'Apps can dim the screen, flashlight and green LED' },
   { at: '2026-12-16T11:00:00Z', text: 'Screen BRIGHTNESS setting' },

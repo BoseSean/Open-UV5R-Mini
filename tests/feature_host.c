@@ -32,6 +32,7 @@ void UART_Send(const uint8_t *data, uint32_t len) { (void)data; (void)len; }
 
 /* app/appdata.c's: this test asks what SYS_Feature hands out, not what the flash does (tests/appdata_host.py tests it) */
 static int s_loads, s_saves;
+uint32_t APP_Capacity(void) { return APPDATA_CAPACITY; }
 uint32_t APP_Load(uint32_t key, void *buf, uint32_t len) { (void)key; (void)buf; (void)len; s_loads++; return 0; }
 uint32_t APP_Save(uint32_t key, const void *buf, uint32_t len) { (void)key; (void)buf; (void)len; s_saves++; return 0; }
 
@@ -126,6 +127,16 @@ int main(void)
 	   "the storage feature, at its revision and size");
 	ok(st && st->load(1, 0, 0) == 0 && s_loads == 1, "the table's load is the system's APP_Load");
 	ok(st && st->save(1, 0, 0) == 0 && s_saves == 1, "and its save is the system's APP_Save");
+
+	ok(SYS_Feature(SYS_FEATURE_STORE, 1) == st, "revision 1 callers retain the same load/save prefix");
+	ok(SYS_Feature(SYS_FEATURE_STORE, 3) == 0, "unknown storage revision is refused");
+	ok(st && st->capacity() == 4076u, "revision 2 reports the usable record capacity");
+	/* An old compiled app reads exactly this prefix, without the new member. */
+	typedef struct { uint16_t size, rev; uint32_t (*load)(uint32_t, void *, uint32_t);
+	                 uint32_t (*save)(uint32_t, const void *, uint32_t); } StoreV1;
+	const StoreV1 *old = (const StoreV1 *)SYS_Feature(SYS_FEATURE_STORE, 1);
+	ok(old && old->load(1, 0, 0) == 0 && old->save(1, 0, 0) == 0 && s_loads == 2 && s_saves == 2,
+	   "old table layout still dispatches both functions");
 
 	/* the lights: on/off, and the LED pair, through the table */
 	ok(li && li->size == sizeof(LightFeature_t) && li->rev == LIGHT_FEATURE_REV,

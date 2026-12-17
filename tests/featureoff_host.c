@@ -26,6 +26,7 @@ void UART_Send(const uint8_t *data, uint32_t len) { (void)data; (void)len; }
 
 /* app/io.c's: this test asks what SYS_Feature hands out, not what the pins do (tests/io_host.py tests the broker) */
 /* app/appdata.c's: the storage feature is not this test's subject (tests/appdata_host.py tests it) */
+uint32_t APP_Capacity(void) { return APPDATA_CAPACITY; }
 uint32_t APP_Load(uint32_t key, void *buf, uint32_t len) { (void)key; (void)buf; (void)len; return 0; }
 uint32_t APP_Save(uint32_t key, const void *buf, uint32_t len) { (void)key; (void)buf; (void)len; return 0; }
 

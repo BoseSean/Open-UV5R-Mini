@@ -128,8 +128,15 @@ void         RADIO_TxToneOff(void);
 bool         RADIO_SendAfsk(const uint8_t *frame, unsigned len, unsigned pre_flags);   /* APRS, while transmitting */
 void         RADIO_TxToneSilence(void);        /* between the codes of a sequence (generator left on) */
 bool         RADIO_TxToneOn(void);
-/* Roger beep at the end of transmit (stock sub_01E4DCC2): 1000 Hz then 850 Hz, 40 ms each, mic out. Blocks 80 ms. */
-void         RADIO_Roger(void);
+/* Roger beep at the end of transmit (stock sub_01E4DCC2): 1000 Hz then 850 Hz, mic out, heard locally. It plays on
+ * RADIO_Tick for 2 x RADIO_ROGER_NOTE_MS; tail_after: then the squelch tail (RADIO_TxTail). False: not transmitting.
+ * RADIO_TxToneOff, RADIO_TxTone and RADIO_EndTx cut it short. */
+#define RADIO_ROGER_NOTE_MS 100u
+bool         RADIO_Roger(bool tail_after);
+bool         RADIO_RogerBusy(void);
+/* When set, it plays a sent tone locally (1 or 2 pitches; both 0 = silence, ms 0 = off) and returns true (the MCU's
+ * DAC, app.c); otherwise the BK4819's monitor does. */
+extern bool (*gRadioToneHook)(uint16_t hz1, uint16_t hz2, uint16_t ms);
 /* Squelch tail elimination (stock setting 0x14): the 55 Hz tail, or the DCS turn-off, until RADIO_EndTx. */
 void         RADIO_TxTail(void);
 /* Receive audio stays off for ms (stock "repeater tail clear", setting 0x15 x 100 ms after transmit ends). */

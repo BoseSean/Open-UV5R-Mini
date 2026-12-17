@@ -792,6 +792,27 @@ The FM receiver's level is negative and dBm-like on a radio (strong stations rea
 - \[x\] FM RADIO 2.1: the level meter fills on a station (2.0 left it empty: the FM receiver's level is negative); seen on one NRFB, 2026-12-15
 - [ ] FM RADIO 2.1: a weak station and a frequency with no station, to check the bottom of the range (-100)
 
+## Larger app storage records
+
+- [ ] Save and reload a 4076-byte record after power-off on NRF and NRFB.
+- [ ] Measure 256-byte versus 4076-byte save latency while idle and receiving.
+- [ ] Check audio continuity, keypad response and Bluetooth during a large save.
+- [ ] Check the previous full record survives an interrupted replacement.
+- [ ] Open an existing app using revision 1 storage and confirm its saved settings.
+
+## Tones while transmitting (issue 96)
+
+The sound heard locally now comes from the MCU's DAC, as the key beeps do, and the tone mode no longer restarts the
+transmitter. Try with a second radio listening. Emulator: `node tests/tone_emu.mjs`. Tried on one NRF radio by Sean (2026-12-17, v1.0.25-74, PR 120 on main): the roger, the DTMF sidetone and PTT ID on a channel work; what a second radio heard was not reported, so those boxes are partly ticked.
+
+- [-] ROGER ON: at PTT release the second radio hears 1000 Hz then 850 Hz (100 ms each), and this radio plays the same beep, with no pop alone
+- [ ] ROGER ON with TAIL ELIM ON: the roger is heard first, then the squelch tail; a CTCSS receiver does not hear a squelch burst
+- [-] PTT ID BOTH (menu, on a channel whose own PTT-ID is OFF): the up code after PTT and the down code at release; the second radio decodes both
+- [ ] SIDETONE ID: the PTT-ID codes are heard on this radio, with no click between codes; SIDETONE OFF: silent here, still sent
+- [-] SIDETONE KEYS: a digit held while transmitting is heard here and decoded on the second radio; = held sends 1750 Hz
+- [ ] PTT pressed again during the roger or the down code: the new transmission starts cleanly
+- [ ] With the FM radio playing (it has the DAC), the tones still go out; heard locally through the radio chip as before
+
 ## Update window (web pages)
 
 - [ ] Apps page, Update all (or one app): a window in the middle of the page says what it is doing (building, press MENU, sending), shows a bar with a percentage, and says not to leave the page; it cannot be closed with Esc until the work ends, then it has a Close button
@@ -799,3 +820,11 @@ The FM receiver's level is negative and dBm-like on a radio (strong stations rea
 - [ ] Tools, CPS, Write to radio (after the confirmation): the window appears while the channels are written and ends with the "Written" line
 - [ ] Power-on picture, Upload picture / No picture: the window appears while it is written; Read from radio does not show it
 - [ ] Every progress bar on the pages is thicker and has its percentage beside it (also on a phone)
+
+## BT_Raw advertising address (gBtRaw.addr, PR 125)
+
+An app's connectable advert can use a static random address (`addr` = 1) or the controller's public address (`addr` = 2) instead of the rotating private one, for centrals that drop private addresses.
+
+- [-] A BT_Raw app (APRS KISS 1.91) with `addr` = 2 is found by a Garmin MARQ Aviator Gen 2 (Connect IQ 6.0.4), which connects and runs KISS over BLE (NRF, SA0RUN, per the pull request; not tried by the maintainer)
+- [ ] `addr` = 1 (static random): the same app is found by a phone (nRF Connect) and by the watch, and its address differs from the serial link's
+- [ ] `addr` = 0 (default): as before, BITCHAT beside the remote still connects, and the advert is still not found by the Garmin watch
