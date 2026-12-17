@@ -7,6 +7,7 @@ import { createInterface } from 'node:readline';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, putSetting } from '../web/lib/settings.js';
+import { PYTHON, ISA } from './python.mjs';
 
 let bad = 0;
 const FILE = 'build/tmp/chset_ext.bin';
@@ -15,7 +16,7 @@ const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ')
 class Emu extends LineLink {
   constructor(ext) {
     super();
-    this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--calib', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
+    this.p = spawn(PYTHON, ['emu/boot_chain.py', '--isa', ISA, '--serve', '--calib', ...(ext ? ['--ext', ext] : [])], { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {
       if (/OUTSIDE/.test(l)) check(false, l);
       else if (l !== '.' && l[0] !== '#') this.gotText(l + '\n');

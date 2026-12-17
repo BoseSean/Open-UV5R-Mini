@@ -41,6 +41,12 @@ normal one and the PC tests would fail):
 $env:Path += ";C:\msys64\usr\bin"
 ```
 
+### Linux
+
+The same commands work in a normal shell, with `python3` in place of `python`, the system's `make` and `gcc`, and the
+pi32v2-llvm release for Linux. The Makefile and the tests run `python3` outside Windows; set `PYTHON` to use another
+one. `tests/updater_host.py` runs on Linux too.
+
 ## 4. Build
 
 ```powershell

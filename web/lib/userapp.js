@@ -69,6 +69,8 @@ export const shortcutsOf = code => {
     throw new Error('APP_SHORTCUTS: up to 4 names in capitals, 1 to 12 characters each, 18 characters in all with one more for each');
   return n;
 };
+// #define APP_HOME 1: it can be the home screen (MENU, SYSTEM, HOME APP); not with APP_MODE or APP_MODES
+export const homeOf = code => /^[ \t]*#[ \t]*define[ \t]+APP_HOME[ \t]+1/m.test(code);
 export const modeOf = code => /^[ \t]*#[ \t]*define[ \t]+APP_MODE[ \t]+1/m.test(code) || !!modesOf(code);
 // #define APP_RF "TX": the RF capability (phase 4). It is not a flags bit (all eight are used), so it goes in the
 // header's modes area, which an app that offers no modes leaves empty; the core's MODULES_RfAllowed reads it.
@@ -204,6 +206,7 @@ export async function buildUser({ files, code, have = null, mods = have?.mods ||
   if (!have?.shelf && mods?.some(m => m.name === name && m.id < ID_MIN)) throw new Error(`the radio has an older ${name} of another kind: delete that one first`);
   const shortcuts = shortcutsOf(code);
   if (shortcuts && (modeOf(code) || rfOf(code))) throw new Error('APP_SHORTCUTS cannot be used with APP_MODE, APP_MODES or APP_RF: the header has one names area');
+  if (homeOf(code) && modeOf(code)) throw new Error('APP_HOME cannot be used with APP_MODE or APP_MODES');
   const { jobs, step } = planUser(files, code), objs = {}, modes = modesOf(code), rf = rfOf(code) && !modeOf(code);
   for (const job of jobs) {
     const c = await compile(job);
@@ -222,6 +225,7 @@ export async function buildUser({ files, code, have = null, mods = have?.mods ||
     let bin = modes ? putModes(r.bin, modes) : r.bin;
     if (rf) bin = putRf(bin);
     if (shortcuts) { bin = putModes(bin, shortcuts); bin[35] = shortcuts.length; }   // ModHead_t shortcuts
+    if (homeOf(code)) bin[35] |= 0x80;                                                  // MOD_ZERO_HOME
     if (anywhere && r.elf) {
       bin = withRelocs(bin, r.elf, at);
       if (bin.length > units * UNIT) { s_tooBig = true; throw new Error('the app could not be put together'); }

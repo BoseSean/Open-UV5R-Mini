@@ -7,8 +7,9 @@ import { createInterface } from 'node:readline';
 import { LineLink } from '../web/lib/remote.js';
 import { radioInfo, askRadio, waitMenu, install } from '../web/lib/updater.js';
 import { modulesOf, crc32 } from '../web/lib/patch.js';
+import { PYTHON, ISA } from './python.mjs';
 
-const p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve'], { stdio: ['pipe', 'pipe', 'inherit'] });
+const p = spawn(PYTHON, ['emu/boot_chain.py', '--isa', ISA, '--serve'], { stdio: ['pipe', 'pipe', 'inherit'] });
 let bad = 0, ended = false;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
 p.on('exit', () => { ended = true; });

@@ -12,6 +12,10 @@
 #include "radio/aprs.h"
 #include "radio/ax25.h"
 
+#ifndef M_PI                          /* not in strict C11 (glibc leaves it out under -std=c11) */
+#define M_PI 3.14159265358979323846
+#endif
+
 static int fails;
 
 #define CHECK(c, ...) do { if (!(c)) { printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); fails++; } } while (0)

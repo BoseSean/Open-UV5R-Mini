@@ -31,6 +31,7 @@ typedef struct {
 	char    call[17];                /* a call over the bar; "" = none */
 	int8_t  call_bars;               /* its strength, 0..UI_CALL_BARS */
 	bool    call_tx;                 /* answering it */
+	bool    locked;                  /* the key lock: a padlock left of the battery */
 } UiStatus_t;
 
 extern UiStatus_t gUiStatus;

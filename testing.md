@@ -596,6 +596,19 @@ Needs a zone table in the radio (MM9PDY's MMZ1 format, written over the programm
 - [ ] Sorting the channel list and writing: each channel keeps its zones
 - [ ] A phone at 360 px: the zone list and its channel ticks fit, and the page does not scroll sideways
 
+## Home app (SIMPLE HOME)
+
+- [ ] SIMPLE HOME asks SET AS HOME?; yes: it opens at power-on; other apps come back to it
+- [ ] Its MENU: change VOLUME and SQUELCH, SCAN and stop it, LOCK KEYS and * held to unlock
+- [ ] V/M in its menu: take a row out and add one; kept after a restart
+- [ ] V/M and UP/DOWN on its screen do not blink; the colors follow the THEME app
+- [ ] The key lock (* held, or LOCK KEYS): a padlock in the top bar of any app, gone again on unlock
+- [ ] EXIT held at power-on gives the normal screen; removing the app does too; HOME APP NORMAL switches it off
+- [ ] PTT and receive on the home app, and a signal while it is open
+- [ ] The APPS row in its menu opens the radio's APPS section; EXIT out of it comes back to SIMPLE HOME; an app opened from there closes back to it
+- [ ] = on the home app is the monitor: the squelch opens at once while it is down and closes when it is let go
+- [x] Typing a frequency in VFO mode on the home app: MHz digits, then decimals, MENU or a pause sets it (tried on a radio, 2026-12-16)
+
 ## Scan keys and range
 
 - [ ] A memory scan and a frequency scan stopped on a signal: UP goes on upwards, DOWN downwards (issue 105); the signal stops it again the next time round
@@ -741,6 +754,7 @@ only through the cable monitor and screenshots on one NRF radio (2026-12-11), no
 - [ ] MENU, SYSTEM, BRIGHTNESS: 50, 25 and 10 % dim the screen without flicker, also while the CPU is busy (SPECTRUM, scanning, Bluetooth); 100 % is as before; kept after a restart
 - [-] The backlight timeout, and the power switch: the screen dims to dark over about 3/4 s from each BRIGHTNESS level, with no flash at the start or end; a key during the timeout's fade brings the light back (NRF, 2026-12-16, v1.0.25-46-ge9de230: the fade works; each level and a key during the fade not reported)
 - [ ] BRIGHTNESS 50, 25 and 10 %: PB7 shows a steady PWM (no blinking) on a scope or meter; at 100 % and off PB7 is steady high/low and the PWM is disconnected
+- [x] Switch the radio off, then on again while the screen is still dimming: it restarts at once instead of finishing the fade (and then powering off); a switch left off still dims and powers off as before (NRF, 2026-12-17: tried by Sean, works; also `tests/poweroff_emu.mjs` in the emulator)
 - [ ] BRIGHTNESS dimmed: no whine in the speaker, receive unchanged, LAMP and LEDs as before, BACKLIGHT timeout still works
 - [ ] BRIGHTNESS dimmed: still dimmed after the FM radio or Bluetooth is started, and after sleep
 - [-] An app using `light->level`: the flashlight and the green LED dim at 10, 25 and 50 without flicker, 100 is full and 0 is off (lower number is dimmer, not brighter); the red LED is on or off (NRF, 2026-12-16: the flashlight and green LED dim; each level and flicker not reported)
@@ -777,3 +791,11 @@ The FM receiver's level is negative and dBm-like on a radio (strong stations rea
 - [ ] Broadcast FM (WFM) on the main screen: the signal meter fills on a station, more on a strong one than a weak one, and is empty on a frequency with no station
 - \[x\] FM RADIO 2.1: the level meter fills on a station (2.0 left it empty: the FM receiver's level is negative); seen on one NRFB, 2026-12-15
 - [ ] FM RADIO 2.1: a weak station and a frequency with no station, to check the bottom of the range (-100)
+
+## Update window (web pages)
+
+- [ ] Apps page, Update all (or one app): a window in the middle of the page says what it is doing (building, press MENU, sending), shows a bar with a percentage, and says not to leave the page; it cannot be closed with Esc until the work ends, then it has a Close button
+- [ ] Build and flash page, Flash: the same window appears during the cable flash, the bar and the percentage move, and it ends with the result
+- [ ] Tools, CPS, Write to radio (after the confirmation): the window appears while the channels are written and ends with the "Written" line
+- [ ] Power-on picture, Upload picture / No picture: the window appears while it is written; Read from radio does not show it
+- [ ] Every progress bar on the pages is thicker and has its percentage beside it (also on a phone)

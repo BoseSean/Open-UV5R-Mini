@@ -12,6 +12,7 @@ import { createInterface } from 'node:readline';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
 import { buildCode, extImage } from './userbuild.mjs';
+import { PYTHON, ISA } from './python.mjs';
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
@@ -100,7 +101,7 @@ class Emu extends LineLink {
 				this.prSeen = true;
 			}
 		};
-		this.p = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--pins', '--ext', ext],
+		this.p = spawn(PYTHON, ['emu/boot_chain.py', '--isa', ISA, '--serve', '--pins', '--ext', ext],
 			{ stdio: ['pipe', 'pipe', 'inherit'] });
 		createInterface({ input: this.p.stdout }).on('line', l => {
 			if (l === '.') return;
