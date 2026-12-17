@@ -110,6 +110,7 @@ void     FMRX_ToneFill(void);    /* DAC only: keep a 1 kHz test tone in the DAC 
 bool     FMRX_BeepPrepare(void);
 void     FMRX_BeepOff(void);
 bool     FMRX_Beep(uint16_t hz, uint16_t ms);
+bool     FMRX_Tone2(uint16_t hz1, uint16_t hz2, uint16_t ms);   /* a sent tone heard locally; ms 0 = off */
 void     FMRX_BeepTick(uint16_t dt_ms);
 void     FMRX_BeepCancel(void);    /* the beep off now, the DAC stays open for the next one */
 bool     FMRX_Beeping(void);
