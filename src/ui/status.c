@@ -165,6 +165,8 @@ void UI_TitleBar(const char *title, const char *right)
 	s_drawn = gUiStatus;
 	UI_DrawFKey(s_drawn.fkey);
 	UI_DrawBattery(&s_drawn);
+	if (s_drawn.locked)                 /* where the main screen has it (ui/screen_main.c) */
+		UI_DrawIcon(&ICON_STATUS_LOCK, 92, 1, COLOR_WARN, COLOR_BAR);
 }
 
 void UI_StatusRefresh(void)
@@ -189,6 +191,13 @@ void UI_StatusRefresh(void)
 	if (v->battery != s_drawn.battery || v->battery_low != s_drawn.battery_low
 	    || v->battery_hide != s_drawn.battery_hide || v->timer != s_drawn.timer || differ(v->battery_text, s_drawn.battery_text))
 		UI_DrawBattery(v);
+	if (v->locked != s_drawn.locked) {
+		if (!v->locked) {                   /* the padlock may sit over the right text: the whole bar again */
+			UI_TitleBar(s_title, s_right);
+			return;
+		}
+		UI_DrawIcon(&ICON_STATUS_LOCK, 92, 1, COLOR_WARN, COLOR_BAR);
+	}
 	s_drawn = *v;
 }
 
