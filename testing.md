@@ -262,6 +262,10 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [x] NRFB held-dah bench test at a 144.048 MHz dial setting and 15 WPM on system 02AFBC0C with MORSE 1.10.
   The SDR captured 264 consecutive marks with 320 ms median spacing and no long gaps. The radio keyed 293
   elements over the full hold, handled ten ramp delays past the old cutoff and logged zero PLL or timing faults.
+- [x] NRFB prototype bench test, 2026-12-17. With a dummy load, system AA609CDB and local MORSE 1.12,
+  the RTL-SDR recorded 59 consecutive dahs at a dial setting of 144.080 MHz and 44 at 145.650 MHz.
+  Both runs at 15 WPM had 320 ms median start spacing and zero logged PLL or timing faults.
+  These measurements cover the prototype. The port to current main and the store app still need a hardware run.
 - [ ] Repeat held dits and dahs with the port on NRF and NRFB. Check QSK receive recovery with a weak CW signal.
 - [ ] Compare short taps on both paddles in LOCAL and QSK. Hold a paddle through EXIT and check that
   voice PTT waits for the next press.

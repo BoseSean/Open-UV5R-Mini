@@ -958,8 +958,9 @@ bool RADIO_StartTx(void)
 #define CW_RAMP_LATE_STEPS 3u
 #define CW_WAIT_FAILED UINT32_MAX
 #define CW_VCO_POWER_MS 1u
-#define CW_VCO_CAL_MS   4u
-#define CW_TX_ENABLE_MS 3u
+#define CW_CAL_TRIES    4u
+#define CW_CAL_MS       3u
+#define CW_CONFIRM_MS   3u
 #define CW_PLL_LOCK     (1u << 9)       /* FD6818 REG_0C */
 
 #if INPUT_ENABLE
@@ -1063,10 +1064,66 @@ fail:
 	return false;
 }
 
+static bool cw_pa_off(void)
+{
+	return BK4819_ReadRegister(BK4819_REG_36) == 0x007Fu &&
+	       !(BK4819_ReadRegister(BK4819_REG_30) & BK4819_REG30_PA_GAIN) &&
+	       !(BK4819_ReadRegister(BK4819_REG_33) & (BK4819_GPIO_TX_VHF | BK4819_GPIO_TX_UHF));
+}
+
+/* One NRFB failed to lock at 145.650 MHz with the PLL isolated. Keep the muted TX blocks powered and
+ * pulse only CAL. The four possible wait budgets including confirmation are 7, 10.25, 13.5 and 16.75 ms.
+ * The caller restores receive on any failure. A lock lost during confirmation is never retried. */
+static bool cw_nrfb_prepare(uint32_t tps)
+{
+	uint32_t late = cw_ticks(tps, 1u);
+	uint32_t retry_low = (tps + 3999u) / 4000u;   /* at least 250 us */
+	uint32_t start;
+
+	if (!cw_pa_off())
+		return false;
+	BK4819_TxPrepare(true);
+	if (cw_wait(SYSTEM_Raw(), cw_ticks(tps, CW_VCO_POWER_MS), late) == CW_WAIT_FAILED)
+		return false;
+	for (unsigned attempt = 0; attempt < CW_CAL_TRIES; attempt++) {
+		uint16_t status = 0;
+
+		if (attempt) {
+			if (!cw_pa_off())
+				return false;
+			BK4819_WriteRegister(BK4819_REG_30, BK4819_REG30_TX_PLL_ON);
+			if (cw_wait(SYSTEM_Raw(), retry_low, late) == CW_WAIT_FAILED)
+				return false;
+		}
+		BK4819_WriteRegister(BK4819_REG_30, CW_PA_OFF_REG30);
+		start = SYSTEM_Raw();
+		/* Keep the probe's sampling cadence. An early high alone cannot admit TX. */
+		for (unsigned ms = 1; ms <= CW_CAL_MS; ms++) {
+			if (cw_wait(start, cw_ticks(tps, ms), late) == CW_WAIT_FAILED)
+				return false;
+			status = BK4819_ReadRegister(BK4819_REG_0C);
+		}
+		if (!(status & CW_PLL_LOCK))
+			continue;
+
+		start = SYSTEM_Raw();
+		for (unsigned ms = 1; ms <= CW_CONFIRM_MS; ms++) {
+			if (cw_wait(start, cw_ticks(tps, ms), late) == CW_WAIT_FAILED)
+				return false;
+			if (!(BK4819_ReadRegister(BK4819_REG_0C) & CW_PLL_LOCK))
+				goto unlocked;
+		}
+		return cw_pa_off();
+	}
+unlocked:
+	s_cw_tx.pll_fault = true;
+	return false;
+}
+
 bool RADIO_CwPrepare(void)
 {
 	uint32_t tps = SYSTEM_TicksPerSec();
-	bool isolated = gVariantKind == SYS_KIND_NRFB;
+	bool pulses = gVariantKind == SYS_KIND_NRFB;
 
 	s_cw_tx.pll_fault = false;
 	if (!s_cw_tx.active) {
@@ -1099,7 +1156,7 @@ bool RADIO_CwPrepare(void)
 	BK4819_WriteRegister(BK4819_REG_30, 0);
 	BK4819_SetPa(0, 0);
 	front_end_off();
-	if (!isolated && cw_wait(SYSTEM_Raw(), cw_ticks(tps, 1u), cw_ticks(tps, 1u)) == CW_WAIT_FAILED)
+	if (!pulses && cw_wait(SYSTEM_Raw(), cw_ticks(tps, 1u), cw_ticks(tps, 1u)) == CW_WAIT_FAILED)
 		goto fail;
 	demod(D_FM);
 	BK4819_DtmfRxOff();
@@ -1110,26 +1167,14 @@ bool RADIO_CwPrepare(void)
 	BK4819_WriteRegister(BK4819_REG_40, (uint16_t)(s_cw_tx.r40 & ~BK4819_REG40_TX_DEVIATION));
 	BK4819_SetFrequency(tx_freq());
 	BK4819_SetFilterBandwidth(gVfo.narrow);
-	BK4819_TxPrepare(isolated);
-	if (isolated) {
-		uint32_t late = cw_ticks(tps, 1u);
-
-		/* On NRFB, calibrate with only the PLL/VCO running. Enabling the TX circuitry can
-		 * briefly drop lock. Keep the calibration bit high and check again before selecting TX. */
-		if (cw_wait(SYSTEM_Raw(), cw_ticks(tps, CW_VCO_POWER_MS), late) == CW_WAIT_FAILED)
+	if (pulses) {
+		if (!cw_nrfb_prepare(tps))
 			goto fail;
-		BK4819_WriteRegister(BK4819_REG_30, BK4819_REG30_VCO_CAL | BK4819_REG30_PLL_VCO);
-		if (cw_wait(SYSTEM_Raw(), cw_ticks(tps, CW_VCO_CAL_MS), late) == CW_WAIT_FAILED)
+	} else {
+		BK4819_TxPrepare(false);
+		if (cw_wait(SYSTEM_Raw(), cw_ticks(tps, 5u), cw_ticks(tps, 1u)) == CW_WAIT_FAILED)
 			goto fail;
-		if (!RADIO_CwCheckPll())
-			return false;
-		BK4819_WriteRegister(BK4819_REG_30, CW_PA_OFF_REG30);
-		if (cw_wait(SYSTEM_Raw(), cw_ticks(tps, CW_TX_ENABLE_MS), late) == CW_WAIT_FAILED)
-			goto fail;
-		if (!RADIO_CwCheckPll())
-			return false;
-	} else if (cw_wait(SYSTEM_Raw(), cw_ticks(tps, 5u), cw_ticks(tps, 1u)) == CW_WAIT_FAILED)
-		goto fail;
+	}
 	front_end(band_of(tx_freq()), true);
 	s_state = RADIO_TX;
 	return true;

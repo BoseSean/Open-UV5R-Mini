@@ -279,15 +279,22 @@ better CW sending on the NRFB test build. The physical source of the UART bytes 
 
 The key task enters TX at 0x01E5051E: REG_51 = 0, REG_7D tweak, then mode 2.
 
-CW mutes TX audio, disables deviation, and writes REG_52 = 0x028F. NRF prepares with REG_30 = 0x0000 then 0xC1F6.
-NRFB powers the PLL and VCO with 0x01F0, starts calibration with 0x81F0, then switches to 0xC1F6 with the
-calibration bit held high. The programmed waits are 1 ms before calibration, 4 ms for calibration and 3 ms after
-starting the TX circuitry. Both RF paths stay off during these waits. NRFB checks REG_0C bit 9 for lock before
-selecting TX and while keyed. REG_30 = 0xC1FE opens the PA gate for a mark. Between marks the receive overlay
-restores the RX frequency with its 700 Hz offset and selects beat audio (AF BB2), including for an FM VFO.
+CW mutes TX audio and disables deviation. NRF uses its usual TX preset and REG_30 = 0x0000 then 0xC1F6.
+On NRFB, CW sets REG_52 = 0x028F and powers the muted TX blocks with REG_30 = 0x41F6. Both RF paths
+stay off, the PA bias is zero and the PA gate stays closed. After 1 ms the driver raises CAL (0xC1F6)
+and reads REG_0C bit 9 once per ms. If the third sample is low it drops CAL for 250 us and tries again,
+up to four attempts in all. A high third sample must be followed by three more locked samples 1 ms apart.
+Losing lock during confirmation aborts preparation. The programmed waits total 7, 10.25, 13.5 or 16.75 ms
+before register and software overhead. Lock checks continue while keyed.
+
+REG_30 = 0xC1FE opens the PA gate for a mark. Between marks the receive overlay restores the RX frequency
+with its 700 Hz offset and selects beat audio (AF BB2), including for an FM VFO.
 
 On one NRFB at 144.048 MHz with the PA off, the standard calibration locked in 96 of 120 trials. With the
 synthesizer isolated during calibration, all 120 trials reported sustained lock after the TX circuitry started.
+A later PA-off comparison on this radio found that isolated calibration pulses locked in 40/40 trials at
+144.080 MHz but 0/40 at 145.650 MHz. Pulsing CAL with the muted TX blocks powered locked in 100/100 trials
+at each of those two dial settings. These are lock-bit observations on one board.
 
 A trace on that radio recorded a final PA falling step serviced at 4.517 ms. It was due at 4 ms and exceeded the
 old 0.501 ms overrun limit. The ramp uses the elapsed timer count to select the current bias step, allowing

@@ -297,6 +297,12 @@ static void check_rxtx(void)
 	BK4819_SetDcs(0x763813u, true, 0x28);
 	BK4819_TxPrepare(false);
 	CHECK(regs[0x52] == (b ? 0x0000 : 0x028F), "transmit prepare, DCS inverted: REG_52 = %04X", regs[0x52]);
+	if (b) {
+		BK4819_CssOff();
+		BK4819_TxPrepare(true);
+		CHECK(regs[0x30] == 0x41F6 && regs[0x37] == gVariant.reg37 && regs[0x52] == 0x028F,
+		      "NRFB CW starts with CAL and the PA gate low");
+	}
 	BK4819_CssOff();
 	BK4819_TxOn();
 	CHECK(regs[0x52] == (b ? 0x0049 : 0x028F), "transmit start, no tone: REG_52 = %04X", regs[0x52]);
