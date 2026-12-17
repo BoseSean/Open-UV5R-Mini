@@ -7,8 +7,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
-#include <string.h>
 #include "app/userapp.h"
+#include <string.h>
 #include "app/rf.h"
 #include "driver/st7735s.h"
 #include "ui/helper.h"
@@ -24,6 +24,7 @@ static unsigned checks, fails;
 
 uint32_t gAppsUptimeMs;
 static uint32_t now_ms;
+uint32_t SYSTEM_Ms(void) { return now_ms; }
 
 typedef struct { uint32_t at, ms; unsigned hz; } Tone_t;
 typedef struct { uint32_t at; bool on; } Edge_t;
@@ -41,6 +42,8 @@ static struct {
 	Tone_t tone[64];
 	Edge_t edge[256];
 	unsigned n_tone, n_edge;
+	bool blocking;
+	unsigned prep_ms;
 } R;
 
 static struct {
@@ -73,6 +76,11 @@ static bool rf_prepare(uint8_t h)
 {
 	if (h != 1 || !R.granted || R.refuse_prepare)
 		return false;
+	if (R.blocking) {
+		static const unsigned costs[] = { 8, 11, 14, 18, 8, 18, 15, 11 };
+		CHECK(!R.keyed, "preparation before previous key-up");
+		now_ms += R.prep_ms ? R.prep_ms : costs[R.prepares % 8];
+	}
 	R.prepares++;
 	R.prepared = true;
 	R.state = RADIO_TX;                 /* the core's PA-off TX state: prepared, not keyed */
@@ -91,12 +99,14 @@ static bool rf_key(uint8_t h, bool on)
 		R.keyed = R.prepared = true;
 		R.state = RADIO_TX;
 		if (R.n_edge < 256) R.edge[R.n_edge++] = (Edge_t){ now_ms, true };
+		if (R.blocking) now_ms += 4;
 	} else {
 		R.offs++;
 		R.off_at = now_ms;
-		R.keyed = false;
+		R.prepared = R.keyed = false;
 		R.state = RADIO_RX_OPEN;
 		if (R.n_edge < 256) R.edge[R.n_edge++] = (Edge_t){ now_ms, false };
+		if (R.blocking) now_ms += 11;
 	}
 	return true;
 }
@@ -159,9 +169,17 @@ static const InputFeature_t IN = { sizeof(InputFeature_t), INPUT_FEATURE_REV, in
 
 /* the firmware calls the app's cw.c makes */
 void APP_OwnSide(void) {}
+uint32_t gAppsTune;
+bool APP_ChannelMode(void) { return false; }
+bool APP_TuneFreq(uint32_t f) { (void)f; return true; }
+void APP_Step(int dir) { (void)dir; }
+void CW_WaterfallOpen(void) {}
+void CW_WaterfallClose(void) {}
+AppsResult_t CW_WaterfallKey(KEY_Code_t k) { (void)k; return APPS_EXIT; }
+void CW_WaterfallTick(bool full) { (void)full; }
 char APP_Side(void) { return 'A'; }
 RadioState_t RADIO_State(void) { return R.state; }
-char *APPS_PutInt(char *b, int v) { return b + sprintf(b, "%d", v); }
+char *APPS_PutInt(char *b, int v) { return b + snprintf(b, 12, "%d", v); }
 static Vfo_t vfo;
 const Vfo_t *APP_Vfo(void) { return &vfo; }
 uint8_t UI_PrintPadded(const char *s, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t w)
@@ -180,8 +198,8 @@ void UI_TitleBar(const char *title, const char *right)
 char *UI_FormatFreq(char *buf, uint32_t freq)
 {
 	if (freq % 100000u == 0u)
-		return buf + sprintf(buf, "%u.%03u", (unsigned)(freq / 1000000u), (unsigned)(freq / 100000 % 1000u));
-	return buf + sprintf(buf, "%u.%05u", (unsigned)(freq / 1000000u), (unsigned)(freq / 10u % 100000u));
+		return buf + snprintf(buf, 16, "%u.%03u", (unsigned)(freq / 1000000u), (unsigned)(freq / 100000 % 1000u));
+	return buf + snprintf(buf, 16, "%u.%05u", (unsigned)(freq / 1000000u), (unsigned)(freq / 10u % 100000u));
 }
 void ST7735S_FillRect(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t c)
 {
@@ -190,35 +208,36 @@ void ST7735S_FillRect(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t c)
 
 static void reset_model(void)
 {
+	if (CW_Active())
+		CW_Close();
 	memset(&R, 0, sizeof R);
 	memset(&I, 0, sizeof I);
 	R.state = RADIO_RX;
 	vfo = (Vfo_t){ .freq = 14552000u, .volume = 8 };
-	if (CW_Active())
-		CW_Close();
 }
 
 /* one app tick: the system's 2 ms while the screen keeps the fast loop */
 static void tick2(void)
 {
-	now_ms += 2;
-	gAppsUptimeMs = now_ms;
+	uint32_t start = now_ms;
+	gAppsUptimeMs = now_ms;           /* only the next app tick sees time spent inside the RF calls */
 	CW_Tick(false);
+	if (now_ms - start < 2)
+		now_ms = start + 2;
 }
 
 static void run_ms(unsigned ms)
 {
-	while (ms) {
+	uint32_t start = now_ms;
+	while (now_ms - start < ms)
 		tick2();
-		ms -= 2;
-	}
 }
 
 static void open_screen(unsigned down)
 {
 	reset_model();
 	I.down = down;
-	now_ms = 1000;
+	now_ms = UINT32_MAX - 400u;      /* cross rollover during the first run */
 	gAppsUptimeMs = now_ms;
 	CHECK(CW_Open(&IN, &RF), "the screen opens");
 }
@@ -248,7 +267,9 @@ static void entry_and_local(void)
 	CHECK(!R.tones && !R.requests && !R.ons, "held contact at entry cannot key");
 	CHECK(I.claims == 1 && I.claimed, "the screen claims both PTT contacts");
 	arm();
-	CHECK(!strcmp(I.right, "LOCAL") && !strcmp(I.title, "CW RADIO"), "the screen starts in local practice");
+	CHECK(!strcmp(I.right, "QSK") && !strcmp(I.title, "CW RADIO"), "the screen opens in QSK");
+	CHECK(CW_Key(KEY_2), "2 selects local practice");
+	arm();
 	tap(PTT_A, 12);
 	CHECK(R.tones == 1 && R.tone[0].hz == 700 && R.tone[0].ms == 80, "PTT-A is a 15 WPM local dit (%u ms)",
 	      R.n_tone ? R.tone[0].ms : 0);
@@ -263,7 +284,7 @@ static void entry_and_local(void)
 	CHECK(R.tones == 1 && R.tone[0].ms == 80, "5 ms of contact is a dit");
 	I.down = PTT_B; run_ms(8); I.down = 0; run_ms(300);
 	CHECK(R.tones == 2 && R.tone[1].ms == 240, "PTT-B is a dah");
-	puts("ok   release to arm, the local default and the 5 ms contact filter");
+	puts("ok   release to arm, local practice and the 5 ms contact filter");
 }
 
 static void cw_and_qsk(void)
@@ -277,11 +298,11 @@ static void cw_and_qsk(void)
 	tap(PTT_A, 10);
 	CHECK(R.requests == 1 && R.freq == 14552000u && R.power == RF_POWER_CALIBRATED && R.mode == RF_MODE_CW &&
 	      R.max_ms == 60000u, "the run's request is the channel's frequency, power and CW");
-	CHECK(R.overlay_on == 1 && R.sessions == 1, "the run takes the USB overlay and the 2 ms session");
+	CHECK(R.overlay && R.sessions == 1, "the run takes the USB overlay and the 2 ms session");
 	CHECK(R.ons == 1 && R.offs == 1, "one dit keys once (%u/%u)", R.ons, R.offs);
 	CHECK(R.prepares >= 1 && R.tone[0].hz == 700, "a mark prepares and sidetones");
 	CHECK(R.off_at - R.key_at == 80, "the mark is a full 80 ms dit (%u)", R.off_at - R.key_at);
-	CHECK(R.releases == 1 && !R.session && !R.overlay, "the run ends in receive, overlay off, grant back");
+	CHECK(R.releases == 1 && !R.session && R.overlay, "the run ends in CW receive, grant back");
 	CHECK(R.edge[0].on && !R.edge[1].on, "the carrier edges are on then off");
 
 	/* held dit: repeated dits, each prepared again in the gap */
@@ -294,39 +315,36 @@ static void cw_and_qsk(void)
 		      (i & 1u) == 0, "no mark or gap is shortened (%u)", R.edge[i].at - R.edge[i - 1].at);
 	CHECK(R.releases == 2, "each run releases the radio");
 
-	/* speed: UP/DOWN clamp, 7 flips A/B, 8 reverses the paddles */
+	/* speed: 4/6 clamp, 7 flips A/B, 8 reverses the paddles */
 	for (unsigned i = 0; i < 60; i++)
-		(void)CW_Key(KEY_ACT_UP);
+		(void)CW_Key(KEY_6);
 	CW_Draw();
-	CHECK(!strncmp(I.row[44], "40 WPM", 6) && strstr(I.row[44], "IAMBIC A"), "speed tops out at 40 WPM: '%s'",
-	      I.row[44]);
+	CHECK(!strncmp(I.row[52], "40 WPM", 6) && strstr(I.row[52], "IAMBIC A"), "speed tops out at 40 WPM: '%s'",
+	      I.row[52]);
 	CHECK(CW_Key(KEY_7), "'7' flips the keyer mode");
 	CW_Draw();
-	CHECK(strstr(I.row[44], "IAMBIC B") != 0, "the screen shows iambic B");
+	CHECK(strstr(I.row[52], "IAMBIC B") != 0, "the screen shows iambic B");
 	CHECK(CW_Key(KEY_8), "'8' reverses the paddles");
 	CW_Draw();
-	CHECK(strstr(I.row[30], "PTT-A DAH") != 0, "the screen shows the reversed paddles");
+	CHECK(strstr(I.row[40], "PTT-A DAH") != 0, "the screen shows the reversed paddles");
 	for (unsigned i = 0; i < 60; i++)
-		(void)CW_Key(KEY_ACT_DOWN);
+		(void)CW_Key(KEY_4);
 	CW_Draw();
-	CHECK(!strncmp(I.row[44], "5 WPM", 5), "speed bottoms out at 5 WPM: '%s'", I.row[44]);
-	(void)CW_Key(KEY_ACT_UP);
-	(void)CW_Key(KEY_ACT_UP);
-	(void)CW_Key(KEY_ACT_UP);
-	(void)CW_Key(KEY_ACT_UP);
-	(void)CW_Key(KEY_ACT_UP);
-	(void)CW_Key(KEY_ACT_UP);
-	(void)CW_Key(KEY_ACT_UP);
-	(void)CW_Key(KEY_ACT_UP);
-	(void)CW_Key(KEY_ACT_UP);
-	(void)CW_Key(KEY_ACT_UP);
+	CHECK(!strncmp(I.row[52], "5 WPM", 5), "speed bottoms out at 5 WPM: '%s'", I.row[52]);
+	for (unsigned i = 0; i < 10; i++)
+		(void)CW_Key(KEY_6);
 	arm();
 	{
 		unsigned before = R.tones;
 		I.down = PTT_B; run_ms(8); I.down = 0; run_ms(400);   /* PTT-B reversed: a dit */
 		CHECK(R.tones == before + 1 && R.tone[before].ms == 80, "reverse: PTT-B is the dit");
 	}
-	CHECK(!CW_Key(KEY_3), "a key the screen does not use is left to MORSE");
+	CHECK(CW_Key(KEY_3), "3 selects receive only");
+	run_ms(260);
+	CHECK(!strcmp(I.row[100], "RX ONLY"), "RX only stays disarmed");
+	unsigned sent = R.ons;
+	tap(PTT_B, 10);
+	CHECK(R.ons == sent && !R.granted && R.overlay, "RX only ignores the paddles");
 	puts("ok   CW grant, QSK marks and gaps, speed/mode/reverse keys");
 }
 
@@ -340,7 +358,7 @@ static void faults(void)
 	I.down = PTT_A;                     /* the press takes the request, which is refused */
 	run_ms(10);
 	CW_Draw();
-	CHECK(R.requests == 1 && !R.session && !R.overlay, "a refused request leaves no overlay and no session");
+	CHECK(R.requests == 1 && !R.session && R.overlay, "a refused request keeps CW receive and closes the session");
 	CHECK(strcmp(I.row[100], "SERIAL WAIT") == 0, "the refusal is shown: '%s'", I.row[100]);
 	CHECK(strcmp(I.row[118], "EXIT BACK") == 0, "a cable wait is not a fault: no reset needed");
 	CHECK(!R.ons && !R.tones, "a refused grant cannot key");
@@ -361,7 +379,7 @@ static void faults(void)
 	tap(PTT_A, 10);
 	CHECK(R.requests == 1 && !R.ons, "a confirmed cable session refuses");
 	CW_Draw();
-	CHECK(strstr(I.row[118], "1/2 RESET") != 0, "a confirmed session is a fault, with how to reset: '%s'", I.row[118]);
+	CHECK(strstr(I.row[118], "1/2/3 RESET") != 0, "a confirmed session is a fault, with how to reset: '%s'", I.row[118]);
 	tap(PTT_A, 10);
 	CHECK(R.requests == 1, "and stays refused until acknowledged (%u)", R.requests);
 	R.refuse_request = false;
@@ -371,7 +389,7 @@ static void faults(void)
 	R.refuse_tone = true;
 	arm();
 	tap(PTT_A, 10);
-	CHECK(!R.ons && R.releases == 1 && !R.session && !R.overlay, "no sidetone, no key, and the grant goes back");
+	CHECK(!R.ons && R.releases == 1 && !R.session && R.overlay, "no sidetone, no key, and the grant goes back");
 	CW_Draw();
 	CHECK(strcmp(I.row[100], "NO LOCAL SIDETONE") == 0, "a tone failure stops the run: '%s'", I.row[100]);
 
@@ -413,12 +431,69 @@ static void exit_and_reentry(void)
 	puts("ok   EXIT mid-mark, the contacts back, and a second entry");
 }
 
+#ifdef CW_LONG_PREP
+static void delayed_run(unsigned wpm, unsigned mask)
+{
+	unsigned dot = 1200u / wpm;
+
+	open_screen(0);
+	for (unsigned i = 15; i < wpm; ++i) CW_Key(KEY_6);
+	for (unsigned i = 15; i > wpm; --i) CW_Key(KEY_4);
+	arm();
+	R.blocking = true;
+	I.down = mask;
+	for (unsigned i = 0; R.offs < 32 && i < 18000; i++)
+		tick2();
+	I.down = 0;
+	run_ms(dot + 40);
+	CHECK(R.ons == 32 && R.offs == 32 && R.prepares == 32 && R.tones == 32 && !R.granted,
+	      "%u WPM, mask %u: mark count %u/%u", wpm, mask, R.ons, R.offs);
+	uint32_t expected = R.edge[0].at;
+	for (unsigned i = 0; i < 32 && 2*i+1 < R.n_edge; ++i) {
+		uint32_t on = R.edge[2*i].at, off = R.edge[2*i+1].at;
+		bool dah = mask == PTT_B || (mask == (PTT_A | PTT_B) && (i & 1u));
+		unsigned length = dot * (dah ? 3u : 1u);
+
+		CHECK(on - expected <= 2u, "%u WPM, mark %u: drift %d ms", wpm, i, (int)(on - expected));
+		CHECK(off - on >= length && off - on <= length + 2u, "%u WPM, mark %u: duration %u", wpm, i, off - on);
+		CHECK(R.tone[i].at == on && R.tone[i].ms == length, "sidetone matches the full mark");
+		expected += length + dot;
+	}
+}
+
+static void long_preparations(void)
+{
+	for (unsigned w = 5; w <= 40; ++w) {
+		delayed_run(w, PTT_A);
+		delayed_run(w, PTT_B);
+		delayed_run(w, PTT_A | PTT_B);
+	}
+	open_screen(0);
+	arm();
+	R.blocking = true;
+	R.prep_ms = 18;
+	I.down = PTT_A; run_ms(12); I.down = 0; run_ms(141);
+	I.down = PTT_B; run_ms(14); I.down = 0; run_ms(410);
+	CHECK(R.ons == 2 && R.offs == 2 && R.off_at - R.key_at == 240, "late gap tap sent once in full");
+
+	open_screen(0);
+	arm();
+	R.blocking = true;
+	I.down = PTT_B; run_ms(200); R.prep_ms = 30; run_ms(115); I.down = 0; run_ms(100);
+	CHECK(!R.keyed && R.ons == 1 && !R.granted, "a stalled preparation cancels the mark");
+	puts("ok   5-40 WPM, variable PLL waits, full marks, late tap and stalled preparation");
+}
+#endif
+
 int main(void)
 {
 	entry_and_local();
 	cw_and_qsk();
 	faults();
 	exit_and_reentry();
+#ifdef CW_LONG_PREP
+	long_preparations();
+#endif
 	printf("%u CW screen checks, %u failures\n", checks, fails);
 	return fails != 0;
 }
