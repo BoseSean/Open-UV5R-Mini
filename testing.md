@@ -803,3 +803,11 @@ transmitter. Try with a second radio listening. Emulator: `node tests/tone_emu.m
 - [ ] Tools, CPS, Write to radio (after the confirmation): the window appears while the channels are written and ends with the "Written" line
 - [ ] Power-on picture, Upload picture / No picture: the window appears while it is written; Read from radio does not show it
 - [ ] Every progress bar on the pages is thicker and has its percentage beside it (also on a phone)
+
+## BT_Raw advertising address (gBtRaw.addr, PR 125)
+
+An app's connectable advert can use a static random address (`addr` = 1) or the controller's public address (`addr` = 2) instead of the rotating private one, for centrals that drop private addresses.
+
+- [-] A BT_Raw app (APRS KISS 1.91) with `addr` = 2 is found by a Garmin MARQ Aviator Gen 2 (Connect IQ 6.0.4), which connects and runs KISS over BLE (NRF, SA0RUN, per the pull request; not tried by the maintainer)
+- [ ] `addr` = 1 (static random): the same app is found by a phone (nRF Connect) and by the watch, and its address differs from the serial link's
+- [ ] `addr` = 0 (default): as before, BITCHAT beside the remote still connects, and the advert is still not found by the Garmin watch
