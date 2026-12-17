@@ -37,6 +37,11 @@ typedef struct {
 	int         (*keylock)(int set);
 	/* The squelch open for as long as the key that was just pressed stays down. Call it from the key handler. */
 	void        (*monitor)(void);
+	/* Take the person into the radio's own menu: the section by its name ("APPS", "CHANNEL", "SYSTEM", ...) and, in it,
+	 * the row of a setting id from row(), or -1 for the first row. Then return APPS_EXIT from the key handler: the
+	 * app closes and the menu opens there; leaving the menu goes on as from any menu (back to the home app, for a home
+	 * app). Not to REGION, TX LOCK or HOME APP. false: nothing is done. */
+	bool        (*open)(const char *section, int id);
 } MenuFeature_t;
 
 const char *APP_MenuPut(int id, const char *v);
@@ -45,5 +50,6 @@ int         APP_Scanning(void);
 bool        APP_IsHome(void);
 int         APP_KeyLock(int set);
 void        APP_Monitor(void);
+bool        APP_MenuOpen(const char *section, int id);
 
 #endif

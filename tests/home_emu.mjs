@@ -54,14 +54,14 @@ await on(r, 'EXIT stays on the home app', 'app SIMPLE_HOME');
 await r.key('EQ', 400);                                // the monitor: down and up
 await on(r, '= held and let go: still the home app', 'app SIMPLE_HOME');
 
-// its own menu: VOLUME, SQUELCH, RX TONE, TX TONE, TX POWER, AUTO LOCK, SCAN, LOCK KEYS (issue 58)
+// its own menu: VOLUME, SQUELCH, RX TONE, TX TONE, TX POWER, AUTO LOCK, SCAN, LOCK KEYS, APPS (issue 58)
 const value = async name => (await r.row(name)).value;
 const vol = await value('VOLUME');
 await r.key('MENU'); await r.key('MENU'); await r.key('DOWN'); await r.key('EXIT'); await r.key('EXIT');
 check(Number(await value('VOLUME')) === Number(vol) - 1, `VOLUME changed from the app's menu: ${vol} -> ${await value('VOLUME')}`);
 const freq = async () => Number(/freq ([\d.]+)/.exec(await r.state())[1]);
 const from = await freq();
-await r.key('MENU'); await r.key('UP'); await r.key('UP'); await r.key('MENU');   // SCAN, the second from the end
+await r.key('MENU'); await r.key('UP'); await r.key('UP'); await r.key('UP'); await r.key('MENU');   // SCAN, the third from the end
 await r.wait(800);
 check(await freq() !== from, 'SCAN from the menu moves: ' + from + ' -> ' + await freq());
 await r.key('EXIT'); await r.wait(400);
@@ -76,9 +76,14 @@ await r.wait(2200);
 check(Math.abs(await freq() - 435.75) < 0.0005, 'a pause after three decimals sets it: ' + await freq());
 await on(r, 'still the home app after typing', 'app SIMPLE_HOME');
 // what it lists, chosen with V/M: SCAN taken out, and kept
-await r.key('MENU'); await r.key('VM'); await r.key('UP'); await r.key('UP'); await r.key('MENU'); await r.key('EXIT');   // UP twice: SCAN
+await r.key('MENU'); await r.key('UP'); await r.key('MENU');          // APPS, the last row: the radio's APPS list
+await r.wait(600);
+await on(r, 'APPS opens the radio menu', 'screen MENU');
+await r.key('EXIT'); await r.key('EXIT'); await r.wait(900);
+await on(r, 'leaving the menu comes back to the home app', 'app SIMPLE_HOME');
+await r.key('MENU'); await r.key('VM'); await r.key('UP'); await r.key('UP'); await r.key('UP'); await r.key('MENU'); await r.key('EXIT');   // UP three times: SCAN
 await r.wait(400);
-await r.key('UP'); await r.key('MENU');               // the last row is LOCK KEYS now
+await r.key('UP'); await r.key('UP'); await r.key('MENU');   // LOCK KEYS is the second from the end now
 await r.wait(400);
 await r.key('MENU');
 await on(r, 'locked: MENU does nothing', 'app SIMPLE_HOME');
@@ -94,7 +99,7 @@ r.end();
 
 r = await boot('build/tmp/home_1.bin');
 await on(r, 'opens at power-on', 'app SIMPLE_HOME');
-await r.key('MENU'); await r.key('UP'); await r.key('MENU');      // LOCK KEYS is still the last row
+await r.key('MENU'); await r.key('UP'); await r.key('UP'); await r.key('MENU');      // LOCK KEYS is still the second from the end
 await on(r, 'the chosen rows were kept: no SCAN', 'app SIMPLE_HOME');
 await r.key('*', 1500);
 await r.set('HOME APP', 'NORMAL');

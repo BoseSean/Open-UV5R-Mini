@@ -141,7 +141,9 @@ static bool     s_ptt_armed;             /* both PTTs released since power-on be
 static uint32_t s_ptt_filtered;         /* voice debounce state, also used to keep handoffs muted during CW waits */
 #endif
 static KEY_Code_t s_key_held;           /* the key down now (key_event; defined there) */
-static bool s_home_skip, s_home_ask, s_app_scan;    /* EXIT held at power-on, or it did not load; "SET AS HOME?" shown */
+static bool s_home_skip, s_home_ask, s_app_scan;
+static int8_t  s_go_sec = -1;           /* the menu section an app asked to be taken to, and the row in it */
+static uint8_t s_go_row;    /* EXIT held at power-on, or it did not load; "SET AS HOME?" shown */
 static uint8_t  s_awake_led;            /* AWAKE LED: 1 blinks the green LED for 50 ms every 5 s while awake (asleep it is the red one, always); saved in bit 6 of EXT_SLEEP */
 static bool     s_awake_blink;          /* the blink is lit now: the tick that finds the radio busy puts it out */
 static uint8_t  s_mic_on = 1;            /* MIC METER: 1 shows the bar and reads the chip for it, 0 neither; saved in bit 7 of EXT_SLEEP (inverted) */
@@ -2485,6 +2487,33 @@ void APP_Monitor(void)
 		s_mon_held = s_key_held;
 		RADIO_Monitor(true);
 	}
+}
+
+/* An app's way into the radio's menu (app/menu.h): it then returns APPS_EXIT, and app_result opens it there. */
+bool APP_MenuOpen(const char *section, int id)
+{
+	if (s_screen != SCREEN_APP || !section)
+		return false;
+	for (int sec = 0; sec < SEC_COUNT; sec++) {
+		const char *a = SECTIONS[sec].name, *b = section;
+		while (*a && *a == *b)
+			a++, b++;
+		if (*a || *b)
+			continue;
+		if (id < 0) {
+			s_go_row = sec_len(sec) ? sec_item(sec, 0) : 0;
+		} else {
+			int i = 0;
+			while (i < sec_len(sec) && sec_item(sec, i) != id)
+				i++;
+			if (i == sec_len(sec) || id == M_REGION || id == M_TXLOCK || id == M_HOME)
+				return false;
+			s_go_row = (uint8_t)id;
+		}
+		s_go_sec = (int8_t)sec;
+		return true;
+	}
+	return false;
 }
 
 /* The key lock, for the * hold and for an app (app/menu.h): SET 0 or 1 sets it, -1 only reads. -> the state */
@@ -5476,11 +5505,16 @@ static void app_result(AppsResult_t r)
 		app_close(r);
 		if ((next = TASKS_Chosen()) != 0 || (next = LAUNCH_Next()) != 0)   /* TASK MANAGER, or the app asked for one */
 			app_open(next);
-		else if (home && r == APPS_EXIT && s_screen == SCREEN_MAIN) {
+		else if (r == APPS_EXIT && s_go_sec >= 0) {
+			if (s_screen != SCREEN_MENU)
+				go(SCREEN_MENU);         /* the app asked for a place in the menu (MenuFeature_t open) */
+			menu_open(s_go_sec, s_go_row);
+		} else if (home && r == APPS_EXIT && s_screen == SCREEN_MAIN) {
 			go(SCREEN_MENU);             /* the home app's way to the menu; leaving the menu comes back to it */
 			s_menu_sec = -1;
 			s_menu_edit = 0;
 		}
+		s_go_sec = -1;
 	}
 }
 

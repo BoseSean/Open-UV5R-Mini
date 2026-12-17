@@ -332,6 +332,7 @@ The full behaviour of a table is under [Features an app can do without](#feature
 | `menu` | `scanning` | 0 not scanning, 1 scanning, 2 stopped on a signal | `if (menu->scanning()) ...` |
 | `menu` | `is_home` | true when the open app is the home app | `bool home = menu->is_home();` |
 | `menu` | `keylock` | the key lock: 1 lock, 0 unlock, -1 only read; gives whether it is on | `menu->keylock(1);` |
+| `menu` | `open` | takes the person into the radio's own menu: the section by name (`"APPS"`, `"CHANNEL"`, `"SYSTEM"`, as the radio's menu names them) and a setting id from the menu's row list to start on, or -1 for the first row. Then return `APPS_EXIT` from the key handler: the app closes and the menu opens there, and leaving it goes on as from any menu (back to the home app, for a home app). Any app can use it. False, and nothing done, for an unknown section, a row that is not in the section, or REGION, TX LOCK and HOME APP. Check `menu->size >= 48` first | `if (menu->open("APPS", -1)) return APPS_EXIT;` |
 | `menu` | `monitor` | the squelch open for as long as the key just pressed stays down. Call it from the key handler | `if (k == KEY_EQUALS) menu->monitor();` |
 
 ## The interface, and what a system promises

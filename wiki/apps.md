@@ -34,7 +34,7 @@ says no. MENU, SYSTEM, `HOME APP` lists `NORMAL` and every installed app that ca
 | three digits | that channel number; in VFO mode a frequency: the MHz, then the decimals, `*` for the point after fewer than three MHz digits. It is set at eight digits, on MENU, or after a pause once three decimals are in |
 | V/M | channel or VFO mode |
 | `=` | the monitor: the squelch is open while it is down |
-| MENU | the short menu: volume, squelch, receive tone, transmit tone, transmit power, auto lock, scan and lock keys. V/M in it chooses which rows are listed |
+| MENU | the short menu: volume, squelch, receive tone, transmit tone, transmit power, auto lock, scan, lock keys and APPS (the radio's APPS list; leaving it returns to SIMPLE HOME). V/M in it chooses which rows are listed |
 | `*` held | the key lock, and again to unlock; a padlock shows in the top bar |
 | EXIT | drops typed digits |
 

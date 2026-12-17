@@ -51,6 +51,7 @@ The system asks the `SET AS HOME?` question, not the app. An app cannot make its
 | `scan`, `scanning` | the main screen's scan on the selected side: 1 up, -1 down, 0 stop; 0, 1 or 2 (stopped on a signal) |
 | `is_home` | the open app is the home app |
 | `keylock` | the key lock, as `*` held does it (the padlock shows in the top bar) |
+| `open` | the radio's own menu at a section (by name) and a row: any app: it returns `APPS_EXIT` after calling it, the menu opens there, and for a home app leaving the menu comes back to it. REGION, TX LOCK and HOME APP are refused |
 | `monitor` | the squelch open while the key just pressed stays down. SIMPLE HOME uses it for `=`, with no hold time |
 
 ### What the app does
