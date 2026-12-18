@@ -72,8 +72,8 @@ all: $(TARGET).bin
 # given (what `make ENABLE_X=...` passed, from MAKEOVERRIDES), else features.mk's default: features.mk may force a switch off afterwards
 # (FM transmit and Bluetooth need the FM radio), and that must not change the code. web/lib/cfg.js is the page's copy
 # of this; tests/web_make_host.py checks the two agree.
-CFG_NAMES := $(shell sed -n 's/^\([A-Z][A-Z_]*\)[[:space:]]*?=.*/\1/p' features.mk)
-CFG_DEFS := $(shell sed -n 's/^\([A-Z][A-Z_]*\)[[:space:]]*?=[[:space:]]*\([0-9]*\).*/\1=\2/p' features.mk)
+CFG_NAMES := $(shell sed -n 's/^\([A-Z][A-Z0-9_]*\)[[:space:]]*?=.*/\1/p' features.mk)
+CFG_DEFS := $(shell sed -n 's/^\([A-Z][A-Z0-9_]*\)[[:space:]]*?=[[:space:]]*\([0-9]*\).*/\1=\2/p' features.mk)
 cfgdef = $(patsubst $(1)=%,%,$(filter $(1)=%,$(CFG_DEFS)))
 cfgval = $(if $(filter $(1)=%,$(MAKEOVERRIDES)),$(patsubst $(1)=%,%,$(filter $(1)=%,$(MAKEOVERRIDES))),$(call cfgdef,$(1)))
 CFG_BITS := $(foreach n,$(CFG_NAMES),$(if $(filter REGION,$(n)),$(if $(filter 2 3,$(call cfgval,$(n))),1,0) $(if $(filter 1 3,$(call cfgval,$(n))),1,0),$(if $(filter 1,$(call cfgval,$(n))),1,0)))
