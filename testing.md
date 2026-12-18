@@ -265,7 +265,11 @@ Apps in the external flash (1.0.8). Keep the last cable-installable file at hand
 - [x] NRFB prototype bench test, 2026-12-17. With a dummy load, system AA609CDB and local MORSE 1.12,
   the RTL-SDR recorded 59 consecutive dahs at a dial setting of 144.080 MHz and 44 at 145.650 MHz.
   Both runs at 15 WPM had 320 ms median start spacing and zero logged PLL or timing faults.
-  These measurements cover the prototype. The port to current main and the store app still need a hardware run.
+- [x] NRFB prototype 8B08067B with local MORSE 1.17, 2026-12-18. At 144.050 MHz, 15 WPM into a
+  dummy load, the radio confirmed one fifth attempt. The RTL-SDR counted 235 marks for 235 key-downs
+  in the same interval. The radio logged no PLL or timing faults.
+- [ ] Repeat on the current firmware with the store app. Check 144.050, 144.080 and 145.650 MHz
+  into a dummy load. Compare the transmitted marks and gaps at 15 and 40 WPM with the paddle input.
 - [ ] Repeat held dits and dahs with the port on NRF and NRFB. Check QSK receive recovery with a weak CW signal.
 - [ ] Compare short taps on both paddles in LOCAL and QSK. Hold a paddle through EXIT and check that
   voice PTT waits for the next press.

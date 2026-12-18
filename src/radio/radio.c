@@ -961,7 +961,8 @@ bool RADIO_StartTx(void)
 #define CW_RAMP_LATE_STEPS 3u
 #define CW_WAIT_FAILED UINT32_MAX
 #define CW_VCO_POWER_MS 1u
-#define CW_CAL_TRIES    4u
+#define CW_CAL_TRIES    5u
+#define CW_FIFTH_LIMIT_MS 19u  /* reserve the rest of a 40 WPM gap for key-up and RX */
 #define CW_CAL_MS       3u
 #define CW_CONFIRM_MS   3u
 #define CW_PLL_LOCK     (1u << 9)       /* FD6818 REG_0C */
@@ -1075,12 +1076,14 @@ static bool cw_pa_off(void)
 }
 
 /* One NRFB failed to lock at 145.650 MHz with the PLL isolated. Keep the muted TX blocks powered and
- * pulse only CAL. The four possible wait budgets including confirmation are 7, 10.25, 13.5 and 16.75 ms.
+ * pulse only CAL. Make room for a fifth attempt by shortening intermediate misses only.
  * The caller restores receive on any failure. A lock lost during confirmation is never retried. */
-static bool cw_nrfb_prepare(uint32_t tps)
+static bool cw_nrfb_prepare(uint32_t tps, uint32_t begin)
 {
 	uint32_t late = cw_ticks(tps, 1u);
 	uint32_t retry_low = (tps + 3999u) / 4000u;   /* at least 250 us */
+	uint32_t limit = cw_ticks(tps, CW_FIFTH_LIMIT_MS);
+	uint32_t latest = limit - retry_low - cw_ticks(tps, CW_CAL_MS) - cw_ticks(tps, CW_CONFIRM_MS);
 	uint32_t start;
 
 	if (!cw_pa_off())
@@ -1088,23 +1091,31 @@ static bool cw_nrfb_prepare(uint32_t tps)
 	BK4819_TxPrepare(true);
 	if (cw_wait(SYSTEM_Raw(), cw_ticks(tps, CW_VCO_POWER_MS), late) == CW_WAIT_FAILED)
 		return false;
-	for (unsigned attempt = 0; attempt < CW_CAL_TRIES; attempt++) {
-		uint16_t status = 0;
+	for (unsigned attempt = 1; attempt <= CW_CAL_TRIES; attempt++) {
+		uint16_t status = 0, seen = 0;
 
-		if (attempt) {
+		if (attempt > 1) {
 			if (!cw_pa_off())
 				return false;
+			if (attempt == CW_CAL_TRIES && SYSTEM_Raw() - begin > latest)
+				goto unlocked;
 			BK4819_WriteRegister(BK4819_REG_30, BK4819_REG30_TX_PLL_ON);
 			if (cw_wait(SYSTEM_Raw(), retry_low, late) == CW_WAIT_FAILED)
 				return false;
 		}
 		BK4819_WriteRegister(BK4819_REG_30, CW_PA_OFF_REG30);
 		start = SYSTEM_Raw();
-		/* Keep the probe's sampling cadence. An early high alone cannot admit TX. */
+		/* In 267 attempts on one NRFB, every lock at 3 ms was visible at 2 ms.
+		 * Two lows can end a miss early. Only the 3 ms sample can start confirmation.
+		 * Keep the full fourth attempt when the fifth no longer fits. */
 		for (unsigned ms = 1; ms <= CW_CAL_MS; ms++) {
 			if (cw_wait(start, cw_ticks(tps, ms), late) == CW_WAIT_FAILED)
 				return false;
 			status = BK4819_ReadRegister(BK4819_REG_0C);
+			seen |= status;
+			if (ms == 2 && !(seen & CW_PLL_LOCK) && attempt > 1 && attempt < CW_CAL_TRIES &&
+			    (attempt < CW_CAL_TRIES - 1u || SYSTEM_Raw() - begin <= latest))
+				break;
 		}
 		if (!(status & CW_PLL_LOCK))
 			continue;
@@ -1116,7 +1127,8 @@ static bool cw_nrfb_prepare(uint32_t tps)
 			if (!(BK4819_ReadRegister(BK4819_REG_0C) & CW_PLL_LOCK))
 				goto unlocked;
 		}
-		return cw_pa_off();
+		/* Include register and software time in the final check before routing TX. */
+		return cw_pa_off() && (attempt != CW_CAL_TRIES || SYSTEM_Raw() - begin <= limit);
 	}
 unlocked:
 	s_cw_tx.pll_fault = true;
@@ -1127,6 +1139,7 @@ bool RADIO_CwPrepare(void)
 {
 	uint32_t tps = SYSTEM_TicksPerSec();
 	bool pulses = gVariantKind == SYS_KIND_NRFB;
+	uint32_t begin = pulses ? SYSTEM_Raw() : 0;
 
 	s_cw_tx.pll_fault = false;
 	if (!s_cw_tx.active) {
@@ -1171,7 +1184,7 @@ bool RADIO_CwPrepare(void)
 	BK4819_SetFrequency(tx_freq());
 	BK4819_SetFilterBandwidth(gVfo.narrow);
 	if (pulses) {
-		if (!cw_nrfb_prepare(tps))
+		if (!cw_nrfb_prepare(tps, begin))
 			goto fail;
 	} else {
 		BK4819_TxPrepare(false);

@@ -77,7 +77,7 @@ static bool rf_prepare(uint8_t h)
 	if (h != 1 || !R.granted || R.refuse_prepare)
 		return false;
 	if (R.blocking) {
-		static const unsigned costs[] = { 8, 11, 14, 18, 8, 18, 15, 11 };
+		static const unsigned costs[] = { 8, 11, 13, 16, 8, 18, 19, 11 };
 		CHECK(!R.keyed, "preparation before previous key-up");
 		now_ms += R.prep_ms ? R.prep_ms : costs[R.prepares % 8];
 	}
@@ -432,7 +432,7 @@ static void exit_and_reentry(void)
 }
 
 #ifdef CW_LONG_PREP
-static void delayed_run(unsigned wpm, unsigned mask)
+static void delayed_run(unsigned wpm, unsigned mask, unsigned prep_ms)
 {
 	unsigned dot = 1200u / wpm;
 
@@ -441,6 +441,7 @@ static void delayed_run(unsigned wpm, unsigned mask)
 	for (unsigned i = 15; i > wpm; --i) CW_Key(KEY_4);
 	arm();
 	R.blocking = true;
+	R.prep_ms = prep_ms;
 	I.down = mask;
 	for (unsigned i = 0; R.offs < 32 && i < 18000; i++)
 		tick2();
@@ -464,9 +465,10 @@ static void delayed_run(unsigned wpm, unsigned mask)
 static void long_preparations(void)
 {
 	for (unsigned w = 5; w <= 40; ++w) {
-		delayed_run(w, PTT_A);
-		delayed_run(w, PTT_B);
-		delayed_run(w, PTT_A | PTT_B);
+		delayed_run(w, PTT_A, 0);
+		delayed_run(w, PTT_B, 0);
+		delayed_run(w, PTT_A | PTT_B, 0);
+		delayed_run(w, PTT_A, 19);   /* consecutive fifth attempts at the time limit */
 	}
 	open_screen(0);
 	arm();
@@ -481,7 +483,7 @@ static void long_preparations(void)
 	R.blocking = true;
 	I.down = PTT_B; run_ms(200); R.prep_ms = 30; run_ms(115); I.down = 0; run_ms(100);
 	CHECK(!R.keyed && R.ons == 1 && !R.granted, "a stalled preparation cancels the mark");
-	puts("ok   5-40 WPM, variable PLL waits, full marks, late tap and stalled preparation");
+	puts("ok   5-40 WPM, variable and fixed 19 ms PLL waits, full marks, late tap and stalled preparation");
 }
 #endif
 
