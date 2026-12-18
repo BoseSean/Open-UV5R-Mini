@@ -53,7 +53,11 @@ static struct {
 	char row[LCD_HEIGHT][64], title[24], right[24];
 } I;
 
-static const char *rf_why(void) { return R.why; }
+/* The decoder screen moves the speed above the copy area and the status below it. */
+#define CW_STATUS I.row[CW_DECODER ? 104 : 100]
+#define CW_SPEED  I.row[CW_DECODER ? 36 : 52]
+
+static const char *rf_why(void) { return R.why ? R.why : "OK"; }
 
 static uint8_t rf_request(uint32_t freq, uint8_t power, uint8_t mode, uint16_t max_ms)
 {
@@ -129,6 +133,8 @@ static bool rf_overlay(uint8_t mode)
 	if (mode && R.refuse_overlay)
 		return false;
 	R.overlay = mode != 0;
+	if (R.state != RADIO_TX)
+		R.state = R.overlay ? RADIO_RX_OPEN : RADIO_RX;
 	if (mode)
 		R.overlay_on++;
 	R.why = 0;                          /* the real table sets OK after every success */
@@ -168,6 +174,18 @@ static void in_release(uint32_t mask) { (void)mask; if (I.claimed) { I.claimed =
 static const InputFeature_t IN = { sizeof(InputFeature_t), INPUT_FEATURE_REV, in_down, in_edges, in_claim, in_release };
 
 /* the firmware calls the app's cw.c makes */
+#if CW_DECODER
+uint16_t RADIO_Rssi(void) { return 78; }   /* a quiet channel */
+uint16_t BK4819_ReadRegister(uint8_t r) { (void)r; return 0; }
+void BK4819_WriteRegister(uint8_t r, uint16_t v) { (void)r; (void)v; }
+uint8_t UI_PrintString(const char *s, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t scale)
+{
+	(void)x; (void)fg; (void)bg; (void)scale;
+	if (y == 16)
+		snprintf(I.row[y], sizeof I.row[y], "%s", s);
+	return 0;
+}
+#endif
 void APP_OwnSide(void) {}
 uint32_t gAppsTune;
 bool APP_ChannelMode(void) { return false; }
@@ -197,9 +215,8 @@ void UI_TitleBar(const char *title, const char *right)
 }
 char *UI_FormatFreq(char *buf, uint32_t freq)
 {
-	if (freq % 100000u == 0u)
-		return buf + snprintf(buf, 16, "%u.%03u", (unsigned)(freq / 1000000u), (unsigned)(freq / 100000 % 1000u));
-	return buf + snprintf(buf, 16, "%u.%05u", (unsigned)(freq / 1000000u), (unsigned)(freq / 10u % 100000u));
+	snprintf(buf, 12, "%3u.%05u", (unsigned)(freq / 100000u), (unsigned)(freq % 100000u));
+	return buf;
 }
 void ST7735S_FillRect(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t c)
 {
@@ -246,7 +263,11 @@ static void arm(void)
 {
 	I.down = 0;
 	run_ms(260);
-	CHECK(strstr(I.row[100], "READY") != 0, "released contacts arm: '%s'", I.row[100]);
+	if (CW_DECODER && !strcmp(I.right, "LOCAL")) {
+		CHECK(!strcmp(CW_STATUS, "TX OFF"), "local practice is disarmed for RF");
+		return;
+	}
+	CHECK(strstr(CW_STATUS, "READY") != 0, "released contacts arm: '%s'", CW_STATUS);
 }
 
 /* a paddle press held for ms, then released, and the run's tail run out */
@@ -267,7 +288,7 @@ static void entry_and_local(void)
 	CHECK(!R.tones && !R.requests && !R.ons, "held contact at entry cannot key");
 	CHECK(I.claims == 1 && I.claimed, "the screen claims both PTT contacts");
 	arm();
-	CHECK(!strcmp(I.right, "QSK") && !strcmp(I.title, "CW RADIO"), "the screen opens in QSK");
+	CHECK(!strcmp(I.right, "QSK") && !strcmp(I.title, CW_DECODER ? "CW A" : "CW RADIO"), "the screen opens in QSK");
 	CHECK(CW_Key(KEY_2), "2 selects local practice");
 	arm();
 	tap(PTT_A, 12);
@@ -296,6 +317,10 @@ static void cw_and_qsk(void)
 	CHECK(!strcmp(I.right, "QSK"), "CW announces QSK");
 
 	tap(PTT_A, 10);
+#if CW_DECODER
+	CHECK(!strcmp(I.row[16], "145.52000"), "the CW dial matches the selected VFO");
+	CHECK(!strcmp(I.row[52], "E"), "one completed QSK dit prints E: '%s'", I.row[52]);
+#endif
 	CHECK(R.requests == 1 && R.freq == 14552000u && R.power == RF_POWER_CALIBRATED && R.mode == RF_MODE_CW &&
 	      R.max_ms == 60000u, "the run's request is the channel's frequency, power and CW");
 	CHECK(R.overlay && R.sessions == 1, "the run takes the USB overlay and the 2 ms session");
@@ -319,18 +344,19 @@ static void cw_and_qsk(void)
 	for (unsigned i = 0; i < 60; i++)
 		(void)CW_Key(KEY_6);
 	CW_Draw();
-	CHECK(!strncmp(I.row[52], "40 WPM", 6) && strstr(I.row[52], "IAMBIC A"), "speed tops out at 40 WPM: '%s'",
-	      I.row[52]);
+	CHECK(strstr(CW_SPEED, CW_DECODER ? "40WPM" : "40 WPM") == CW_SPEED &&
+	      strstr(CW_SPEED, CW_DECODER ? "WPM A" : "IAMBIC A"), "speed tops out at 40 WPM: '%s'", CW_SPEED);
 	CHECK(CW_Key(KEY_7), "'7' flips the keyer mode");
 	CW_Draw();
-	CHECK(strstr(I.row[52], "IAMBIC B") != 0, "the screen shows iambic B");
+	CHECK(strstr(CW_SPEED, CW_DECODER ? "WPM B" : "IAMBIC B") != 0, "the screen shows iambic B");
 	CHECK(CW_Key(KEY_8), "'8' reverses the paddles");
 	CW_Draw();
-	CHECK(strstr(I.row[40], "PTT-A DAH") != 0, "the screen shows the reversed paddles");
+	CHECK(CW_DECODER ? strstr(CW_SPEED, " REV") : strstr(I.row[40], "PTT-A DAH"),
+	      "the screen shows the reversed paddles");
 	for (unsigned i = 0; i < 60; i++)
 		(void)CW_Key(KEY_4);
 	CW_Draw();
-	CHECK(!strncmp(I.row[52], "5 WPM", 5), "speed bottoms out at 5 WPM: '%s'", I.row[52]);
+	CHECK(strstr(CW_SPEED, CW_DECODER ? "5WPM" : "5 WPM") == CW_SPEED, "speed bottoms out at 5 WPM: '%s'", CW_SPEED);
 	for (unsigned i = 0; i < 10; i++)
 		(void)CW_Key(KEY_6);
 	arm();
@@ -341,7 +367,7 @@ static void cw_and_qsk(void)
 	}
 	CHECK(CW_Key(KEY_3), "3 selects receive only");
 	run_ms(260);
-	CHECK(!strcmp(I.row[100], "RX ONLY"), "RX only stays disarmed");
+	CHECK(!strcmp(CW_STATUS, CW_DECODER ? "TX OFF" : "RX ONLY"), "RX only stays disarmed");
 	unsigned sent = R.ons;
 	tap(PTT_B, 10);
 	CHECK(R.ons == sent && !R.granted && R.overlay, "RX only ignores the paddles");
@@ -359,8 +385,9 @@ static void faults(void)
 	run_ms(10);
 	CW_Draw();
 	CHECK(R.requests == 1 && !R.session && R.overlay, "a refused request keeps CW receive and closes the session");
-	CHECK(strcmp(I.row[100], "SERIAL WAIT") == 0, "the refusal is shown: '%s'", I.row[100]);
-	CHECK(strcmp(I.row[118], "EXIT BACK") == 0, "a cable wait is not a fault: no reset needed");
+	CHECK(strcmp(CW_STATUS, "SERIAL WAIT") == 0, "the refusal is shown: '%s'", CW_STATUS);
+	CHECK(strcmp(I.row[118], CW_DECODER ? "5 KEYS   0 CLR   * WF" : "EXIT BACK") == 0,
+	      "a cable wait is not a fault: no reset needed");
 	CHECK(!R.ons && !R.tones, "a refused grant cannot key");
 	/* Unqualified cable bytes pass by themselves: released, it arms again and the next mark asks once more. */
 	I.down = 0;
@@ -391,7 +418,7 @@ static void faults(void)
 	tap(PTT_A, 10);
 	CHECK(!R.ons && R.releases == 1 && !R.session && R.overlay, "no sidetone, no key, and the grant goes back");
 	CW_Draw();
-	CHECK(strcmp(I.row[100], "NO LOCAL SIDETONE") == 0, "a tone failure stops the run: '%s'", I.row[100]);
+	CHECK(strcmp(CW_STATUS, "NO LOCAL SIDETONE") == 0, "a tone failure stops the run: '%s'", CW_STATUS);
 
 	open_screen(0);
 	(void)CW_Key(KEY_1);
@@ -409,7 +436,7 @@ static void faults(void)
 	R.state = RADIO_RX;                 /* the core ended it under us */
 	run_ms(4);
 	CW_Draw();
-	CHECK(strcmp(I.row[100], "TX ENDED") == 0, "a transmission the core ended is noticed: '%s'", I.row[100]);
+	CHECK(strcmp(CW_STATUS, "TX ENDED") == 0, "a transmission the core ended is noticed: '%s'", CW_STATUS);
 	I.down = 0; run_ms(400);
 	CHECK(!R.keyed && R.releases >= 1, "the stale grant is released");
 	puts("ok   refused grant, missing sidetone, failed key and a transmission the core ended");

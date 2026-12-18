@@ -18,16 +18,20 @@ def main():
         print('skip: no apps checkout at %s (set UV5R_APPS)' % APPS)
         return 0
     with open(os.path.join(APP, 'manifest.json'), encoding='utf-8') as f:
-        version = tuple(map(int, json.load(f)['version'].split('.')))
+        manifest = json.load(f)
+    version = tuple(map(int, manifest['version'].split('.')))
     # The apps repository can still be on the previous release during a firmware build.
     flags = ['-DCW_LONG_PREP'] if version >= (1, 7) else []
+    decoder = 'decoder.c' in manifest['sources']
+    flags.append('-DCW_DECODER=%d' % decoder)
+    extra = [os.path.join(APP, 'decoder.c'), os.path.join(ROOT, 'src', 'radio', 'morse.c')] if decoder else []
     os.makedirs(OUT, exist_ok=True)
     env = dict(os.environ, TMPDIR=OUT, TEMP=OUT, TMP=OUT)
     exe = os.path.join(OUT, 'cw_app_host.exe' if os.name == 'nt' else 'cw_app_host')
     r = subprocess.run(['gcc', *flags, '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror',
                         '-I', os.path.join(ROOT, 'src'), '-I', APP,
                         os.path.join(ROOT, 'tests', 'cw_app_host.c'),
-                        os.path.join(APP, 'cw.c'), os.path.join(APP, 'keyer.c'), '-o', exe],
+                        os.path.join(APP, 'cw.c'), os.path.join(APP, 'keyer.c'), *extra, '-o', exe],
                        env=env, capture_output=True, text=True)
     if r.returncode:
         sys.stdout.write(r.stdout + r.stderr)

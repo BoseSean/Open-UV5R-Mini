@@ -17,7 +17,7 @@ if (!existsSync('build/site') || !existsSync(`${APPS}/morseapp/cw.c`)) {
   console.log('skip: needs build/site and the apps checkout (UV5R_APPS)');
   process.exit(0);
 }
-const { buildExtra, extImage } = await import('./userbuild.mjs');
+const { buildExtra, extImage, sourcesOfApp } = await import('./userbuild.mjs');
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
@@ -98,8 +98,16 @@ try {
   await r.key('EQ');
   await r.wait(400);
   check((await r.state()).includes('app MORSE'), 'MORSE opens');
-  check(r.texts.some(t => t.includes('CW RADIO')), 'straight into CW RADIO (MORSE 1.5)');
-  check(r.texts.some(t => t.includes('PTT-A DIT')), 'CW RADIO shows the paddles');
+  if (sourcesOfApp('morseapp').includes('decoder.c')) {
+    check(r.texts.some(t => /^CW [AB]$/.test(t)), 'the CW title shows the selected VFO');
+    check(r.texts.includes('WAITING FOR CW'), 'the decoder opens with no received text');
+    await r.key('5');
+    check(r.texts.some(t => t.includes('PTT-A DIT')), '5 shows the paddle assignments');
+    await r.key('5');
+  } else {
+    check(r.texts.some(t => t.includes('CW RADIO')), 'straight into CW RADIO');
+    check(r.texts.some(t => t.includes('PTT-A DIT')), 'CW RADIO shows the paddles');
+  }
   check(r.texts.some(t => /WPM/.test(t)), 'CW RADIO shows the speed');
   check(r.texts.some(t => t.includes('CW READY')), 'ready, nothing keyed');
   r.wired.length = 0;
