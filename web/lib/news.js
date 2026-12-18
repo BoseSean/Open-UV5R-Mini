@@ -5,6 +5,7 @@ export const SYSTEM_NEWS = [
   { at: '2026-12-20T08:00:00Z', text: 'Single-line names and NAME + FREQ with built-in fonts' },
   { at: '2026-12-19T15:00:00Z', text: 'BACKLIGHT: 30S, 1M, 2M and 5M too' },
   { at: '2026-12-19T06:00:00Z', text: 'SCAN FROM and SCAN TO are back: a VFO scan can be held between two frequencies, ALL is the whole range' },
+  { at: '2026-12-18T08:00:00Z', text: 'Optional 16-character names with single-line 9x12 scrolling' },
   { at: '2026-12-17T18:00:00Z', text: 'Switched on again while dimming: restarts at once' },
   { at: '2026-12-17T16:28:04Z', text: 'NRFB CW retries PLL calibration before a mark if needed' },
   { at: '2026-12-17T03:00:00Z', text: 'HOME APP: an app can be the home screen' },

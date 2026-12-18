@@ -74,4 +74,10 @@ uint8_t UFONT_Height(void);             /* its rows */
  * past the LCD. MON_Char sees the characters, as with UI_PrintString. */
 uint8_t UFONT_Print(const char *s, uint8_t x, uint8_t y, uint16_t fg, uint16_t bg, uint8_t max_chars);
 
+/* Draw a pixel window of a NAME font, clipping either edge of a glyph. No font-sized RAM cache. */
+uint8_t UFONT_PrintWindow(const char *s, uint8_t x, uint8_t y, uint8_t width, unsigned offset,
+                          uint16_t fg, uint16_t bg);
+/* Changes whenever the active font is reloaded, even when its dimensions stay the same. */
+uint8_t UFONT_Revision(void);
+
 #endif

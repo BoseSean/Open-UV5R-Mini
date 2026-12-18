@@ -290,6 +290,8 @@ check:
 	$(PYTHON) tests/cw_app_host.py
 	node tests/rf_example_host.mjs
 	node tests/pin_example_host.mjs
+	$(PYTHON) tools/mkfont9x12.py --check
+	$(PYTHON) tests/channel_names_host.py
 	node tests/cps_host.mjs
 	node tests/fontpack_host.mjs
 	$(PYTHON) tests/fontpack_c_host.py
@@ -301,6 +303,9 @@ check:
 	$(PYTHON) tests/ui_preview.py
 	$(PYTHON) tests/flasher_guard.py
 	$(PYTHON) tests/extflash_fence_host.py
+	$(PYTHON) tests/extflash_map_host.py
+	$(PYTHON) tests/channel_names_program_host.py
+	$(PYTHON) tests/ui_preview.py --names16
 	$(PYTHON) tests/zones_host.py
 	$(PYTHON) tests/theme_host.py
 	$(PYTHON) tests/userfont_host.py

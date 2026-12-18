@@ -38,9 +38,11 @@ function crypt(bytes) {
 // A radio's external flash with the programming protocol in front of it. 0xF000 holds a pattern that must survive.
 const UNCAL = 0x5A;
 class FakeRadio {
-  constructor() {
+  constructor(longNames = false) {
     this.mem = new Uint8Array(0x10000).fill(0xFF);
     this.mem.fill(UNCAL, 0xF000, 0x10000);
+    this.longNames = longNames;
+    if (longNames) this.mem.set([85,73,78,49], 0x9044);
     this.in = new Uint8Array(0);
     this.out = new Uint8Array(0);
     this.writes = [];
@@ -89,7 +91,7 @@ class FakeRadio {
       } else {
         if (b.length < 4 + len) return;
         const inZones = addr >= 0xC000 && addr + len <= 0xD000;
-        if (addr >= 0xB000 && !inZones) throw new Error('the page wrote 0x' + addr.toString(16) + ', which it may never touch');
+        if (addr >= 0xB000 && !inZones && !(this.longNames && addr >= 0xD000 && addr + len <= 0xF000)) throw new Error('the page wrote 0x' + addr.toString(16) + ', which it may never touch');
         if (addr === 0xC000) this.mem.fill(0xFF, 0xC000, 0xD000);   // a write here empties the sector (program.c)
         this.in = b.subarray(4 + len);
         this.mem.set(crypt(b.subarray(4, 4 + len)), addr);
@@ -382,7 +384,7 @@ test('frequencies outside what the radio and a record take are errors', () => {
   assert.equal(Cps.validateChannel(Cps.newChannel({ rx: 14550000 })).errors.length, 0);
 });
 test('a long name, a tone the radio has not and a bad step are errors', () => {
-  assert.match(Cps.validateChannel(Cps.newChannel({ rx: 14550000, name: 'ABCDEFGHIJKLM' })).errors.join(' '), /12 characters/);
+  assert.match(Cps.validateChannel(Cps.newChannel({ rx: 14550000, name: 'ABCDEFGHIJKLMNOPQ' })).errors.join(' '), /16 characters/);
   assert.match(Cps.validateChannel(Cps.newChannel({ rx: 14550000, rxTone: 500 })).errors.join(' '), /receive tone/);
   assert.match(Cps.validateChannel(Cps.newChannel({ rx: 14550000, step: 12 })).errors.join(' '), /step/);
 });
@@ -673,10 +675,12 @@ await atest('a read never asks for an address the page may not touch', async () 
   const radio = new FakeRadio();
   const asks = [];
   const spy = { read: (ms) => radio.read(ms), write: (b) => { if (b[0] === 0x52) asks.push((b[1] << 8) | b[2]); return radio.write(b); } };
-  await Cps.readCodeplug(spy);
+  let progress = 0;
+  await Cps.readCodeplug(spy, { progress: value => { progress = value; } });
+  assert.equal(progress, 1, 'legacy read completes progress without a suffix area');
   for (const a of asks) {
     assert.ok(a < 0x7D00 || a === 0x8000 || a === 0x9000 || (a >= 0xA000 && a < 0xA1C0)
-      || (a >= 0xC000 && a < 0xD000), 'read at 0x' + a.toString(16));
+      || a === 0x9044 || (a >= 0xC000 && a < 0xD000), 'read at 0x' + a.toString(16));
   }
 });
 
@@ -891,6 +895,50 @@ await atest('a codeplug is read over the lent link, and the radio is untouched',
   assert.equal(radio.mem[0xF000], UNCAL, 'calibration');
   link.onBytes(new TextEncoder().encode('@ok\r\n'));
   assert.deepEqual(lines, ['@ok'], 'the line protocol is back');
+});
+
+
+console.log('Extended names');
+test('C and JavaScript decode the same long-name record and CRC', () => {
+  const v = new Uint8Array(Buffer.from('00206514002065140000000000000004000003594142434445464748494a4b4c4d4e4f50a8685f08', 'hex'));
+  const cp = Cps.blankCodeplug(); cp.channels.set(v.subarray(0,32)); cp.names.set(v.subarray(32));
+  assert.equal(Cps.getChannel(cp,0).name, 'ABCDEFGHIJKLMNOP');
+  const again = Cps.cloneCodeplug(cp); Cps.setChannel(again,0,Cps.getChannel(cp,0));
+  assert.deepEqual(again.names,cp.names);
+  for(let bit=0;bit<64;bit++) {
+    const bad=Cps.cloneCodeplug(cp);bad.names[bit>>3]^=1<<(bit&7);
+    assert.equal(Cps.getChannel(bad,0).name,'ABCDEFGHIJKL');
+  }
+});
+test('long names survive CSV, backup, sorting, compaction and edits', () => {
+  const cp=Cps.blankCodeplug();
+  Cps.setChannel(cp,998,Cps.newChannel({rx:14652000,tx:14652000,name:'NORTH COUNTY RPT'}));
+  Cps.setChannel(cp,4,Cps.newChannel({rx:14500000,tx:14500000,name:'SOUTH COUNTY RPT'}));
+  const imported=Cps.blankCodeplug();Cps.applyCsv(imported,Cps.channelsFromCsv(Cps.csvFromCodeplug(cp)));
+  assert.equal(Cps.getChannel(imported,998).name,'NORTH COUNTY RPT');
+  const copy=Cps.fromBackup(Cps.toBackup(cp));assert(Cps.sameCodeplug(cp,copy));
+  Cps.sortSlots(copy,[4,998],'name');assert.equal(Cps.getChannel(copy,4).name,'NORTH COUNTY RPT');
+  Cps.compact(copy);assert.equal(Cps.getChannel(copy,0).name,'NORTH COUNTY RPT');
+  const edited=Cps.cloneCodeplug(copy), ch=Cps.getChannel(edited,0);ch.name='NORTH COUNTY XYZ';Cps.setChannel(edited,0,ch);
+  assert.equal(Cps.changeSummary(copy,edited).changed,1);
+  ch.name='NORTH COUNTY';Cps.setChannel(edited,0,ch);assert.equal(Cps.getChannel(edited,0).name,'NORTH COUNTY');
+  assert.throws(()=>Cps.setChannel(edited,0,{...ch,name:'ABCDEFGHIJKLMNOPQ'}),/16/);
+  Cps.clearChannel(edited,1);assert(edited.names.subarray(8,16).every(x=>x===255));
+});
+await atest('legacy firmware refuses long-name upload before any channel write', async () => {
+  const radio=new FakeRadio(), before=Cps.blankCodeplug(), after=Cps.cloneCodeplug(before);
+  Cps.setChannel(after,0,Cps.newChannel({rx:14652000,name:'ABCDEFGHIJKLMNOP'}));
+  await assert.rejects(()=>Cps.writeChanges(radio,Cps.changedBlocks(before,after)),/does not support/);
+  assert.equal(radio.writes.length,0);
+});
+await atest('Enabled firmware reads, writes and verifies the name extension', async () => {
+  const radio=new FakeRadio(true), before=Cps.blankCodeplug();
+  for(const [k,a] of Object.entries(Cps.AREAS)) radio.mem.set(before[k],a.addr);
+  const after=Cps.cloneCodeplug(before);Cps.setChannel(after,998,Cps.newChannel({rx:14652000,name:'ABCDEFGHIJKLMNOP'}));
+  await Cps.writeChanges(radio,Cps.changedBlocks(before,after));
+  await Cps.end(radio);let progress=0;const back=await Cps.readCodeplug(radio,{progress:value=>{progress=value;}});
+  assert.equal(progress,1);
+  assert.equal(Cps.getChannel(back,998).name,'ABCDEFGHIJKLMNOP');assert.equal(radio.mem[0xF000],UNCAL);
 });
 
 console.log(`\n${passed} passed, ${failed} failed`);

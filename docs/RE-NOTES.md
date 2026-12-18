@@ -1,5 +1,13 @@
 # Reverse-engineering notes (stock v0.27, `app.bin` at 0x01E00100)
 
+## Optional channel-name suffix allocation (2026-12-18)
+
+The stock channel remains 32 bytes and the installed-app `Channel_t` remains 36 bytes. Optional
+characters 13–16 live in two external-flash sectors at `[0xBE000, 0xC0000)`, outside stock resources,
+calibration, fonts, the picture, patch staging and app storage. `extflash_map.h` reserves the range;
+the write fence opens it only with `CHANNEL_NAMES16`. The programming window at `0xD000` is virtual,
+not a write into physical zone-extension space. [Format and limits](CHANNEL-NAMES.md).
+
 ## App storage capacity (2026-12-16)
 
 Storage revision 2 exposes the usable 4076 bytes in each existing 4 KB data

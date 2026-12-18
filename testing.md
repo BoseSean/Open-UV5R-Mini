@@ -4,6 +4,16 @@ What is written but nobody has tried on a radio yet, as of 2026-11-30. Tick a bo
 
 Transmit tests: into a dummy load or on a band you may use, lowest power.
 
+## Optional 16-character names
+
+See [CHANNEL-NAMES.md](docs/CHANNEL-NAMES.md) for storage and compatibility details.
+
+- [x] Underlying UI+ implementation on NRF HW V1.7: after restart, a long name scrolls once without wrapping; operator confirmed. All 249 channels (166 extended names) and backed-up codeplug areas matched.
+- [ ] Repeat on the exact focused contribution build, with the option enabled and disabled.
+- [ ] Edit a 16-character name on the radio, restart, and confirm the saved name.
+- [ ] Upload/edit/restore extended names through the contributed web CPS on a radio.
+- [ ] Repeat on NRFB hardware.
+
 ## 1. First: the new start-up (do this before anything else)
 
 For a radio that has not run an image in parts (core, system, apps) before. It runs on one radio. **If the core doesn't start, the cable update may not work either and the only way back is the case-open rescue.** Have the rescue wires and a full backup ready. This build needs one full flash; after that updates go in parts.

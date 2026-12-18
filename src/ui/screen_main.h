@@ -18,6 +18,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "store/channels.h"
 
 enum { UI_STATE_IDLE = 0, UI_STATE_RX = 1, UI_STATE_TX = 2 };
 enum { UI_TONE_NONE = 0, UI_TONE_CTCSS = 1, UI_TONE_DCS = 2 };
@@ -27,7 +28,7 @@ enum { UI_TONE_NONE = 0, UI_TONE_CTCSS = 1, UI_TONE_DCS = 2 };
 
 typedef struct {
 	uint32_t freq;          /* receive frequency, 10 Hz units */
-	char     big[13];       /* shown instead of the frequency when set (channel name or number) */
+	char     big[CHANNEL_NAME_MAX + 1u];       /* shown instead of the frequency when set (channel name or number) */
 	char     label[13];     /* small text by the badge: channel name or "CH-012"; "" shows "VFO" */
 	char     tone[14];      /* tone text ("88.5", "D023N", "88.5/D023N"); "" when none */
 	uint8_t  tone_kind;     /* UI_TONE_* */
@@ -47,6 +48,9 @@ typedef struct {
 } UiSide_t;
 
 typedef struct {
+#if CHANNEL_NAMES16
+	uint32_t now_ms;       /* selected-name scroll clock */
+#endif
 	UiSide_t side[2];       /* 0 = A, 1 = B */
 	uint8_t  active;        /* the side keys act on */
 	bool     single;        /* WATCH MODE SINGLE VFO: only the active side is drawn, with more room */
@@ -64,6 +68,9 @@ typedef struct {
 } UiMain_t;
 
 /* Draw what differs from the last call; full = everything (after another screen was shown). */
+#if CHANNEL_NAMES16
+unsigned UI_NameWindowOffset(unsigned len, unsigned cell, unsigned window, uint32_t elapsed_ms);
+#endif
 void UI_MainDraw(const UiMain_t *v, bool full);
 
 /* "145.52000" from 10 Hz units (9 characters, a leading space below 100 MHz). */

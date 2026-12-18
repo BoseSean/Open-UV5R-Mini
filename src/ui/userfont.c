@@ -8,6 +8,10 @@
 /* The active slot's header, and nothing else: a glyph is read from the flash as it is drawn, so a font costs the
  * image 32 bytes of .bss rather than up to 1920. */
 static uint8_t s_hdr[UFONT_HEADER];
+#if CHANNEL_NAMES16
+static uint8_t s_revision;
+uint8_t UFONT_Revision(void) { return s_revision; }
+#endif
 
 /* The system font: the active slot's 64 glyphs, at most 6 bytes each (the height is at most 8, so a column is one
  * byte), 384 bytes, and its place and size. UI_PrintString draws a character from here, with no flash read. */
@@ -97,6 +101,9 @@ bool UFONT_SlotInfo(unsigned slot, char name[17], uint8_t *w, uint8_t *h)
 
 bool UFONT_Reload(void)
 {
+#if CHANNEL_NAMES16
+	s_revision++;
+#endif
 	unsigned slot = THEME_FontGet();
 
 	if (slot < 1 || slot > UFONT_SLOTS) {
@@ -212,6 +219,38 @@ uint8_t UFONT_Print(const char *s, uint8_t x, uint8_t y, uint16_t fg, uint16_t b
 				ST7735S_PushPixel((glyph[col * bpc + row / 8u] >> (row % 8u)) & 1u ? fg : bg);
 		ST7735S_End();
 		x = (uint8_t)(x + w);
+	}
+	return x;
+}
+
+uint8_t UFONT_PrintWindow(const char *s, uint8_t x, uint8_t y, uint8_t width, unsigned offset,
+                          uint16_t fg, uint16_t bg)
+{
+	uint8_t glyph[15 * 2];
+	if (!UFONT_Ready() || x >= LCD_WIDTH || y >= LCD_HEIGHT) return x;
+	unsigned w = s_hdr[4], h = s_hdr[5], bpc = s_hdr[10];
+	if (y + h > LCD_HEIGHT) return x;
+	unsigned end = x + width;
+	if (end > LCD_WIDTH) end = LCD_WIDTH;
+	while (*s && offset >= w) { s++; offset -= w; }
+	uint32_t at = slot_base(THEME_FontGet()) + UFONT_HEADER;
+	while (*s && x < end) {
+		unsigned c = (unsigned char)*s++;
+		if (c >= 'a' && c <= 'z') c -= 'a' - 'A';
+		if (c < UFONT_FIRST || c >= UFONT_FIRST + UFONT_COUNT) c = '?';
+		unsigned n = w - offset;
+		if (n > end - x) n = end - x;
+		EXTFLASH_Read(at + (c - UFONT_FIRST) * w * bpc, glyph, w * bpc);
+#if MON_ENABLE
+		MON_Char((char)c, x, y, 1);
+#endif
+		ST7735S_SetWindow(x, y, (uint8_t)n, (uint8_t)h);
+		for (unsigned row = 0; row < h; row++)
+			for (unsigned col = offset; col < offset + n; col++)
+				ST7735S_PushPixel((glyph[col * bpc + row / 8u] >> (row % 8u)) & 1u ? fg : bg);
+		ST7735S_End();
+		x = (uint8_t)(x + n);
+		offset = 0;
 	}
 	return x;
 }
