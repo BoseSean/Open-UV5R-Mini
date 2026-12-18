@@ -57,7 +57,9 @@ typedef struct {
 	                                      * controller's call: only keep it. true: taken */
 	const uint8_t *adv;                  /* connectable advertising data instead of ours, up to 31 bytes */
 	uint8_t        adv_len;
-	uint8_t        addr;                 /* not 0: another device address, so that a phone doesn't take it for the serial link */
+	uint8_t        addr;                 /* advertising address: 0 non-resolvable private, changing (default); 1 static random,
+	                                      * this radio's own but not the serial link's; 2 the controller's, as public.
+	                                      * 1 and 2 are found by centrals that drop private addresses (Garmin watches) */
 	uint8_t        links;                /* how many it has: the top bar's sign */
 	uint8_t        ver;                  /* 1: BT_Raw is used, not BT_Init, and the serial link goes on beside it */
 	uint8_t        spare[4];

@@ -113,6 +113,9 @@ bool gAppsFlashOk = true;
 int NAME_Set(const char *n) { snprintf(gRadioName, 13, "%s", n); return 0; }
 static uint8_t ext[0x10000];
 void EXTFLASH_Read(uint32_t a, uint8_t *b, uint32_t n) { memcpy(b, ext + a, n); }
+/* no font installed: the apps draw with the built-in font (ui/helper.c asks ui/userfont.c, which asks the theme) */
+unsigned THEME_FontGet(void) { return 0; }
+unsigned THEME_SysFontGet(void) { return 0; }
 int STORE_Put(uint32_t a, const uint8_t r[32]) { memcpy(ext + a, r, 32); return 0; }
 static uint16_t bk[256];
 void BK4819_WriteRegister(uint8_t r, uint16_t v) { bk[r] = v; }

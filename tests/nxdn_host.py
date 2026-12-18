@@ -15,8 +15,9 @@ open(stub, 'w').write('#include "nxdn.h"\n#include <string.h>\nuint8_t gV[4096][
                       'void NXDN_Voice(const uint8_t b[9]) { if (nV < 4096) memcpy(gV[nV], b, 9); nV++; }\n'
                       'uint8_t gC[19]; uint32_t nC;\nvoid NXDN_Cac(const uint8_t m[19]) { memcpy(gC, m, 19); nC++; }\n')
 env = dict(os.environ, PATH=os.environ['PATH'] + os.pathsep + r'C:\msys64\mingw64\bin')
-subprocess.run(['gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-shared', '-I', D, '-o', dll, stub, os.path.join(D, 'nxdnrx.c')], check=True, env=env)
-os.add_dll_directory('C:/msys64/mingw64/bin')
+subprocess.run(['gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-shared', '-fPIC', '-I', D, '-o', dll, stub, os.path.join(D, 'nxdnrx.c')], check=True, env=env)
+if os.name == 'nt' and os.path.isdir('C:/msys64/mingw64/bin'):
+    os.add_dll_directory('C:/msys64/mingw64/bin')
 L = ctypes.CDLL(dll)
 
 

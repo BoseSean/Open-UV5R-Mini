@@ -470,6 +470,15 @@ void BK4819_TxTonesOff(void)
 	BK4819_WriteRegister(BK4819_REG_70, 0);
 }
 
+/* The tone mode while transmitting, without the local monitor: REG_30 = 0xC3FA (the mic out, the tone generator's
+ * audio path on), back to 0xC1FE. Written straight over the transmit value, as the UV-K5 open firmware's
+ * EnableTXLink does, not through 0 first: a 0 stops the VCO and PA for a moment, and on a 40 ms roger beep the gap and
+ * the recalibration took most of the tone (issue 96). AF stays muted: the sound heard locally is the MCU's (app.c). */
+void BK4819_TxToneMode(bool on)
+{
+	BK4819_WriteRegister(BK4819_REG_30, on ? 0xC3FA : BK4819_REG30_TX_ON);
+}
+
 void BK4819_TxMonitor(bool on)
 {
 	BK4819_WriteRegister(BK4819_REG_30, 0x0000);

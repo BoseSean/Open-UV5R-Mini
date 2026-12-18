@@ -16,6 +16,7 @@ import { entry, ourRows, fetchOurs, sumOf, OURS } from '../web/lib/ours.js';
 import { withApp } from '../web/lib/ownbuild.js';
 import { appNames, appCode, buildCode, extImage, manifestOf, sourcesOfApp, APPS_DIR } from './userbuild.mjs';
 import { MODULES, UNIT, roomOf, crc32, verText } from '../web/lib/patch.js';
+import { PYTHON, ISA } from './python.mjs';
 
 let bad = 0;
 const check = (ok, what) => { bad += !ok; console.log((ok ? 'ok    ' : 'FAIL  ') + what); };
@@ -185,7 +186,7 @@ if (process.argv.includes('--emu')) {
     if (process.env.ONLY && process.env.ONLY !== n) continue;
     const code = n === 'crypt' ? readFileSync('tests/crypt_app.c', 'utf8') : ex(n);
     const heard = [], b = await buildCode(code);
-    const q = spawn('python', ['emu/boot_chain.py', '--isa', '../pi32v2-isa', '--serve', '--ext', extImage([b])], { stdio: ['pipe', 'pipe', 'inherit'] });
+    const q = spawn(PYTHON, ['emu/boot_chain.py', '--isa', ISA, '--serve', '--ext', extImage([b])], { stdio: ['pipe', 'pipe', 'inherit'] });
     const e = new LineLink();
     createInterface({ input: q.stdout }).on('line', s => { if (/@sig/.test(s)) heard.push(s.slice(s.indexOf('@sig') + 5).trim()); if (s !== '.' && s[0] !== '#') e.gotText(s + '\n'); });
     e.write = async x => { q.stdin.write(new TextDecoder().decode(x).replace(/\r\n/, '\n') + '\n\n'); };

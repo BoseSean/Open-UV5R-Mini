@@ -12,7 +12,7 @@ Bluetooth, and you can [make your own](docs/MAKE-APPS.md) there too.
 
 **If you like the project, please star this repo.** It helps other people with this radio find it.
 
-**Release 1.0.25 is not a finished radio.** Our build runs on one radio: screen,
+**Release 1.0.26 is not a finished radio.** Our build runs on one radio: screen,
 every key, receive and squelch, transmit, the apps, FM broadcast and the Bluetooth scanner were each checked on it.
 Much else is tested on the PC only ([docs/ROADMAP.md](docs/ROADMAP.md) says
 which). No build is known to be safe to flash. Before you try it, read [docs/TESTING.md](docs/TESTING.md) and be
@@ -63,19 +63,22 @@ The web flasher (both kinds) and `tools/setup.py` accept only the stock file who
 The stock files are unofficial copies shared by a third party, the same ones
 [Codeplug Studio](https://codeplug.mm9pdy.net) links to. This repo only links to them.
 
-## What 1.0.25 has
+## What 1.0.26 has
 
 | Part | State |
 | --- | --- |
 | Receive: frequency entry, squelch, S-meter, audio | **works on a radio** (2026-11-21) |
 | Screen and keypad: A and B together, icons, menu in sections, typing text on the keypad | **works on a radio** |
-| Transmit, with a TX lock (ham bands by default; GMRS / PMR446 / UHF CB by region; unlocked) | **transmits on a radio** (2026-11-24); VOX, PTT-ID and roger beep written, not all tried |
-| AM with AM FIX (less distortion), and SSB as USB, receive only | AM as stock; AM FIX and USB since 1.0.5; PC-tested |
+| Transmit, with a TX lock (ham bands by default; GMRS / PMR446 / UHF CB by region; unlocked) | **transmits on a radio** (2026-11-24); the roger beep, DTMF sidetone and PTT-ID on a channel **work on a radio** since 1.0.26; VOX written, not tried |
+| AM with AM FIX (less distortion), and SSB as USB, receive only | AM as stock; AM FIX and USB since 1.0.5; the airband audio register fixed in 1.0.26 (tried on a radio, issue 60); USB PC-tested |
 | Each VFO (A, B) with its own squelch | PC-tested |
 | Broadcast FM in the VFO: tune to 87.5–108 MHz and it plays on the chip's FM receiver (WFM), back on the BK4819 when tuned away | **works on a radio** |
 | Channels, A/B, scanning, CTCSS/DCS, DTMF, battery save and sleep, saving settings the stock way | written the stock way; PC-tested, not all tried on a radio |
 | Dual watch | **works on a radio** |
 | WATCH MODE (one or both VFOs shown), key lock (hold `*`), scan (hold `#`) | since 1.0.25; **works on a radio** |
+| Screen BRIGHTNESS (100, 50, 25, 10 %) and a fade-out at the timeout and at switch-off; a restart at once if the radio is switched on again during it | since 1.0.26; **works on a radio** |
+| Scan through the whole receive range, UP/DOWN to change direction | since 1.0.26; **works on a radio** |
+| Home apps (SIMPLE HOME): an app as the home screen, settings and scan for apps | since 1.0.26; **works on a radio** (the `=` monitor key too) |
 | Screen colors and uploaded fonts (THEME) | since 1.0.25; tried through the cable monitor only |
 | Crash handling: watchdog restart, a note on what crashed, a safe start after early restarts in a row | PC-checked only |
 | Cable update mode (PTT-A + `=` at power-on), so the radio can be flashed again | **works on one radio at 9600** (2026-11-22), ours in and stock back, both ways |

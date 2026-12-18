@@ -10,6 +10,7 @@ import { existsSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { LineLink } from '../web/lib/remote.js';
 import { readConf, readSection, readOptions, putSetting } from '../web/lib/settings.js';
+import { PYTHON, ISA } from './python.mjs';
 
 const APPS = process.env.UV5R_APPS || '../UV-5R-Mini-Apps';
 if (!existsSync('build/site') || !existsSync(`${APPS}/morseapp/cw.c`)) {
@@ -27,8 +28,8 @@ class Emu extends LineLink {
     this.texts = [];
     this.wired = [];
     this.sidetones = 0;
-    this.p = spawn(process.env.PYTHON || 'python',
-      ['emu/boot_chain.py', '--isa', process.env.PI32V2_ISA || '../pi32v2-isa', '--serve', '--texts', '--ble-link',
+    this.p = spawn(PYTHON,
+      ['emu/boot_chain.py', '--isa', ISA, '--serve', '--texts', '--ble-link',
         ...(process.env.PI32V2_TOOLS ? ['--tools', process.env.PI32V2_TOOLS] : []), ...(ext ? ['--ext', ext] : []), ...extra],
       { stdio: ['pipe', 'pipe', 'inherit'] });
     createInterface({ input: this.p.stdout }).on('line', l => {

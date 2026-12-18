@@ -703,14 +703,27 @@ static void adv_set(uint8_t kind)
 		ADV[3] = (uint8_t)(n - 4u);
 		ADV[4] = 0x09;
 	}
+	uint32_t own_type = 1u;                  /* random */
+
 	for (int i = 0; i < 6; i++)              /* to be found: the radio's own, which is what the phone keeps */
 		s_own[i] = kind == 2 ? s_air[1][i] : named ? R.addr[5 - i] : s_air[0][i];
+	/* An app's advertising (gBtRaw.addr, bt.h): 0 keeps the non-resolvable private address above, which some
+	 * centrals never report (Garmin Connect IQ watches, SA0RUN 2026-12-17: only BT_LeAdvStart's public-type
+	 * beacon was listed). 1: a static random address of this radio's own, different from the serial link's
+	 * (top bits 11 from R.addr). 2: the controller's own address as public, as BEACON uses (new each start). */
+	if (kind == 2 && gBtRaw.addr == 1u) {
+		for (int i = 0; i < 6; i++)
+			s_own[i] = R.addr[5 - i];
+		s_own[0] ^= 0x5Au;
+	} else if (kind == 2 && gBtRaw.addr == 2u)
+		own_type = 0u;                       /* public */
 	le_controller_set_random_mac(s_own);
 	if (kind == 1)
 		for (int i = 0; i < 6; i++)
 			s_ra[i] = s_own[i];
-	/* ADV_IND (0): connectable and scannable, all three channels; every 100 ms: at 500 ms a PC's reconnects got stuck */
-	ll_hci_adv_set_params(160, 160, 0x100u, 0, (const uint8_t *)"\0\0\0\0\0\0", 7, 0);
+	/* ADV_IND (0): connectable and scannable, all three channels; every 100 ms: at 500 ms a PC's reconnects got stuck.
+	 * The type argument is the advertising type plus the own address type << 8 (0x100: random, as before). */
+	ll_hci_adv_set_params(160, 160, own_type << 8, 0, (const uint8_t *)"\0\0\0\0\0\0", 7, 0);
 	ll_hci_adv_set_data(kind == 2 ? gBtRaw.adv_len : n, kind == 2 ? gBtRaw.adv : ADV);
 	ll_hci_adv_scan_response_set_data(kind == 2 ? 0 : sizeof RSP, RSP);
 	ll_hci_adv_enable(1);

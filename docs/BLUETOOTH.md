@@ -215,7 +215,7 @@ adverts the PC's dongle got stuck after a few reconnects, so it is 100 ms. Not t
 | Who may use it | only an encrypted link (`BT_Private` → `GATT_Secure`): a phone without the key gets "insufficient authentication" and has to go after 20 s. The radio sends a Security Request, so a paired phone encrypts by itself |
 | What is in the air | flags, and the serial service's UUID when asked; no name. Every 100 ms, under a resolvable private address that changes every 15 minutes (`air_new`). Paired phones have the radio's identity key (IRK, made from ER like the other keys, nothing stored) and know it under all of them |
 | BT SERIAL, BT CHIRP open | with the name, under the radio's own address; with `ENABLE_BT_PAIRED_ONLY=1` (the default) only a paired phone or PC gets in, as above |
-| BITCHAT beside it | `BT_Raw`: its own advertisement, under a non-resolvable address, takes turns with the link's every 2 s; who connects belongs to what was in the air. Events and data go to whose connection it is |
+| BITCHAT beside it | `BT_Raw`: its own advertisement, under a non-resolvable address (`gBtRaw.addr` 0, the default; 1 is a static random address of this radio's own, 2 the controller's own as a public address, for centrals that drop private addresses, such as Garmin watches), takes turns with the link's every 2 s; who connects belongs to what was in the air. Events and data go to whose connection it is |
 | BEACON, scanning, BITCHAT's own connections | a random address from each Bluetooth start |
 
 Paired with an older build (its address was a public one): remove the radio on the phone or PC and pair again.

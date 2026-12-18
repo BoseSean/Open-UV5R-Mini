@@ -8,6 +8,7 @@
 // whose first block empties a whole sector on the radio, so lib/cps.js sends its blocks as a whole and last.
 
 import * as Cps from './lib/cps.js';
+import { working } from './lib/working.js';
 
 const $ = id => document.getElementById(id);
 const WORK = 'cps.work';
@@ -1529,10 +1530,11 @@ async function writeRadio() {
       download(`uv5r-mini-before-${stamp()}.json`, JSON.stringify(Cps.toBackup(fresh, 'before the CPS wrote'), null, 1));
     }
     flash('Writing…');
+    working.begin('Saving to the radio', 'Writing the channels and settings that changed.');
     $('cps-prog').hidden = false;
     await Cps.writeChanges(raw, changes, {
-      progress: p => { $('cps-prog').value = p; },
-      log: t => flash(t),
+      progress: p => { $('cps-prog').value = p; working.progress(p, 1); },
+      log: t => { flash(t); working.line(t); },
     });
     $('cps-prog').hidden = true;
     state.base = Cps.cloneCodeplug(state.cp);
@@ -1540,8 +1542,10 @@ async function writeRadio() {
     saveWork();
     render();
     flash(`Written: ${changes.length} block(s), each read back the same.`, 'good');
+    working.end(`Written: ${changes.length} block(s), each read back the same.`, 'good');
   } catch (e) {
     flash(e.message, 'bad');
+    working.end('Not done: ' + e.message, 'bad');
   } finally {
     if (raw) { try { await Cps.end(raw); } catch { /* */ } }
     await port?.release();
