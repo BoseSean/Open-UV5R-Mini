@@ -290,6 +290,7 @@ check:
 	$(PYTHON) tests/cw_app_host.py
 	node tests/rf_example_host.mjs
 	node tests/pin_example_host.mjs
+	$(PYTHON) tests/channel_names_features_host.py
 	$(PYTHON) tools/mkfont9x12.py --check
 	$(PYTHON) tests/channel_names_host.py
 	node tests/cps_host.mjs
