@@ -800,6 +800,10 @@ The FM receiver's level is negative and dBm-like on a radio (strong stations rea
 - \[x\] FM RADIO 2.1: the level meter fills on a station (2.0 left it empty: the FM receiver's level is negative); seen on one NRFB, 2026-12-15
 - [ ] FM RADIO 2.1: a weak station and a frequency with no station, to check the bottom of the range (-100)
 
+## Pairing code stays on screen
+
+- [ ] Pair a phone by passkey and let the phone drop the request before typing the code: the six digits stay for 30 s (issue 134). A completed pairing clears them at once.
+
 ## Larger app storage records
 
 - [ ] Save and reload a 4076-byte record after power-off on NRF and NRFB.

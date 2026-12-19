@@ -3376,8 +3376,8 @@ static void bt_pair_tick(void)
 		shown = true;
 	} else if (shown) {
 		shown = false;
-		if (s_note == pin)
-			s_note_ms = 0;
+		if (s_note == pin)               /* the phone dropped the pairing before it was typed: the code stays 30 s (issue 134) */
+			s_note_ms = BT_PairState() == BT_PAIR_PAIRED ? 0u : 30000u;
 	}
 }
 #else
