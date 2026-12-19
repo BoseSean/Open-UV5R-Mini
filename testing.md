@@ -852,5 +852,5 @@ An app's connectable advert can use a static random address (`addr` = 1) or the 
 Stock's byte 0x03 keeps 0 to 4 (ALWAYS, 5S to 20S); 5 to 8 are new. CHIRP shows those as Always On. Emulator:
 `node tests/backlight_emu.mjs` (5S, 30S and 1M against the backlight pin).
 
-- [ ] MENU -> BACKLIGHT offers ALWAYS, 5S to 20S as before, then 30S, 1M, 2M and 5M; each keeps the screen lit that long after the last key or signal, then it fades out
+- \[x\] MENU -> BACKLIGHT offers ALWAYS, 5S to 20S as before, then 30S, 1M, 2M and 5M; each keeps the screen lit that long after the last key or signal, then it fades out (the longer times, one NRFB, 2026-12-19, in a build with the same change)
 - [ ] A longer time is kept over power-off; CHIRP shows it as Always On and leaves it as it is unless it is changed there; the web CPS shows it by name
