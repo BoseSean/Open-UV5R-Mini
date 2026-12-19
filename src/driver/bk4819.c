@@ -554,9 +554,18 @@ static void tx_start(uint16_t state)
 
 void BK4819_TxOn(void) { tx_start(BK4819_REG30_TX_ON); }
 
-void BK4819_TxPrepare(bool pll_only)
+void BK4819_TxPrepare(bool pulse_cal)
 {
-	tx_start(pll_only ? BK4819_REG30_PLL_VCO : BK4819_REG30_TX_ON & ~BK4819_REG30_PA_GAIN);
+	if (!pulse_cal) {
+		tx_start(BK4819_REG30_TX_ON & ~BK4819_REG30_PA_GAIN);
+		return;
+	}
+	/* NRFB CW only. Start from idle with the tested CW preset and CAL low.
+	 * The radio layer supplies the calibration edges with the PA gate closed. */
+	BK4819_WriteRegister(BK4819_REG_30, 0);
+	BK4819_WriteRegister(BK4819_REG_37, gVariant.reg37);
+	BK4819_WriteRegister(BK4819_REG_52, 0x028F);
+	BK4819_WriteRegister(BK4819_REG_30, BK4819_REG30_TX_PLL_ON);
 }
 
 /* A local tone through the speaker (key beep). The tone generator only runs with the transmit audio path on: with the

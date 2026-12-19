@@ -31,9 +31,13 @@ static int amp, led_rx, led_tx;
 static BK4819_AF_t af;
 
 static uint16_t regs[128] = { [0x3D] = 0x2AAB, [0x73] = 0x4691, [0x7E] = 0x302E, [0x13] = 0x03BE };
-static uint32_t raw_clock, pll_power_at, pll_cal_at, pll_enable_at;
+static uint32_t raw_clock, low_at, cal_at;
+static unsigned attempts, samples, lock_on = 1, drop_sample;
+static unsigned delay_after, bad_after;
+static bool early_only, late_lock;
+static bool bad_bias, short_low;
 static unsigned pa_gate_writes;
-static bool prep_overlap, lose_lock_on_enable;
+static bool prep_overlap;
 static int gain_writes;
 static unsigned reg_writes, beeps, cw_polls, beep_hook_calls;
 void APP_ContactPoll(void) { cw_polls++; }   /* radio.c's weak call, during the CW waits */
@@ -62,21 +66,20 @@ bool BK4819_SquelchOpen(void)
 void BK4819_WriteRegister(uint8_t r, uint16_t v)
 {
 	if (r == BK4819_REG_30) {
-		uint16_t pll_cal = BK4819_REG30_PLL_VCO | BK4819_REG30_VCO_CAL;
-		bool enabling_tx = v == (BK4819_REG30_TX_ON & ~BK4819_REG30_PA_GAIN) && regs[r] == pll_cal;
+		bool low = v == 0x41F6;
+		bool edge = v == 0xC1F6 && regs[r] == 0x41F6;
 
 		if (v & BK4819_REG30_PA_GAIN)
 			pa_gate_writes++;
-		if (v == BK4819_REG30_PLL_VCO)
-			pll_power_at = raw_clock;
-		if (v == pll_cal)
-			pll_cal_at = raw_clock;
-		if (enabling_tx) {
-			pll_enable_at = raw_clock;
-			if (lose_lock_on_enable)
-				regs[BK4819_REG_0C] = 0;
+		if (low)
+			low_at = raw_clock;
+		if (edge) {
+			cal_at = raw_clock;
+			short_low |= cal_at - low_at < (attempts ? 94u : 375u);   /* 250 us or 1 ms at 375 kHz */
+			attempts++;
+			samples = 0;
 		}
-		if (v == BK4819_REG30_PLL_VCO || v == pll_cal || enabling_tx) {
+		if (low || edge) {
 			prep_overlap |= (reg36 != 0x7F || !test_pins[PIN_RX_FRONT] ||
 			                 !(reg33 & BK4819_GPIO_RX_UHF) || (reg33 & (BK4819_GPIO_TX_VHF | BK4819_GPIO_TX_UHF)));
 		}
@@ -112,11 +115,32 @@ void BK4819_RxOn(void) { reg30 = 0xBFF1; }
 void BK4819_Sleep(void) { reg30 = 0; }
 void SYSTEM_DelayUs(uint32_t us) { (void)us; }
 void SYSTEM_WaitUs(uint32_t us) { (void)us; }
-uint16_t BK4819_ReadRegister(uint8_t r) { return r == 0x63 ? 0 : regs[r & 127]; }
-void BK4819_TxOn(void) { reg30 = 0xC1FE; }
-void BK4819_TxPrepare(bool pll_only)
+uint16_t BK4819_ReadRegister(uint8_t r)
 {
-	BK4819_WriteRegister(BK4819_REG_30, pll_only ? BK4819_REG30_PLL_VCO : BK4819_REG30_TX_ON & ~BK4819_REG30_PA_GAIN);
+	if (r == BK4819_REG_33) return reg33;
+	if (r == BK4819_REG_36) {
+		if (regs[0x30] == 0xC1F6 && attempts) {
+			if (attempts == delay_after)
+				raw_clock += 3u * 375u;
+			if (attempts == bad_after)
+				return 0x017F;
+		}
+		return bad_bias ? 0x017F : reg36;
+	}
+	if (r == BK4819_REG_0C && regs[0x30] == 0xC1F6) {
+		samples++;
+		if (attempts < lock_on)
+			return early_only && samples == 1 ? 1u << 9 : 0x0020u;
+		if ((late_lock && samples < 3) || samples == drop_sample)
+			return 0x0020u;   /* REG_0C on the 144.050 MHz miss */
+	}
+	return r == 0x63 ? 0 : regs[r & 127];
+}
+void BK4819_TxOn(void) { reg30 = 0xC1FE; }
+void BK4819_TxPrepare(bool pulse_cal)
+{
+	attempts = samples = 0;
+	BK4819_WriteRegister(BK4819_REG_30, pulse_cal ? BK4819_REG30_TX_PLL_ON : BK4819_REG30_TX_ON & ~BK4819_REG30_PA_GAIN);
 }
 void BK4819_TxMute(bool on) { (void)on; }
 static uint8_t mic_gain = 0xFF;
@@ -194,7 +218,7 @@ int main(void)
 {
 	uint8_t h;
 	uint16_t bias;
-	bool isolated = gVariantKind == SYS_KIND_NRFB;
+	bool pulses = gVariantKind == SYS_KIND_NRFB;
 
 	RADIO_Init();
 	make_cal();
@@ -209,7 +233,7 @@ int main(void)
 	rssi = 60;
 	ticks(20);
 	bias = (uint16_t)(CALIB_PaBias(14552000u, POWER_LOW) << 8 | CALIB_PaGain(POWER_LOW));
-	regs[BK4819_REG_0C] = isolated ? 1u << 9 : 0;
+	regs[BK4819_REG_0C] = pulses ? 1u << 9 : 0;
 
 	RF_Open(&app_a);
 	CHECK(RF_Overlay(RF_OVERLAY_USB) && tuned_freq == 14404070u && amp,
@@ -220,10 +244,10 @@ int main(void)
 	CHECK(h != 0 && !strcmp(RF_Why(), "OK"), "chain: the RF layer grants CW on the calibrated channel");
 	CHECK(RF_Prepare(h) && RADIO_State() == RADIO_TX && !(regs[0x30] & BK4819_REG30_PA_GAIN),
 	      "chain: prepared through both layers, the PA still off");
-	if (isolated) {
-		CHECK(!prep_overlap && pll_cal_at - pll_power_at >= tps / 1000u &&
-		      pll_enable_at - pll_cal_at >= 4u * tps / 1000u && raw_clock - pll_enable_at >= 3u * tps / 1000u,
-		      "chain: NRFB calibrates and settles before selecting TX, both paths and the PA off");
+	CHECK(attempts == (pulses ? 1u : 0u), "chain: only NRFB pulses CAL");
+	if (pulses) {
+		CHECK(!prep_overlap && !short_low && samples == 6 && raw_clock - cal_at >= 6u * tps / 1000u,
+		      "chain: wait for lock and confirm before selecting TX, both paths and the PA off");
 	}
 	CHECK(tuned_freq == 14552000u && gVfo.freq == 14404000u, "chain: TX tunes the split without changing RX");
 	beep_hook_calls = 0;
@@ -258,21 +282,73 @@ int main(void)
 	CHECK(RF_Prepare(h), "chain: a new prepare can retry on the same handle");
 	RF_Release(h);
 
-	if (isolated) {
+	if (pulses) {
 		unsigned gates = pa_gate_writes;
 		CHECK(RF_Overlay(RF_OVERLAY_USB), "chain: reopen the overlay for a PLL fault");
 		h = RF_Request(14552000u, 0, RF_MODE_CW, 5000u);
-		regs[BK4819_REG_0C] = 0;
-		CHECK(h && !RF_Prepare(h) && !strcmp(RF_Why(), "CW PLL UNLOCKED") && pa_gate_writes == gates &&
-		      tuned_freq == 14404070u && RADIO_State() == RADIO_RX_OPEN && reg36 == 0x7F,
-		      "chain: an unlocked calibration reports why and restores CW receive");
-		regs[BK4819_REG_0C] = 1u << 9;
-		lose_lock_on_enable = true;
+		bad_bias = true;
+		CHECK(h && !RF_Prepare(h) && !RADIO_CwActive() && pa_gate_writes == gates,
+		      "chain: unsafe bias readback blocks preparation");
+		bad_bias = false;
+		regs[BK4819_REG_0C] = 0x0020;
 		CHECK(!RF_Prepare(h) && !strcmp(RF_Why(), "CW PLL UNLOCKED") && pa_gate_writes == gates &&
-		      !(reg33 & (BK4819_GPIO_TX_VHF | BK4819_GPIO_TX_UHF)),
-		      "chain: lock is checked again after enabling the PA-off TX state");
-		lose_lock_on_enable = false;
+		      attempts == 5 && samples == 3 && tuned_freq == 14404070u && RADIO_State() == RADIO_RX_OPEN && reg36 == 0x7F,
+		      "chain: five missed locks restore CW receive");
 		regs[BK4819_REG_0C] = 1u << 9;
+		for (drop_sample = 3; drop_sample <= 6; drop_sample++) {
+			CHECK(!RF_Prepare(h) && !strcmp(RF_Why(), "CW PLL UNLOCKED") && pa_gate_writes == gates &&
+			      attempts == (drop_sample == 3 ? 4u : 1u) && !(reg33 & (BK4819_GPIO_TX_VHF | BK4819_GPIO_TX_UHF)),
+			      "chain: a low third sample retries, a lost confirmation aborts (%u)", drop_sample);
+		}
+		drop_sample = 0;
+		/* High only at 1 ms on the first three attempts. There is no time for a
+		 * fifth, so the fourth must still be able to acquire at its third sample. */
+		early_only = late_lock = true;
+		lock_on = 4;
+		CHECK(RF_Prepare(h) && attempts == 4 && samples == 6 && pa_gate_writes == gates,
+		      "chain: keep the full fourth attempt when the fifth cannot fit");
+		RF_Release(h);
+		CHECK(RF_Overlay(RF_OVERLAY_USB), "chain: receive after a late fourth lock");
+		h = RF_Request(14405000u, 0, RF_MODE_CW, 5000u);
+		early_only = false;
+		for (lock_on = 1; lock_on <= 5; lock_on++) {
+			if (lock_on == 5)
+				raw_clock = UINT32_MAX - 900u;
+			late_lock = lock_on == 1 || lock_on == 5;
+			uint32_t start = raw_clock;
+			/* The first miss takes 3 ms, subsequent all-low misses take 2 ms. */
+			uint32_t expected = (7u + (lock_on > 1 ? 2u * lock_on - 1u : 0u)) * tps / 1000u +
+			                    (lock_on - 1u) * 94u;
+
+			CHECK(RF_Prepare(h) && attempts == lock_on && samples == 6 && !short_low && !prep_overlap &&
+			      tuned_freq == 14405000u && reg36 == 0x7F && pa_gate_writes == gates && raw_clock - start >= expected &&
+			      raw_clock - start < expected + 100u, "chain: lock on calibration %u", lock_on);
+			RF_Release(h);
+			CHECK(RF_Overlay(RF_OVERLAY_USB), "chain: receive after cancelling a prepared mark");
+			h = RF_Request(14405000u, 0, RF_MODE_CW, 5000u);
+		}
+		late_lock = false;
+		lock_on = 5;
+		for (drop_sample = 4; drop_sample <= 6; drop_sample++) {
+			CHECK(!RF_Prepare(h) && !strcmp(RF_Why(), "CW PLL UNLOCKED") && attempts == 5 &&
+			      samples == drop_sample && tuned_freq == 14404070u && amp && pa_gate_writes == gates,
+			      "chain: fifth attempt loses confirmation at sample %u", drop_sample);
+		}
+		drop_sample = 0;
+		for (unsigned i = 4; i <= 5; i++) {
+			bad_after = i;
+			CHECK(!RF_Prepare(h) && attempts == i && !RADIO_CwActive() && RADIO_State() == RADIO_RX_OPEN,
+			      "chain: bad PA readback after attempt %u", i);
+			bad_after = 0;
+			delay_after = i;
+			CHECK(!RF_Prepare(h) && attempts == i && !RADIO_CwActive() && RADIO_State() == RADIO_RX_OPEN &&
+			      tuned_freq == 14404070u && gVfo.tx_freq == 14549000u && reg36 == 0x7F && amp,
+			      "chain: reject a fifth attempt over budget after attempt %u", i);
+			delay_after = 0;
+		}
+		CHECK(!prep_overlap && !short_low && pa_gate_writes == gates && !led_tx &&
+		      !(reg33 & (BK4819_GPIO_TX_VHF | BK4819_GPIO_TX_UHF)), "chain: failed retries leave TX off");
+		lock_on = 1;
 		CHECK(RF_Prepare(h), "chain: lock recovered before a key request");
 		regs[BK4819_REG_0C] = 0;
 		CHECK(!RF_Key(h, true) && !strcmp(RF_Why(), "CW PLL UNLOCKED") && pa_gate_writes == gates &&

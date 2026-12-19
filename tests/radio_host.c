@@ -81,12 +81,17 @@ void BK4819_RxOn(void) { reg30 = 0xBFF1; }
 void BK4819_Sleep(void) { reg30 = 0; }
 void SYSTEM_DelayUs(uint32_t us) { (void)us; }
 void SYSTEM_WaitUs(uint32_t us) { (void)us; }
-uint16_t BK4819_ReadRegister(uint8_t r) { return r == 0x63 ? 0 : (uint16_t)(regs[r & 127] | (r == BK4819_REG_0C ? 1u << 9 : 0)); }   /* the PLL locks */
+uint16_t BK4819_ReadRegister(uint8_t r)
+{
+	if (r == BK4819_REG_33) return reg33;
+	if (r == BK4819_REG_36) return reg36;
+	return r == 0x63 ? 0 : (uint16_t)(regs[r & 127] | (r == BK4819_REG_0C ? 1u << 9 : 0));   /* the PLL locks */
+}
 void BK4819_TxOn(void) { reg30 = 0xC1FE; }
-void BK4819_TxPrepare(bool pll_only)
+void BK4819_TxPrepare(bool pulse_cal)
 {
 	BK4819_WriteRegister(BK4819_REG_52, 0x028F);
-	BK4819_WriteRegister(BK4819_REG_30, pll_only ? BK4819_REG30_PLL_VCO : BK4819_REG30_TX_ON & ~BK4819_REG30_PA_GAIN);
+	BK4819_WriteRegister(BK4819_REG_30, pulse_cal ? BK4819_REG30_TX_PLL_ON : BK4819_REG30_TX_ON & ~BK4819_REG30_PA_GAIN);
 }
 void BK4819_TxMute(bool on) { BK4819_WriteRegister(BK4819_REG_50, on ? 0xBB20 : 0x3B20); }
 static uint8_t mic_gain = 0xFF;
