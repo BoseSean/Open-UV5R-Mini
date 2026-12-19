@@ -23,7 +23,7 @@ MODULE_SRC += src/app/fmradio.c
 ifneq ($(ENABLE_APP_FM),0)
 MODULE_LIST += fmradio
 endif
-$(BUILD)/mod/fmradio.elf: MOD_ARGS := --defsym=APP_DEF=APP_FM --defsym=APP_AT=0x01E67000 --defsym=APP_UNITS=4 --defsym=APP_RAM=0x0002B0C0 --defsym=APP_RAM_LEN=512 --defsym=APP_ID=0 --defsym=APP_FLAGS=0 --defsym=APP_VER=0x0200
+$(BUILD)/mod/fmradio.elf: MOD_ARGS := --defsym=APP_DEF=APP_FM --defsym=APP_AT=0x01E67000 --defsym=APP_UNITS=4 --defsym=APP_RAM=0x0002B0C0 --defsym=APP_RAM_LEN=512 --defsym=APP_ID=0 --defsym=APP_FLAGS=0 --defsym=APP_VER=0x0201
 $(BUILD)/mod/fmradio.elf: $(BUILD)/src/app/fmradio.o
 MOD_OBJ_fmradio := $(BUILD)/src/app/fmradio.o
 

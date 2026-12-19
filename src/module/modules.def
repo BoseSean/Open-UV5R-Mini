@@ -266,7 +266,7 @@ module heard      2 1      0     HEARD      radio  1.0  -
 gap 0 192    # was SPECTRUM (id 3): an app of the apps repo now
 gap 0 256    # was METER (id 4): an app of the apps repo now
 gap 0 0    # was CHANNELS (id 5): an app of the apps repo now
-module fmradio   0 4    512   FM         radio  2.0  -    # FM RADIO: part of the system until 1.0.21; in APRS's place (id 6, an app of the apps repo now)
+module fmradio   0 4    512   FM         radio  2.1  -    # FM RADIO: part of the system until 1.0.21; in APRS's place (id 6, an app of the apps repo now)
 gap 0 1152   # the rest of APRS's place
 gap 0 160    # was SUBGHZ (id 7): an app of the apps repo now
 gap 0 320    # was MORSE (id 8): an app of the apps repo now

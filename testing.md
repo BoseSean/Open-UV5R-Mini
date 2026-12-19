@@ -783,6 +783,15 @@ acquisition still need hardware validation, as does NRFB reception.
 Full `make check` passed on Linux. The earlier native macOS run stopped at Clang's ELF section
 error in `appdata.c`. No update/core, storage layout, channel ABI or font asset changes.
 
+## Broadcast FM level
+
+The FM receiver's level is negative and dBm-like on a radio (strong stations read -40 and -30 on one NRFB,
+2026-12-15). Both meters now span -100 (empty) to -20 (full); a positive reading keeps the old 0-60 scale.
+
+- [ ] Broadcast FM (WFM) on the main screen: the signal meter fills on a station, more on a strong one than a weak one, and is empty on a frequency with no station
+- \[x\] FM RADIO 2.1: the level meter fills on a station (2.0 left it empty: the FM receiver's level is negative); seen on one NRFB, 2026-12-15
+- [ ] FM RADIO 2.1: a weak station and a frequency with no station, to check the bottom of the range (-100)
+
 ## Larger app storage records
 
 - [ ] Save and reload a 4076-byte record after power-off on NRF and NRFB.
