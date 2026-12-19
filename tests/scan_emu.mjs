@@ -68,6 +68,34 @@ const down = await r.freq();
 check(down < up, 'DOWN goes on downwards: ' + down);
 r.signal(false);
 await r.key('EXIT');
+
+// SCAN FROM and SCAN TO: a scan stays between them, and ALL (0) is the whole range again (issue 137)
+let from, to;
+for (const s of (await readConf(r)).sections)
+  for (const x of await readSection(r, s.id)) { if (x.name === 'SCAN FROM') from = x; if (x.name === 'SCAN TO') to = x; }
+check(from && to, 'SCAN FROM and SCAN TO are in the menu');
+check(from.value === 'ALL' && to.value === 'ALL', 'both read ALL at first: ' + from.value + ' ' + to.value);
+await putSetting(r, from.id, 144);
+await putSetting(r, to.id, 146);
+await tune('145000');
+await r.key('#', 900);
+let lo = 999, hi = 0;
+for (let i = 0; i < 12; i++) { await r.wait(250); const g = await r.freq(); lo = Math.min(lo, g); hi = Math.max(hi, g); }
+check(lo >= 144 && hi <= 146 && hi > lo, 'the scan stays between 144 and 146: ' + lo + ' to ' + hi);
+await r.key('EXIT');
+await tune('300000');                              // outside: it comes in at the near end
+await r.key('#', 900);
+await r.wait(500);
+f = await r.freq();
+check(f >= 144 && f <= 146, 'from outside it comes in at 144: ' + f);
+await r.key('EXIT');
+await putSetting(r, from.id, 0);
+await tune('145000');
+await r.key('#', 900);
+await r.wait(3000);
+f = await r.freq();
+check(f > 146 || f < 144, 'with ALL it is not held in 144 to 146 (' + f + ')');
+await r.key('EXIT');
 r.end();
 console.log(bad ? bad + ' FAILED' : 'scan_emu: all passed');
 process.exit(bad ? 1 : 0);

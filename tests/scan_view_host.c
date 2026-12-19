@@ -23,6 +23,7 @@ static bool ZONES_Has(unsigned z, unsigned n) { assert(z == 0); flash_reads++; r
 static bool channel_set(int n) { tunes++; s_ch = n; return filled[n]; }
 void RADIO_Beep(uint16_t f, uint16_t ms) { (void)f; (void)ms; beeps++; }
 static bool skipped(uint32_t f) { (void)f; return false; }
+static bool scan_range(uint32_t *lo, uint32_t *hi) { (void)lo; (void)hi; return false; }   /* no limits: the whole range */
 static void vfo_retune(uint32_t f) { gVfo.freq = f; }
 static void copy_text(char *d, const char *s, unsigned n) { snprintf(d, n, "%s", s); }
 uint32_t SYSTEM_Ms(void) { return now; }

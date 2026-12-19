@@ -800,6 +800,12 @@ The FM receiver's level is negative and dBm-like on a radio (strong stations rea
 - \[x\] FM RADIO 2.1: the level meter fills on a station (2.0 left it empty: the FM receiver's level is negative); seen on one NRFB, 2026-12-15
 - [ ] FM RADIO 2.1: a weak station and a frequency with no station, to check the bottom of the range (-100)
 
+## Scan range
+
+- [ ] MENU, SCAN: SCAN FROM and SCAN TO read ALL. Set 144 and 148: a VFO scan stays between them, and from outside it comes in at the near end.
+- [ ] SCAN FROM down to ALL (or typing 000) is the whole receive range again. Check the same over the Bluetooth link and the web Tools tab.
+- [ ] A radio that had stock's 400 to 470 range reads ALL. A range of 400 to 470 cannot be set, as that pair counts as ALL.
+
 ## Larger app storage records
 
 - [ ] Save and reload a 4076-byte record after power-off on NRF and NRFB.
