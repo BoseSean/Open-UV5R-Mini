@@ -536,7 +536,7 @@ const onOff = ['Off', 'On'];
 export const SETTINGS = [
   { off: 0x00, name: 'Squelch', kind: 'number', min: 0, max: 9 },
   { off: 0x01, name: 'Battery save', kind: 'list', options: onOff },
-  { off: 0x03, name: 'Backlight', kind: 'list', options: ['Always', '5 s', '10 s', '15 s', '20 s'] },
+  { off: 0x03, name: 'Backlight', kind: 'list', options: ['Always', '5 s', '10 s', '15 s', '20 s', '30 s', '1 min', '2 min', '5 min'] },
   { off: 0x04, name: 'Dual watch', kind: 'list', options: onOff },
   { off: 0x05, name: 'TX timeout', kind: 'list', options: ['Off', '15 s', '30 s', '45 s', '60 s', '75 s', '90 s', '105 s', '120 s', '135 s', '150 s', '165 s', '180 s'] },
   { off: 0x06, name: 'Beep', kind: 'list', options: onOff },

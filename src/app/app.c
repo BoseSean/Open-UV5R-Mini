@@ -1029,7 +1029,8 @@ static const char *const L_ONOFF[] = { "OFF", "ON" };
  * programmer that turns dual watch on shows both again: nothing is ever heard from a side that is not on the screen. */
 static const char *const L_WATCH[] = { "SINGLE VFO", "SINGLE WATCH", "DUAL WATCH" };
 static const char *const L_SKIP_TIME[] = { "SESSION", "5 MIN", "10 MIN", "15 MIN" };
-static const char *const L_BACKLIGHT[] = { "ALWAYS", "5S", "10S", "15S", "20S" };
+static const char *const L_BACKLIGHT[] = { "ALWAYS", "5S", "10S", "15S", "20S", "30S", "1M", "2M", "5M" };
+static const uint16_t BACKLIGHT_S[] = { 0, 5, 10, 15, 20, 30, 60, 120, 300 };   /* seconds, as L_BACKLIGHT */
 static const char *const L_BRIGHT[] = { "100%", "50%", "25%", "10%" };
 static const char *const L_PTTID[] = { "OFF", "BOT", "EOT", "BOTH" };
 static const char *const L_DISP[] = { "NAME", "FREQ", "NUMBER" };
@@ -1078,7 +1079,7 @@ static uint8_t s_bt_on;                  /* the remote control's link, for paire
 #define NUMBER(label, value, n, factor, base, suffix, format) \
 	{ .name = label, .var = value, .unit = suffix, .mul = factor, .add = base, .count = n, .style = format }
 static const SetItem_t SET_ITEMS[] = {
-	CHOICES("BACKLIGHT",  RAW(SET_BACKLIGHT), 5, L_BACKLIGHT),
+	CHOICES("BACKLIGHT",  RAW(SET_BACKLIGHT), 9, L_BACKLIGHT),
 	CHOICES("BEEP",       RAW(SET_BEEP),      2, L_ONOFF),
 	NUMBER("TX TIMEOUT",  RAW(SET_TOT),     13,  15,   0, "S",  SET_NUMBER_OFF),
 	CHOICES("BUSY LOCK",  RAW(SET_BCL),       2, L_ONOFF),
@@ -4672,7 +4673,8 @@ void APP_Init(void)
 #endif
 }
 
-/* Backlight as the stock setting 0x03: 0 always on, 1-4 = 5/10/15/20 s after the last key, PTT or signal. */
+/* Backlight as the stock setting 0x03: 0 always on, 1-4 = 5/10/15/20 s after the last key, PTT or signal, as stock;
+ * 5-8 = 30 s, 1, 2 and 5 min, ours (CHIRP shows those as always on). */
 static void light_wake(void)
 {
 	s_light_ms = 0;
@@ -4686,9 +4688,9 @@ static void light_tick(void)
 {
 	uint8_t bl = gStock.raw[SET_BACKLIGHT];
 
-	if (!bl || bl > 4 || !s_light_on)
+	if (!bl || bl >= sizeof BACKLIGHT_S / sizeof BACKLIGHT_S[0] || !s_light_on)
 		return;
-	if ((s_light_ms += APP_TICK_MS) >= 5000u * bl) {
+	if ((s_light_ms += APP_TICK_MS) >= 1000u * BACKLIGHT_S[bl]) {
 		s_light_on = false;
 		BACKLIGHT_FadeOut();
 	}
