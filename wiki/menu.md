@@ -5,7 +5,7 @@ its items, the current value is shown on the right, and the item's number sits i
 Items are numbered on from one section to the next, so a number typed on any page goes straight to that
 item: two digits, or one digit then `MENU`.
 
-> Note: CHANNEL is items 1 to 14, SCAN is 15 to 25 and TRANSMIT is 26 to 37. Everything after them
+> Note: CHANNEL is items 1 to 14, SCAN is 15 to 27 and TRANSMIT is 28 to 39. Everything after them
 > moves as apps are installed, because the APPS and BLUETOOTH sections have one row per app.
 
 A menu left alone closes after the time set in MENU EXIT. Hold the flashlight key on any page to see what
@@ -43,8 +43,10 @@ main screen then shows the stations it hears.
 | A/B | A, B | Which side is selected, and which side the next keys act on |
 | MEMORY | VFO, MEMORY | Switches between the radio's own VFO and its memory channels |
 | WATCH MODE | SINGLE VFO, SINGLE WATCH, DUAL WATCH | SINGLE VFO shows only the selected side. DUAL WATCH also checks the other side while the selected one is quiet |
-| SCAN | | Starts scanning: the VFO over everything it receives, or the channels marked for it |
+| SCAN | | Starts scanning: the VFO over everything it receives (or between SCAN FROM and SCAN TO), or the channels marked for it |
 | SCAN MODE | TIME, CARRIER, SEARCH | How the scan resumes: 5 seconds after a signal, 2 seconds after it goes, or not at all |
+| SCAN FROM | ALL, or a frequency in MHz | The low end of the VFO scan. ALL scans the whole receive range. UP and DOWN change it by 1 MHz, three digits type it, 000 or going past an end of the receiver is ALL |
+| SCAN TO | ALL, or a frequency in MHz | The high end of the VFO scan, the same way |
 | TONE SCAN | | Finds the CTCSS or DCS tone a signal carries |
 | TSCAN SAVE | RX+TX, RX, TX | Where the tone found goes |
 | ZONE | ALL, or a zone's name | UP, DOWN and the channel scan stay in the zone. Each side has its own |

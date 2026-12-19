@@ -2,6 +2,7 @@
 // the radio, at most 60 characters (the radio shows 21 a row). Newest first. at: UTC, when it was written; it counts as
 // new for a radio whose build is older than that and a version that is newer. The apps' own are in appinfo.js (news).
 export const SYSTEM_NEWS = [
+  { at: '2026-12-19T06:00:00Z', text: 'SCAN FROM and SCAN TO are back: a VFO scan can be held between two frequencies, ALL is the whole range' },
   { at: '2026-12-17T18:00:00Z', text: 'Switched on again while dimming: restarts at once' },
   { at: '2026-12-17T16:28:04Z', text: 'NRFB CW retries PLL calibration before a mark if needed' },
   { at: '2026-12-17T03:00:00Z', text: 'HOME APP: an app can be the home screen' },
