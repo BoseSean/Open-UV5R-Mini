@@ -242,7 +242,7 @@ test('an empty slot decodes to nothing', () => {
 console.log('settings');
 test('the settings table names the bytes src/app/app.c has', () => {
   const byOff = new Map(Cps.SETTINGS.map(s => [s.off, s]));
-  assert.equal(byOff.get(0x03).options.length, 5);         // BACKLIGHT, L_BACKLIGHT
+  assert.equal(byOff.get(0x03).options.length, 9);         // BACKLIGHT, L_BACKLIGHT (stock's 5, then 30 s to 5 min)
   assert.equal(byOff.get(0x05).options.length, 13);        // TX TIMEOUT, 13 values
   assert.equal(byOff.get(0x0A).options.length, 3);         // SCAN MODE, L_SCANMODE
   assert.equal(byOff.get(0x15).options.length, 11);        // RPT TAIL, 11 values
