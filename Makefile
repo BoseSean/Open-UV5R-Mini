@@ -308,8 +308,6 @@ check:
 	$(PYTHON) tests/extflash_map_host.py
 	$(PYTHON) tests/channel_names_program_host.py
 	$(PYTHON) tests/ui_preview.py --names16
-	$(PYTHON) tests/ui_preview.py --compact
-	$(PYTHON) tests/ui_preview.py --names16 --compact
 	$(PYTHON) tests/zones_host.py
 	$(PYTHON) tests/theme_host.py
 	$(PYTHON) tests/userfont_host.py

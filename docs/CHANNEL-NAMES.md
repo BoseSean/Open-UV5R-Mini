@@ -1,5 +1,7 @@
 # Optional 16-character channel names
 
+Depends on [PR #156](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/pull/156). Its built-in 9x12 font keeps extended names single-line in NAME and NAME + FREQ. This change reuses that font; no extra font installation or optional slot is required.
+
 Enable **16-character names · 9×12 scrolling** under **Programming and memory** in the web builder,
 or build with `ENABLE_CHANNEL_NAMES16=1`. The default is `0`.
 
@@ -14,6 +16,15 @@ The selected optional NAME font slot is used when it contains a valid 9×12 font
 uses the bundled original 9×12 glyphs from `assets/fonts/ui-plus-9x12.txt`. Empty, corrupt or differently
 sized slots do not cause wrapping. No font upload is required; the system-font selection is independent.
 `python tools/mkfont9x12.py --check` verifies the bundled table against that pixel art.
+
+## Scrolling preview
+
+![16-character name scrolling in NAME + FREQ](screenshots/channel-name-scroll.gif)
+
+Rendered by the production screen code with no optional font selected, enlarged 4x
+without smoothing. The active name is `KJ7IY COLTON VHF` (16 characters). Its frequency
+stays fixed. Frames are taken at 0, 3000, 3350, 3700, 4050 and 7050 ms. The GIF repeats
+for demonstration; the radio scrolls once per selection and returns to the start.
 
 ## Storage and compatibility
 
@@ -81,42 +92,37 @@ flash. It covers unrelated edits, RX/name edits, deletion, move/swap, unchanged
 reuploads, restoration after deletion or identity edits, sector boundaries and slot 999, over cable, Bluetooth, and cable in a
 Bluetooth-enabled build. The regular command still checks the default build.
 
-Host tests cover storage boundaries, app-struct size, invalid records, all single-bit suffix
-corruptions, write failures, disabled-mode preservation, C/JavaScript CRC agreement, cable/Bluetooth
-protocol mapping, calibration fences and font/scroll pixels. All 44 default screen previews match current upstream `917c2de` byte for byte.
+Host tests cover storage boundaries, app-struct size, invalid records, suffix corruption,
+write failures, disabled-mode preservation, C/JavaScript CRC agreement, cable/Bluetooth
+protocol mapping, calibration fences and font/scroll pixels. With the option disabled,
+all 48 previews match PR #156's renderer byte for byte.
 
-The underlying implementation was tested in UI+ build `ui-names16-bb1f9bb7` on an NRF UV-5R Mini,
-hardware V1.7: 249 channels, including 166 extended names, and all backed-up codeplug areas matched
-after update and cold restart. The operator confirmed single-line scrolling without wrapping. This
-focused extraction has additional host/build validation; its exact binary has not been tested on a
-radio. NRFB hardware testing remains outstanding.
+The underlying implementation was tested in UI+ build `ui-names16-bb1f9bb7` on an NRF
+HW V1.7 radio: 249 channels, including 166 extended names, and all backed-up codeplug
+areas matched after update and cold restart. The operator confirmed single-line
+scrolling without wrapping. That result predates the later legacy-upload suffix
+invalidation changes. The exact rebased binary still requires hardware validation;
+NRFB hardware testing also remains outstanding.
 
-Debug builds stacked on the NAME + FREQ contribution (`0c92535`), with all default
-features and SDK libraries included. Both features share the bundled 9×12 renderer;
-neither requires occupying an optional font slot.
+## Size and checks after PR #156
 
-| System image | NAME + FREQ, compact off | Names16, compact off | Names16 + compact fonts | Free with both |
+Debug builds based on #156 (`6e3b780`), with all default features and SDK libraries
+included. Both fonts are already built in by that PR and are not duplicated.
+
+| System image | PR #156 | Names16 off | Names16 on | Free when on |
 | --- | ---: | ---: | ---: | ---: |
-| NRF | 226,984 B | 229,992 B | 231,032 B | 80,264 B |
-| NRFB | 227,416 B | 230,424 B | 231,448 B | 79,848 B |
+| NRF | 229,256 B | 229,272 B | 231,160 B | 80,136 B |
+| NRFB | 229,688 B | 229,704 B | 231,592 B | 79,704 B |
 
-With names16 disabled, sizes are 226,984/227,416 B without compact fonts and
-229,096/229,528 B with them (NRF/NRFB). The latter is 16 B above the standalone
-NAME + FREQ compact build; disabled features are not advertised to programmers.
+Relative to #156, the enabled option adds 1,904 bytes of system image and 56 bytes
+of `.bss`. Disabled, it adds 16 bytes of system image and no static RAM. `.data` and
+`.ram2` are unchanged. Core image prefixes match #156 for both variants. Both NRF packages passed installer integrity and wrong-kind refusal checks; NRFB is linked, not packaged or flashed.
 
-The enabled option adds 56 bytes of `.bss` versus the NAME + FREQ base, with `.data` and `.ram2`
-unchanged. The disabled build adds no static RAM. Core ELF files match upstream for
-both variants. NRF packaging and installer integrity checks passed; NRFB was linked
-but not packaged or flashed because no corresponding stock container was available.
-
-The full Linux `make check` recipe passed. Its ABI mutation check reports two
-pre-existing 32-bit-only cases skipped on the 64-bit host; target builds retain
-the actual ABI size assertions. Both `python tests/chirp_host.py` and its `--names16` variant passed on all
-three simulated links using unchanged CHIRP commit
-`02f134126cf2967766882ff86f07f20a8f3b66e3`. `node tests/cps_host.mjs` passed.
-
-All four combinations of the long-name and compact-font switches are covered by
-renderer tests and NRF/NRFB builds. Combined-view tests check the full 16-character
-name, the final scroll pixels, a fixed frequency row, one-pass return and transitions
-through scan, TX, side selection, typing, RX-only and display modes. `make check`
-runs these tests. Exact-build hardware validation remains pending.
+Linux `make check` passed, including CPS, enabled/disabled storage and protocol checks,
+font selection, full 16-character scroll endpoints, fixed frequency rows, one-pass
+return and redraws through scan, TX, side selection, typing, RX-only and display modes.
+Two existing 32-bit ABI mutation cases skip on the 64-bit host; target ABI assertions
+compile. Stock-container checks need local stock files and are verified separately
+for NRF. Actual-driver CHIRP checks passed with names disabled and enabled
+on all three simulated links using unchanged driver commit
+`02f134126cf2967766882ff86f07f20a8f3b66e3`.

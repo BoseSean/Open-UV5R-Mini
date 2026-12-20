@@ -874,14 +874,14 @@ Stock's byte 0x03 keeps 0 to 4 (ALWAYS, 5S to 20S); 5 to 8 are new. CHIRP shows 
 
 Linux host checks and NRF/NRFB debug builds passed. Host rendering checks cover the twelfth glyph and redraw transitions, including RX-only frequency-entry return. See [NAME-FREQUENCY](docs/NAME-FREQUENCY.md) for size, compatibility and screenshots.
 
-## Optional names rebased onto 917c2de
+## Optional names based on PR #156
 
-Linux `make check` passed. The default and `--names16` CHIRP tests passed over cable,
-Bluetooth and cable in the Bluetooth-enabled build, using CHIRP 02f134126cf2967766882ff86f07f20a8f3b66e3.
-The real driver uploaded edited, deleted, moved and swapped stock records; full-name
-reads retained matching tails and ignored mismatches. The suffix sectors were unchanged.
-Both options link on NRF/NRFB with default features and SDK libraries present. All 44
-existing default previews match current upstream. Exact extracted hardware tests remain
-pending; see docs/CHANNEL-NAMES.md for storage limits and current sizes.
+Linux host/CPS checks and NRF/NRFB builds cover both option states. All 48 disabled-mode
+previews match #156. The production renderer also checks the full 16-character scroll
+endpoint, return and fixed frequency row. Actual CHIRP-driver tests exercise unchanged,
+edited, deleted, moved, swapped and restored channel records on all three simulated links.
+See [CHANNEL-NAMES](docs/CHANNEL-NAMES.md) for storage limits, sizes and earlier UI+ hardware results.
 
-- [ ] Optional names: on the exact revised build, rename/delete through a legacy programmer and restore the old record; the old suffix must stay cleared. Confirm web CPS retains full names.
+- [ ] Exact rebased NRF/NRFB build: edit and save a 16-character name in the radio and web CPS; verify after a cold restart.
+- [ ] Exact rebased build: check NAME and NAME + FREQ, single/dual views, one-pass scrolling, RX-only, scan and typing.
+- [ ] Exact rebased build: rename/delete through a legacy programmer and restore the old record; the old suffix stays cleared. Confirm capability-aware web CPS retains full names.
