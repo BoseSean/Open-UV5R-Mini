@@ -103,14 +103,14 @@ function clearVariant() {
 function setVariant(v) {
   if (state.variant !== v) dropKind(v);
   const k = kind();
-  msg($('variant-msg'), { nrf: 'NRF (V0.27): the kind our firmware runs on.',
-    nrfb: 'NRFB (V0.04): our firmware has been run on this kind by a few people. Only for a radio that shipped with V0.04: a V0.05 radio would not start.',
-    nrfb05: 'NRFB (V0.05): nobody has run our firmware on a V0.05 radio.',
-    nrfhw10: 'NRF (V0.26, hardware V1.0): nobody has tried this build on one.' }[v],
+  msg($('variant-msg'), { nrf: 'NRF (V0.27): the kind our firmware runs on. Many people have flashed it successfully, but we cannot guarantee it will work perfectly the first time.',
+    nrfb: 'NRFB (V0.04): our firmware has been run on this kind by a few people. Only for a radio that shipped with V0.04: a V0.05 radio would not start. We cannot guarantee it will work perfectly the first time.',
+    nrfb05: 'NRFB (V0.05): several people have flashed a V0.05 radio successfully (issues 116, 127, 142), but some radios failed (issues 118, 158). We cannot guarantee it will work perfectly the first time.',
+    nrfhw10: 'NRF (V0.26, hardware V1.0): people report successful flashes of V0.26 radios (issues 127, 161), but we cannot guarantee it will work perfectly the first time.' }[v],
     v === 'nrf' ? 'good' : 'warn');
   const v10 = picked('hw') === 'other';   // a V1.0 radio gets its own words, not V1.7's
   if (v10) msg($('variant-msg'), k.v026
-    ? 'V1.0 with V0.26: nobody has flashed this build on a radio yet. It uses the V0.26 file, and PTT-A and PTT-B are swapped. '
+    ? 'V1.0 with V0.26: people report successful flashes (issues 127, 161), but we have not tried it ourselves and cannot guarantee it will work perfectly the first time. It uses the V0.26 file, and PTT-A and PTT-B are swapped. '
       + 'Going back to stock writes a V0.26 file we assembled from another radio\'s flash dump. If what you flash '
       + 'does not start, the cable may not bring the radio back: you would have to open it and use USB rescue mode.'
     : 'V1.0 with V0.27: others report that it flashes; we have not tried it. Swap PTT-A and PTT-B is ticked under Features: an owner '
