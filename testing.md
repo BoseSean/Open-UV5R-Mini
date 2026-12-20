@@ -873,3 +873,13 @@ Stock's byte 0x03 keeps 0 to 4 (ALWAYS, 5S to 20S); 5 to 8 are new. CHIRP shows 
 - [ ] NRF and NRFB: check single/dual views, unnamed channels, zones, scan/hold, RX/TX, frequency entry, uploaded NAME fonts and receive-only channels on hardware.
 
 Linux host checks and NRF/NRFB debug builds passed. Host rendering checks cover the twelfth glyph and redraw transitions, including RX-only frequency-entry return. See [NAME-FREQUENCY](docs/NAME-FREQUENCY.md) for size, compatibility and screenshots.
+
+## Optional names rebased onto 917c2de
+
+Linux `make check` passed. The default and `--names16` CHIRP tests passed over cable,
+Bluetooth and cable in the Bluetooth-enabled build, using CHIRP 02f134126cf2967766882ff86f07f20a8f3b66e3.
+The real driver uploaded edited, deleted, moved and swapped stock records; full-name
+reads retained matching tails and ignored mismatches. The suffix sectors were unchanged.
+Both options link on NRF/NRFB with default features and SDK libraries present. All 44
+existing default previews match current upstream. Exact extracted hardware tests remain
+pending; see docs/CHANNEL-NAMES.md for storage limits and current sizes.

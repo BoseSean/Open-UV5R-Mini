@@ -159,3 +159,13 @@ EXPORT int test_seed(void)
 	SETTINGS_Defaults();
 	return SETTINGS_SaveSettings() || SETTINGS_SaveVfoRaw(rec);
 }
+
+#if CHANNEL_NAMES16 && defined(CHIRP_LONG_TEST)
+#include "store/channels.h"
+EXPORT int test_long_seed(uint16_t slot, uint32_t rx, const char *name)
+{
+	Channel_t ch = { .rx = rx, .tx = rx, .scan = true };
+	memcpy(ch.name, name, 12);
+	return CHANNEL_Save(slot, &ch) || CHANNEL_Rename(slot, name);
+}
+#endif

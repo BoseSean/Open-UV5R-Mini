@@ -50,10 +50,36 @@ can lose other suffixes in that sector; a valid stock prefix remains independent
 A legacy programmer that changes RX or the prefix invalidates the suffix. Restoring exactly the
 same RX and prefix can make an older suffix valid again. Keep a CPS backup of extended names.
 
+### CHIRP uploads, moves and deletion
+
+CHIRP reads and writes the stock channel records. It does not transfer suffixes.
+The firmware checks each suffix against the current record when reading a name:
+
+| Operation | Result |
+| --- | --- |
+| Unchanged upload or edit of tone, power or scan inclusion | The matching suffix remains readable. |
+| Change RX frequency or the first 12 name bytes through CHIRP | The old suffix no longer matches; only the uploaded prefix is displayed. |
+| Delete through CHIRP | The stock record is empty, so no name or suffix is displayed. |
+| Move or swap through CHIRP | Only stock prefixes move. A destination's mismatched suffix is ignored; CHIRP cannot preserve the moved tail. |
+| Move, sort, swap or delete through this web CPS | The suffix follows its channel, or is cleared with deletion. |
+| Rename/delete on the radio | The suffix is updated/cleared explicitly. |
+
+The checksum identifies content, not a unique channel or upload generation. Two
+channels with identical RX bytes and 12-byte prefixes cannot be distinguished by
+this check. A legacy delete followed by restoration of those exact bytes may
+expose the previous suffix. This is a documented format limitation, not a promise
+that all channel moves retain 16 characters. Use the extended-name CPS backup to
+preserve the complete names.
+
+`python tests/chirp_host.py --names16 --chirp /path/to/chirp` exercises CHIRP's
+unchanged UV5RMini driver against real `program.c` and `channels.c` using simulated
+flash. It covers unrelated edits, RX/name edits, deletion, move/swap, unchanged
+reuploads, sector boundaries and slot 999, over cable, Bluetooth, and cable in a
+Bluetooth-enabled build. The regular command still checks the default build.
+
 Host tests cover storage boundaries, app-struct size, invalid records, all single-bit suffix
 corruptions, write failures, disabled-mode preservation, C/JavaScript CRC agreement, cable/Bluetooth
-protocol mapping, calibration fences and font/scroll pixels. All 44 default screen previews match
-upstream `e89fffe` byte for byte.
+protocol mapping, calibration fences and font/scroll pixels. All 44 default screen previews match current upstream `917c2de` byte for byte.
 
 The underlying implementation was tested in UI+ build `ui-names16-bb1f9bb7` on an NRF UV-5R Mini,
 hardware V1.7: 249 channels, including 166 extended names, and all backed-up codeplug areas matched
@@ -61,19 +87,20 @@ after update and cold restart. The operator confirmed single-line scrolling with
 focused extraction has additional host/build validation; its exact binary has not been tested on a
 radio. NRFB hardware testing remains outstanding.
 
-Debug builds with all default features and SDK libraries included:
+Debug builds against upstream `917c2de`, with all default features and SDK libraries included:
 
-| System image | Upstream e89fffe | Option off | Option on | Free with option on |
+| System image | Upstream | Option off | Option on | Free with option on |
 | --- | ---: | ---: | ---: | ---: |
-| NRF | 225,368 B | 225,384 B | 228,216 B | 83,080 B |
-| NRFB | 225,800 B | 225,800 B | 228,648 B | 82,648 B |
+| NRF | 226,504 B | 226,520 B | 229,368 B | 81,928 B |
+| NRFB | 226,936 B | 226,936 B | 229,784 B | 81,512 B |
 
-The enabled option adds 48 bytes of `.bss` versus upstream, with `.data` and `.ram2` unchanged.
-The disabled build adds no static RAM. Core ELF files match upstream for both variants. NRF UFW
-packaging and integrity checks passed; an NRFB stock container was unavailable, so NRFB was linked
-but not packaged or flashed.
+The enabled option adds 48 bytes of `.bss` versus upstream, with `.data` and `.ram2`
+unchanged. The disabled build adds no static RAM. Core ELF files match upstream for
+both variants. NRF packaging and installer integrity checks passed; NRFB was linked
+but not packaged or flashed because no corresponding stock container was available.
 
-The host check recipe completed on macOS with a local compiler wrapper for ELF section annotations,
-macOS fortify macros and deprecated-library warnings. The existing MORSE 1.5 behavior test reports
-its own skip. The Linux container runtime stalled, so an unmodified Linux `make check`/CI run is
-still needed. Web make-plan checks passed; these host workarounds are not part of the contribution.
+The full Linux `make check` recipe passed. Its ABI mutation check reports two
+pre-existing 32-bit-only cases skipped on the 64-bit host; target builds retain
+the actual ABI size assertions. Both `python tests/chirp_host.py` and its `--names16` variant passed on all
+three simulated links using unchanged CHIRP commit
+`02f134126cf2967766882ff86f07f20a8f3b66e3`. `node tests/cps_host.mjs` passed.
