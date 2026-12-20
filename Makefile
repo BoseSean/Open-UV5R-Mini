@@ -261,6 +261,7 @@ flashimg: ufw
 # Host syntax check with any GCC/Clang (no pi32v2 toolchain needed).
 check:
 	$(PYTHON) tests/display_host.py
+	$(PYTHON) tests/display_host.py --names16
 	$(PYTHON) tools/mkfont9x12.py --check
 	$(PYTHON) tests/battery_full_host.py
 	$(PYTHON) tests/scan_candidate_host.py
@@ -307,6 +308,8 @@ check:
 	$(PYTHON) tests/extflash_map_host.py
 	$(PYTHON) tests/channel_names_program_host.py
 	$(PYTHON) tests/ui_preview.py --names16
+	$(PYTHON) tests/ui_preview.py --compact
+	$(PYTHON) tests/ui_preview.py --names16 --compact
 	$(PYTHON) tests/zones_host.py
 	$(PYTHON) tests/theme_host.py
 	$(PYTHON) tests/userfont_host.py

@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'build/display-host'
@@ -30,6 +31,6 @@ for name in ['L_DISP']:
     items + function(helper, 'UI_FormatDec') +
     ''.join(function(app, n) for n in ['display_set', 'put_num', 'copy_text', 'bc_mode', 'side_view', 'set_index', 'set_to']))
 exe = OUT / 'display_host'
-subprocess.run(['gcc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-DAPP_FM_ENABLE=0', '-I', str(ROOT / 'src'), '-I', str(OUT),
+subprocess.run(['gcc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-DAPP_FM_ENABLE=0', '-DCHANNEL_NAMES16=%d' % ('--names16' in sys.argv), '-I', str(ROOT / 'src'), '-I', str(OUT),
                 str(ROOT / 'tests/display_host.c'), str(ROOT / 'src/radio/tones.c'), '-o', str(exe)], check=True)
 subprocess.run([str(exe)], check=True)

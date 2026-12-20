@@ -956,6 +956,47 @@ int main(int argc, char **argv)
 			    || UI_NameWindowOffset(len, 9, width, 60000)) bad++;
 		}
 	}
+	/* Combined layout: prove the long name actually moves, the frequency stays fixed,
+	 * and incremental resets match full frames. No uploaded font is selected here. */
+	for (unsigned single = 0; single < 2; single++) for (unsigned rx = 0; rx < 2; rx++) {
+		UiMain_t n = {0}; uint16_t start[128][128], end[128][128], keep[128][128];
+		n.single = single; n.battery = 3;
+		side(&n.side[0], 14652000u, "CH-001", UI_TONE_NONE, "");
+		side(&n.side[1], 44200000u, "CH-002", UI_TONE_CTCSS, "100.0");
+		for (unsigned side_n = 0; side_n < 2; side_n++) {
+			n.side[side_n].name_freq = n.side[side_n].channel_name = true;
+			strcpy(n.side[side_n].big, "ABCDEFGHIJKLMNOP");
+		}
+		n.side[0].rx_only = rx;
+		UI_MainDraw(&n, true); memcpy(start, fb, sizeof fb);
+		n.now_ms = 4050; UI_MainDraw(&n, false); memcpy(end, fb, sizeof fb);
+		unsigned x = rx ? 15u : 10u, y = single ? 43u : 26u;
+		if (!memcmp(start, end, sizeof fb)) { puts("combined name did not scroll"); bad++; }
+		for (unsigned row = 0; row < 128; row++) if (row < y || row >= y + 12)
+			if (memcmp(start[row], end[row], sizeof start[row])) { puts("combined scroll changed another row"); bad++; }
+		UI_MainDraw(&n, true);
+		UI_PrintWindow9x12(n.side[0].big, x, y, rx ? 111 : 113, rx ? 33 : 31, COLOR_TEXT, COLOR_BG);
+		if (memcmp(end, fb, sizeof fb)) { puts("combined scroll end pixels"); bad++; }
+		n.now_ms = 0; UI_MainDraw(&n, true);
+		if (!rx) { snprintf(path, sizeof path, "%s/name_frequency_16_%s_start.ppm", dir, single ? "single" : "dual"); dump(path); }
+		n.now_ms = 4050; UI_MainDraw(&n, false);
+		if (!rx) { snprintf(path, sizeof path, "%s/name_frequency_16_%s_end.ppm", dir, single ? "single" : "dual"); dump(path); }
+		n.now_ms = 8000; UI_MainDraw(&n, false);
+		if (memcmp(start, fb, sizeof fb)) { puts("combined name did not return"); bad++; }
+		for (unsigned state = 0; state < 7; state++) {
+			n.now_ms = 0; UI_MainDraw(&n, true); n.now_ms = 4050; UI_MainDraw(&n, false);
+			UiMain_t next = n;
+			if (state == 0) next.scan = true;
+			if (state == 1) next.side[0].state = UI_STATE_TX;
+			if (state == 2) next.active = 1;
+			if (state == 3) strcpy(next.side[0].big, "SHORT");
+			if (state == 4) strcpy(next.entry, "146.52000");
+			if (state == 5) next.side[0].name_freq = false;
+			if (state == 6) next.side[0].rx_only = !rx;
+			UI_MainDraw(&next, false); memcpy(keep, fb, sizeof fb); UI_MainDraw(&next, true);
+			if (memcmp(keep, fb, sizeof fb)) { printf("combined reset %u single=%u rx=%u\n", state, single, rx); bad++; }
+		}
+	}
 	/* Actual optional NAME slot and bundled fallback, in both panel layouts. */
 	{
 		FILE *f=fopen("assets/fonts/uploadable/ui-plus-9x12.fnt","rb");

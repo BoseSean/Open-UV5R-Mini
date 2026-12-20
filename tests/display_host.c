@@ -57,6 +57,14 @@ int main(void)
         *it.var = 0;
         side_view(&u, n, &vf, true, 0, "ABCDEFGHIJKL");
         assert(!strcmp(u.big, "ABCDEFGHIJKL"));
+#if CHANNEL_NAMES16
+        for (unsigned mode = 0; mode < 4; mode++) {
+            *it.var = mode;
+            side_view(&u, n, &vf, true, 0, "ABCDEFGHIJKLMNOP");
+            assert(u.channel_name == (mode == 0 || mode == 3));
+            if (u.channel_name) assert(!strcmp(u.big, "ABCDEFGHIJKLMNOP"));
+        }
+#endif
         *it.var = 3;
         zones[n] = 1;
         side_view(&u, n, &vf, true, 0, "NORTH COUNTY");

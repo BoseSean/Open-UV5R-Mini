@@ -4,7 +4,7 @@ Enable **16-character names · 9×12 scrolling** under **Programming and memory*
 or build with `ENABLE_CHANNEL_NAMES16=1`. The default is `0`.
 
 With the option enabled, the radio's CH NAME editor and web CPS accept up to 16 printable ASCII
-characters. In NAME display mode the name occupies one 9×12 line. A long selected name waits three
+characters. In NAME and NAME + FREQ display modes the name occupies one 9×12 line. A long selected name waits three
 seconds, moves in nine-pixel steps every 350 ms, holds its end for three seconds, then returns to the
 start without repeating. The final step can be shorter so the last character is fully visible.
 Inactive names stay at the start. Channel/display changes, typing, scanning, transmitting and font
@@ -91,14 +91,20 @@ after update and cold restart. The operator confirmed single-line scrolling with
 focused extraction has additional host/build validation; its exact binary has not been tested on a
 radio. NRFB hardware testing remains outstanding.
 
-Debug builds against upstream `917c2de`, with all default features and SDK libraries included:
+Debug builds stacked on the NAME + FREQ contribution (`0c92535`), with all default
+features and SDK libraries included. Both features share the bundled 9×12 renderer;
+neither requires occupying an optional font slot.
 
-| System image | Upstream | Option off | Option on | Free with option on |
+| System image | NAME + FREQ, compact off | Names16, compact off | Names16 + compact fonts | Free with both |
 | --- | ---: | ---: | ---: | ---: |
-| NRF | 226,504 B | 226,520 B | 229,496 B | 81,800 B |
-| NRFB | 226,936 B | 226,936 B | 229,912 B | 81,384 B |
+| NRF | 226,984 B | 229,992 B | 231,032 B | 80,264 B |
+| NRFB | 227,416 B | 230,424 B | 231,448 B | 79,848 B |
 
-The enabled option adds 56 bytes of `.bss` versus upstream, with `.data` and `.ram2`
+With names16 disabled, sizes are 226,984/227,416 B without compact fonts and
+229,096/229,528 B with them (NRF/NRFB). The latter is 16 B above the standalone
+NAME + FREQ compact build; disabled features are not advertised to programmers.
+
+The enabled option adds 56 bytes of `.bss` versus the NAME + FREQ base, with `.data` and `.ram2`
 unchanged. The disabled build adds no static RAM. Core ELF files match upstream for
 both variants. NRF packaging and installer integrity checks passed; NRFB was linked
 but not packaged or flashed because no corresponding stock container was available.
@@ -108,3 +114,9 @@ pre-existing 32-bit-only cases skipped on the 64-bit host; target builds retain
 the actual ABI size assertions. Both `python tests/chirp_host.py` and its `--names16` variant passed on all
 three simulated links using unchanged CHIRP commit
 `02f134126cf2967766882ff86f07f20a8f3b66e3`. `node tests/cps_host.mjs` passed.
+
+All four combinations of the long-name and compact-font switches are covered by
+renderer tests and NRF/NRFB builds. Combined-view tests check the full 16-character
+name, the final scroll pixels, a fixed frequency row, one-pass return and transitions
+through scan, TX, side selection, typing, RX-only and display modes. `make check`
+runs these tests. Exact-build hardware validation remains pending.
