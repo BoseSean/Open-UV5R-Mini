@@ -883,3 +883,5 @@ reads retained matching tails and ignored mismatches. The suffix sectors were un
 Both options link on NRF/NRFB with default features and SDK libraries present. All 44
 existing default previews match current upstream. Exact extracted hardware tests remain
 pending; see docs/CHANNEL-NAMES.md for storage limits and current sizes.
+
+- [ ] Optional names: on the exact revised build, rename/delete through a legacy programmer and restore the old record; the old suffix must stay cleared. Confirm web CPS retains full names.

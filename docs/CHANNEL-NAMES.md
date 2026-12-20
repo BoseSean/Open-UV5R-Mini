@@ -47,34 +47,38 @@ the build option. It does not silently truncate a long name.
 
 Suffix sectors use the existing erase/rewrite mechanism, not a journal. Interrupted sector writes
 can lose other suffixes in that sector; a valid stock prefix remains independently readable.
-A legacy programmer that changes RX or the prefix invalidates the suffix. Restoring exactly the
-same RX and prefix can make an older suffix valid again. Keep a CPS backup of extended names.
+A legacy programming session that changes RX or the prefix clears the first suffix byte before
+changing the channel. This only clears NOR bits, without erasing the sector or neighboring suffixes.
+Restoring that channel through CHIRP cannot revive the cleared suffix. A failed suffix clear refuses
+the write. Keep a CPS backup of extended names.
 
 ### CHIRP uploads, moves and deletion
 
 CHIRP reads and writes the stock channel records. It does not transfer suffixes.
-The firmware checks each suffix against the current record when reading a name:
+A session that reads the `UIN1` capability manages suffixes itself, as both web editors already do.
+Other sessions are treated as legacy writers; the distinction resets at every programming handshake.
+The firmware also checks each suffix against the current record when reading a name:
 
 | Operation | Result |
 | --- | --- |
 | Unchanged upload or edit of tone, power or scan inclusion | The matching suffix remains readable. |
-| Change RX frequency or the first 12 name bytes through CHIRP | The old suffix no longer matches; only the uploaded prefix is displayed. |
-| Delete through CHIRP | The stock record is empty, so no name or suffix is displayed. |
-| Move or swap through CHIRP | Only stock prefixes move. A destination's mismatched suffix is ignored; CHIRP cannot preserve the moved tail. |
+| Change RX frequency or the first 12 name bytes through CHIRP | The old suffix is cleared; only the uploaded prefix is displayed. |
+| Delete through CHIRP | The suffix is cleared and the stock record is empty, so no name is displayed. |
+| Move or swap through CHIRP | Only stock prefixes move. A changed destination identity clears its suffix; CHIRP cannot preserve the moved tail. |
 | Move, sort, swap or delete through this web CPS | The suffix follows its channel, or is cleared with deletion. |
 | Rename/delete on the radio | The suffix is updated/cleared explicitly. |
 
 The checksum identifies content, not a unique channel or upload generation. Two
 channels with identical RX bytes and 12-byte prefixes cannot be distinguished by
-this check. A legacy delete followed by restoration of those exact bytes may
-expose the previous suffix. This is a documented format limitation, not a promise
+this check. Changes made with this option disabled, by other firmware, or by a capability-aware writer
+that fails to maintain its suffixes can still expose an old suffix when the exact identity is restored. This is a documented format limitation, not a promise
 that all channel moves retain 16 characters. Use the extended-name CPS backup to
 preserve the complete names.
 
 `python tests/chirp_host.py --names16 --chirp /path/to/chirp` exercises CHIRP's
 unchanged UV5RMini driver against real `program.c` and `channels.c` using simulated
 flash. It covers unrelated edits, RX/name edits, deletion, move/swap, unchanged
-reuploads, sector boundaries and slot 999, over cable, Bluetooth, and cable in a
+reuploads, restoration after deletion or identity edits, sector boundaries and slot 999, over cable, Bluetooth, and cable in a
 Bluetooth-enabled build. The regular command still checks the default build.
 
 Host tests cover storage boundaries, app-struct size, invalid records, all single-bit suffix
@@ -91,10 +95,10 @@ Debug builds against upstream `917c2de`, with all default features and SDK libra
 
 | System image | Upstream | Option off | Option on | Free with option on |
 | --- | ---: | ---: | ---: | ---: |
-| NRF | 226,504 B | 226,520 B | 229,368 B | 81,928 B |
-| NRFB | 226,936 B | 226,936 B | 229,784 B | 81,512 B |
+| NRF | 226,504 B | 226,520 B | 229,496 B | 81,800 B |
+| NRFB | 226,936 B | 226,936 B | 229,912 B | 81,384 B |
 
-The enabled option adds 48 bytes of `.bss` versus upstream, with `.data` and `.ram2`
+The enabled option adds 56 bytes of `.bss` versus upstream, with `.data` and `.ram2`
 unchanged. The disabled build adds no static RAM. Core ELF files match upstream for
 both variants. NRF packaging and installer integrity checks passed; NRFB was linked
 but not packaged or flashed because no corresponding stock container was available.

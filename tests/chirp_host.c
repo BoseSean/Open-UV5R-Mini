@@ -18,6 +18,10 @@
 
 static uint8_t flash[0x200000];
 static volatile uint32_t erases, programs, refused, bad_program;
+#if CHANNEL_NAMES16
+static bool fail_tail;
+EXPORT void test_fail_tail(int fail) { fail_tail = fail != 0; }
+#endif
 
 void EXTFLASH_Read(uint32_t addr, uint8_t *buf, uint32_t len) { memcpy(buf, flash + addr, len); }
 
@@ -34,6 +38,9 @@ int EXTFLASH_Erase4K(uint32_t addr)
 
 int EXTFLASH_Program(uint32_t addr, const uint8_t *buf, uint32_t len)
 {
+#if CHANNEL_NAMES16
+	if (fail_tail && addr >= EXTFLASH_NAMES_LO && addr < EXTFLASH_NAMES_HI) return -1;
+#endif
 	if (!len || (addr + len > EXTFLASH_WRITE_HI && !(addr >= EXTFLASH_PIC_LO && addr + len <= EXTFLASH_PIC_HI) && !(addr >= EXTFLASH_NAMES_LO && addr + len <= EXTFLASH_NAMES_HI))) {
 		refused++;
 		return -1;
@@ -61,7 +68,9 @@ static uint64_t now_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC,
  * moves on, both volatile, so the reader never sees a count ahead of its byte. With q_in[in_w++ % Q] = b the
  * compiler could move the count first, and a download now and then came back with one wrong byte. */
 static volatile uint8_t q_in[Q], q_out[Q];
-static volatile uint32_t in_w, in_r, out_w, out_r;
+/* Atomic indices publish each queued byte before the other host thread reads it,
+ * including on ARM hosts; volatile alone does not provide thread synchronization. */
+static _Atomic uint32_t in_w, in_r, out_w, out_r;
 static void put_out(uint8_t b) { q_out[out_w % Q] = b; out_w = out_w + 1; }
 
 void UART_Init(uint32_t baud) { (void)baud; }
