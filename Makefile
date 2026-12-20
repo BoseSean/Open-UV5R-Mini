@@ -299,7 +299,6 @@ check:
 	$(PYTHON) tests/version_host.py
 	$(PYTHON) tests/scan_view_host.py
 	$(PYTHON) tests/ui_preview.py
-	$(PYTHON) tests/ui_preview.py --compact
 	$(PYTHON) tests/flasher_guard.py
 	$(PYTHON) tests/extflash_fence_host.py
 	$(PYTHON) tests/zones_host.py

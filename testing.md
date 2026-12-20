@@ -855,11 +855,10 @@ Stock's byte 0x03 keeps 0 to 4 (ALWAYS, 5S to 20S); 5 to 8 are new. CHIRP shows 
 - \[x\] MENU -> BACKLIGHT offers ALWAYS, 5S to 20S as before, then 30S, 1M, 2M and 5M; each keeps the screen lit that long after the last key or signal, then it fades out (the longer times, one NRFB, 2026-12-19, in a build with the same change)
 - [ ] A longer time is kept over power-off; CHIRP shows it as Always On and leaves it as it is unless it is changed there; the web CPS shows it by name
 
-## NAME + FREQ contribution
+## Built-in channel-name fonts and NAME + FREQ
 
-- [ ] On NRF and NRFB, select NAME + FREQ independently for A and B; check single/dual views, unnamed channels, zones and settings after restart.
-- [ ] Check scan, hold, RX/TX and frequency entry transitions with normal and compact fonts, including an uploaded NAME font and receive-only channels.
+- [x] NRF HW V1.7: compare NAME + FREQ with standard and bundled 9x12/6x6 fonts, both optional font selections disabled. User preferred the bundled-font layout (2026-12-19, candidate nf19-51f6f1db, system checksum 676350A4).
+- [x] Final core-font revision `cf20-5168de3d`, NRF HW V1.7: user power-cycled the radio and confirmed 12-character names look correct in NAME and NAME + FREQ, with optional font selections disabled (2026-12-19).
+- [ ] NRF and NRFB: check single/dual views, unnamed channels, zones, scan/hold, RX/TX, frequency entry, uploaded NAME fonts and receive-only channels on hardware.
 
-Host selection/persistence and renderer transition tests pass. All 44 existing upstream previews match with compact fonts on and off. The exact extracted build has not been tested on hardware. See [NAME-FREQUENCY](docs/NAME-FREQUENCY.md).
-
-- [ ] NAME + FREQ: inspect full 12-character names on the exact NRF build with compact fonts off and optional slots unused, then compact fonts on; check single/dual, scan, RX/TX, RX-only channels and cold-restart persistence.
+Linux host checks and NRF/NRFB debug builds passed. Host rendering checks cover the twelfth glyph and redraw transitions, including RX-only frequency-entry return. See [NAME-FREQUENCY](docs/NAME-FREQUENCY.md) for size, compatibility and screenshots.

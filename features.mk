@@ -125,14 +125,11 @@ ENABLE_FAST_SCAN    ?= 1
 # SYS_Feature stays in the image, answering NULL, so an app that uses it still installs and works with key() only.
 ENABLE_INPUT        ?= 1
 
-# Optional compact NAME + FREQ display: bundled 9x12 names and 6x6 supporting text.
-ENABLE_UI_PLUS_FONT ?= 0
-
 # PTT-A and PTT-B read from each other's pins, for a radio wired the other way round (hardware V1.0 came out so,
 # issue 62). The update mode is not changed: it keeps reading PA4.
 ENABLE_SWAP_PTT     ?= 0
 
-FEATURE_FLAGS := -DUI_PLUS_FONT=$(ENABLE_UI_PLUS_FONT) -DINPUT_ENABLE=$(ENABLE_INPUT) -DPROGRAM_ENABLE=$(ENABLE_CHIRP) -DPROGRAM_SCREEN_TEST=$(ENABLE_SCREEN_TEST) \
+FEATURE_FLAGS := -DINPUT_ENABLE=$(ENABLE_INPUT) -DPROGRAM_ENABLE=$(ENABLE_CHIRP) -DPROGRAM_SCREEN_TEST=$(ENABLE_SCREEN_TEST) \
                  -DSETTINGS_ENABLE_SAVE=$(ENABLE_SAVE) -DRADIO_ENABLE_TX=$(ENABLE_TX) -DLCD_HW_SPI=$(ENABLE_LCD_SPI) \
                  -DTXLOCK_REGIONS=$(ENABLE_REGIONS) -DTXLOCK_REGION=$(REGION) -DTXLOCK_UNLOCK=$(ENABLE_TX_UNLOCK) \
                  -DKEYTEST_ENABLE=$(ENABLE_KEYTEST) \

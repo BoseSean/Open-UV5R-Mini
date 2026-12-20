@@ -6,10 +6,8 @@
 #include "ui/status.h"
 #include "ui/theme.h"
 #include "ui/userfont.h"
-#if UI_PLUS_FONT
 #include "ui/font9x12.h"
 #include "ui/font6x6.h"
-#endif
 
 #define BAR_H     11u
 #define PANEL_Y0  13u
@@ -177,7 +175,6 @@ static unsigned length(const char *s)
 	return n;
 }
 
-#if UI_PLUS_FONT
 static uint8_t compact_tag(const char *s, uint8_t x, uint8_t y, uint16_t color, uint8_t limit, uint8_t gap)
 {
 	char b[22];
@@ -189,7 +186,6 @@ static uint8_t compact_tag(const char *s, uint8_t x, uint8_t y, uint16_t color, 
 	b[n] = 0;
 	return (uint8_t)(UI_PrintBadge6x6(b, x, y, COLOR_BG, color, COLOR_BG) + gap);
 }
-#endif
 
 static void draw_tags(const UiSide_t *s, uint8_t y, bool active)
 {
@@ -228,7 +224,6 @@ static void draw_tags(const UiSide_t *s, uint8_t y, bool active)
 	}
 
 	ST7735S_FillRect(0, y, LCD_WIDTH, 9, COLOR_BG);
-#if UI_PLUS_FONT
 	if (s->name_freq) {
 		uint8_t limit = s->wfm ? LCD_WIDTH : (uint8_t)(sq_x - 2u);
 		y += 2u;
@@ -246,7 +241,6 @@ static void draw_tags(const UiSide_t *s, uint8_t y, bool active)
 			UI_PrintBadge6x6(sq_x == LCD_WIDTH - 9 ? sq + 2 : sq, sq_x, y, COLOR_BG, c, COLOR_BG);
 		return;
 	}
-#endif
 	x = (uint8_t)(pill(x, y, mode, c) - 3 + gap);
 	if (!s->wfm) {                       /* WFM is receive only: no power letter, and no squelch */
 		x = (uint8_t)(pill(x, y, s->narrow ? "N" : "W", c) - 3 + gap);
@@ -340,7 +334,7 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 	uint8_t y = v->single ? SINGLE_Y : panel_y(n);
 	uint8_t big = v->single ? SINGLE_BIG : 14u, tags = v->single ? SINGLE_TAGS : 35u;
 	char b[12];
-	bool layout_changed = s->name_freq != o->name_freq;
+	bool layout_changed = s->name_freq != o->name_freq || s->channel_name != o->channel_name;
 
 	bool scanning = scan_panel(v, n), scanned = scan_panel(&s_shown, n);
 	if (scanning != scanned) {
@@ -358,12 +352,10 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 			ST7735S_FillRect(0, (uint8_t)(y + PANEL_H - 1), LCD_WIDTH, 1, active ? COLOR_ACCENT : COLOR_BAR);
 	}
 	if (full || active != was || layout_changed || differ(s->label, o->label)) {
-#if UI_PLUS_FONT
 		if (s->name_freq) {
 			ST7735S_FillRect(14, (uint8_t)(y + 2), 72, 8, COLOR_BG);
 			UI_PrintString6x6(s->label[0] ? s->label : "VFO", 14, (uint8_t)(y + 3), COLOR_DIM, COLOR_BG);
 		} else
-#endif
 		UI_PrintPadded(s->label[0] ? s->label : "VFO", 14, (uint8_t)(y + 2), active ? COLOR_TEXT : COLOR_DIM, COLOR_BG, 12);
 	}
 	bool a = ago(s), changed = full || a != ago(o);
@@ -383,7 +375,7 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 
 	bool text_changed = full || typed != typing || active != was || s->freq != o->freq
 	                    || differ(s->big, o->big) || s->state != o->state || s->rx_only != o->rx_only || layout_changed;
-	if (!full && (layout_changed || (s->name_freq && typed != typing)))
+	if (!full && (layout_changed || ((s->name_freq || s->channel_name) && typed != typing)))
 		ST7735S_FillRect(0, (uint8_t)(y + 11), LCD_WIDTH, (uint8_t)(tags - 11), COLOR_BG);
 	if (!typing && s->name_freq) {
 		if (text_changed) {
@@ -394,13 +386,8 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 			ST7735S_FillRect(0, (uint8_t)(y + 11), LCD_WIDTH, (uint8_t)(tags - 11), COLOR_BG);
 			if (s->rx_only) draw_no_tx((uint8_t)(y + ny + 2));
 			if (font) UFONT_Print(s->big, bx, (uint8_t)(y + ny), freq_color(s, active), COLOR_BG, 12);
-#if UI_PLUS_FONT
 			else UI_PrintWindow9x12(s->big, bx, (uint8_t)(y + ny), (uint8_t)(LCD_WIDTH - bx), 0, freq_color(s, active), COLOR_BG);
 			UI_PrintString6x6(UI_FormatFreq(b, s->freq), bx, (uint8_t)(y + ny + height + 2), COLOR_DIM, COLOR_BG);
-#else
-			else UI_PrintString(s->big, bx, (uint8_t)(y + ny), freq_color(s, active), COLOR_BG, 1);
-			UI_PrintString(UI_FormatFreq(b, s->freq), bx, (uint8_t)(y + ny + height + 1), freq_color(s, active), COLOR_BG, 1);
-#endif
 		}
 	} else if (typing) {
 		if (!full && !typed && o->rx_only)
@@ -425,6 +412,9 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 			ST7735S_FillRect(bx, (uint8_t)(y + big), (uint8_t)(LCD_WIDTH - bx), 14, COLOR_BG);
 			UFONT_Print(t, bx, (uint8_t)(y + big + (14u - UFONT_Height()) / 2u), freq_color(s, active), COLOR_BG,
 			            (uint8_t)len);
+		} else if (s->channel_name) {
+			ST7735S_FillRect(bx, (uint8_t)(y + big), (uint8_t)(LCD_WIDTH - bx), 14, COLOR_BG);
+			UI_PrintWindow9x12(t, bx, (uint8_t)(y + big + 1u), (uint8_t)(LCD_WIDTH - bx), 0, freq_color(s, active), COLOR_BG);
 		} else if (len <= 9) {                  /* large, 9 characters */
 			char p[10];
 			unsigned i = 0;

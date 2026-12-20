@@ -48,6 +48,7 @@ int main(void)
             side_view(&u, n, &vf, true, 998, "NORTH COUNTY");
             assert(u.freq == 44600625u);
             assert(u.name_freq == (k == 3));
+            assert(u.channel_name == (k == 0 || k == 3));
             assert(!strcmp(u.big, k == 2 ? "CH-999" : k == 1 ? "" : "NORTH COUNTY"));
         }
         side_view(&u, n, &vf, true, 0, "ABCDEFGHIJKL");
@@ -68,9 +69,9 @@ int main(void)
         }
         scanning = holding = false; state = RADIO_RX; s_entry_len = 0;
         side_view(&u, n, &vf, true, 0, "");
-        assert(u.name_freq && !strcmp(u.big, "CH-001"));
+        assert(u.name_freq && !u.channel_name && !strcmp(u.big, "CH-001"));
         side_view(&u, n, &vf, false, -1, "");
-        assert(!u.name_freq && !u.big[0] && !u.label[0]);
+        assert(!u.name_freq && !u.channel_name && !u.big[0] && !u.label[0]);
         side_view(&u, n, &vf, true, -1, "");
         assert(!u.name_freq && !u.big[0]);
         *it.var = 0xFF;

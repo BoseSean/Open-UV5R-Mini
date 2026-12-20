@@ -151,11 +151,11 @@ int main(int argc, char **argv)
 
 		memset(&n, 0, sizeof n);
 		side(&n.side[0], 14655000u, "005 146.550", UI_TONE_NONE, "");
-		strcpy(n.side[0].big, "SIMPLEX");
+		strcpy(n.side[0].big, "SIMPLEX"); n.side[0].channel_name = true;
 		n.side[0].high_power = true;
 		n.side[0].meter = 1;
 		side(&n.side[1], 44200000u, "012 442.000", UI_TONE_CTCSS, "100.0");
-		strcpy(n.side[1].big, "RPT 70CM");
+		strcpy(n.side[1].big, "RPT 70CM"); n.side[1].channel_name = true;
 		n.side[1].shift = 1;
 		n.side[1].high_power = true;
 		n.side[0].squelch = 3; n.side[1].squelch = 9; n.battery = 4;
@@ -163,11 +163,11 @@ int main(int argc, char **argv)
 		UI_MainDraw(&n, true);
 		snprintf(path, sizeof path, "%s/main_names.ppm", dir);
 		dump(path);
-		/* receiving on a named channel, the other side a long name on two lines */
+		/* receiving on a named channel, the other side a long single-line name */
 		n.side[0].state = UI_STATE_RX;
 		n.side[0].meter = 5;
 		side(&n.side[1], 46256250u, "001 462.5625", UI_TONE_NONE, "");
-		strcpy(n.side[1].big, "FAMILY CH 1");
+		strcpy(n.side[1].big, "FAMILY CH 1"); n.side[1].channel_name = true;
 		n.side[1].narrow = true;
 		n.dual_watch = true;
 		n.side[0].rx_only = true;            /* the crossed-out "TX" icon on the big line */
@@ -200,7 +200,7 @@ int main(int argc, char **argv)
 	strcpy(v.battery_text, "100%");               /* MENU -> BATTERY: PERCENT; every status icon on */
 	side(&v.side[1], 43950000u, "012 439.500", UI_TONE_DCS, "D023N");
 	v.side[1].shift = -1;
-	strcpy(v.side[1].big, "CITY RPTR 70");   /* too long for large: two small lines */
+	strcpy(v.side[1].big, "CITY RPTR 70"); v.side[1].channel_name = true;   /* a long name remains on one line */
 	strcpy(v.bottom, "DTMF 123*#");
 	v.bottom_color = COLOR_WARN;
 	UI_MainDraw(&v, false);
@@ -776,7 +776,7 @@ int main(int argc, char **argv)
 		static uint16_t keep[128][128];
 		side(&n.side[0], 44287500u, "LOCAL", UI_TONE_CTCSS, "107.2");
 		side(&n.side[1], 14652000u, "001 LOCAL", UI_TONE_NONE, "");
-		strcpy(n.side[1].big, "SIMPLEX");
+		strcpy(n.side[1].big, "SIMPLEX"); n.side[1].channel_name = true;
 		n.battery = 3; n.bottom_color = COLOR_DIM;
 		for (unsigned single = 0; single < 2; single++) for (unsigned active = 0; active < 2; active++) {
 			n.single = single; n.active = active; n.scan = true; n.scan_hold = false;
@@ -784,6 +784,7 @@ int main(int argc, char **argv)
 			strcpy(a->label, "LOCAL"); a->state = UI_STATE_IDLE;
 			for (unsigned mode = 0; mode < 3; mode++) {
 				strcpy(a->big, mode == 1 ? "CH-211" : mode == 2 ? "" : "KJ7IY COLTON");
+				a->channel_name = mode == 0;
 				n.scan_pos = 37; n.scan_total = 100;
 				UI_MainDraw(&n, true);
 				if (!single && !active) {
@@ -834,7 +835,7 @@ int main(int argc, char **argv)
 		n.single = single; n.active = active; n.battery = 3; n.bottom_color = COLOR_DIM;
 		side(&n.side[0], 14652000u, "CH-001", UI_TONE_NONE, "");
 		side(&n.side[1], 44200000u, "CH-002", UI_TONE_CTCSS, "100.0");
-		strcpy(n.side[0].big, "NORTH COUNTY"); strcpy(n.side[1].big, "SOUTH COUNTY");
+		strcpy(n.side[0].big, "NORTH COUNTY"); n.side[0].channel_name = true; strcpy(n.side[1].big, "SOUTH COUNTY"); n.side[1].channel_name = true;
 		n.side[0].name_freq = n.side[1].name_freq = true;
 		n.side[0].squelch = n.side[1].squelch = 3; n.side[0].high_power = true;
 		if (!active) {
@@ -855,7 +856,7 @@ int main(int argc, char **argv)
 			if (change == 9) next.active ^= 1;
 			if (change == 10) strcpy(a->label, "001 LOCAL");
 			if (change == 11) { a->tone_kind = UI_TONE_DCS; strcpy(a->tone, "88.5/D023N"); a->shift = 1; }
-			if (change == 12) { a->name_freq = false; a->big[0] = 0; }
+			if (change == 12) { a->name_freq = a->channel_name = false; a->big[0] = 0; }
 			uint16_t keep[LCD_HEIGHT][LCD_WIDTH];
 			UI_MainDraw(&n, true); UI_MainDraw(&next, false); memcpy(keep, fb, sizeof fb);
 			UI_MainDraw(&next, true);
@@ -865,6 +866,51 @@ int main(int argc, char **argv)
 		}
 		UI_MainDraw(&n, true); drawn = 0; UI_MainDraw(&n, false);
 		if (drawn) { printf("unchanged name/freq redrew %u pixels\n", drawn); bad++; }
+	}
+
+	/* Ordinary NAME uses all twelve glyphs on one row, including RX-only and both panel layouts. */
+	for (unsigned single = 0; single < 2; single++) for (unsigned active = 0; active < 2; active++)
+	for (unsigned rx_only = 0; rx_only < 2; rx_only++) {
+		UiMain_t n = {0};
+		n.single = single; n.active = active; n.battery = 3; n.bottom_color = COLOR_DIM;
+		side(&n.side[0], 14652000u, "001 146.520", UI_TONE_NONE, "");
+		side(&n.side[1], 44200000u, "002 442.000", UI_TONE_NONE, "");
+		UiSide_t *a = &n.side[active];
+		a->channel_name = true; a->rx_only = rx_only; strcpy(a->big, "KJ7IY COLTON");
+		if (!active && !rx_only) {
+			UI_MainDraw(&n, true);
+			snprintf(path, sizeof path, "%s/name_12_%s.ppm", dir, single ? "single" : "dual"); dump(path);
+		}
+		uint16_t keep[LCD_HEIGHT][LCD_WIDTH];
+		UI_MainDraw(&n, true); memcpy(keep, fb, sizeof fb);
+		UiMain_t tail = n; tail.side[active].big[11] = 'X'; UI_MainDraw(&tail, true);
+		unsigned changed = 0, bx = rx_only ? 15 : 10;
+		unsigned y0 = single ? 47 : 28 + 51 * active;
+		for (unsigned y = 0; y < LCD_HEIGHT; y++) for (unsigned x = 0; x < LCD_WIDTH; x++)
+			if (keep[y][x] != fb[y][x]) {
+				changed++;
+				if (y < y0 || y >= y0 + 12 || x < bx + 11 * 9 || x >= bx + 12 * 9) bad++;
+			}
+		if (!changed) { puts("twelfth name character missing"); bad++; }
+		for (unsigned change = 0; change < 11; change++) {
+			UiMain_t next = n; UiSide_t *b = &next.side[active];
+			if (change == 0) strcpy(b->big, "X");
+			if (change == 1) b->name_freq = true;
+			if (change == 2) { b->channel_name = false; strcpy(b->big, "CH-001"); }
+			if (change == 3) { b->channel_name = false; b->big[0] = 0; }
+			if (change == 4) b->rx_only = !rx_only;
+			if (change == 5) strcpy(next.entry, "145.52500");
+			if (change == 6) next.scan = true;
+			if (change == 7) b->state = UI_STATE_RX;
+			if (change == 8) b->state = UI_STATE_TX;
+			if (change == 9) next.active ^= 1;
+			if (change == 10) next.single = !single;
+			UI_MainDraw(&n, true); UI_MainDraw(&next, false); memcpy(keep, fb, sizeof fb);
+			UI_MainDraw(&next, true);
+			if (memcmp(keep, fb, sizeof fb)) { printf("name transition %u single %u active %u rxonly %u\n", change, single, active, rx_only); bad++; }
+			UI_MainDraw(&n, false); memcpy(keep, fb, sizeof fb); UI_MainDraw(&n, true);
+			if (memcmp(keep, fb, sizeof fb)) { printf("name return %u single %u active %u rxonly %u\n", change, single, active, rx_only); bad++; }
+		}
 	}
 	if (bad) {
 		printf("FAIL: %u pixels or windows off the screen\n", bad);

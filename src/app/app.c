@@ -619,6 +619,7 @@ static void side_view(UiSide_t *u, uint8_t n, const Vfo_t *vf, bool mr, int ch, 
 
 	u->freq = vf->freq;
 	u->label[0] = u->big[0] = 0;
+	u->channel_name = mr && ch >= 0 && (dm == 0 || dm == 3) && name[0];
 	u->name_freq = mr && ch >= 0 && dm == 3;
 	if (mr && ch >= 0) {
 		char *p = u->label;

@@ -1,4 +1,4 @@
-/* UI+ optional original font: 9x12 cells, including right and bottom spacing. */
+/* Original UI+ font: 9x12 cells, including right and bottom spacing. */
 #ifndef UI_FONT9X12_H
 #define UI_FONT9X12_H
 #include <stdint.h>

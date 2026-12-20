@@ -1,4 +1,4 @@
-/* Original UI+ glyphs and a reusable optional system text renderer. */
+/* Original UI+ glyphs and a built-in channel-name renderer. */
 #include "ui/font9x12.h"
 #include "driver/st7735s.h"
 #include "app/monitor.h"

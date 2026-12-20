@@ -1125,4 +1125,4 @@ tone allowance. No new RF register setting or hardware timing fact is inferred. 
 
 ### NAME + FREQ display
 
-The new display choice uses value 3 of SET_DISP_A/B. Existing name/frequency/number values remain 0/1/2. It uses the existing settings log and channel records; no new flash allocation. See [NAME-FREQUENCY](NAME-FREQUENCY.md).
+The standard build includes 9x12 channel-name and 6x6 detail fonts. Twelve-character names fit on one line in NAME mode, including RX-only channels. NAME + FREQ uses the same name font above a smaller frequency row. Both optional font slots remain available. The new display choice uses value 3 of SET_DISP_A/B. Existing name/frequency/number values remain 0/1/2. It uses the existing settings log and channel records; no new flash allocation. See [NAME-FREQUENCY](NAME-FREQUENCY.md).

@@ -1,4 +1,4 @@
-/* Original UI+ compact text. No static RAM; built only with ENABLE_UI_PLUS_FONT. */
+/* Original UI+ compact text. Built-in supporting font; no static RAM. */
 #include "ui/font6x6.h"
 #include "driver/st7735s.h"
 #include "app/monitor.h"
