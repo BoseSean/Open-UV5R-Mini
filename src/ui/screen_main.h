@@ -6,6 +6,8 @@
  *   y 116-127 bottom line: DTMF heard and notifications (TX refused, saved, tone match); blank otherwise
  *
  * With `single` set only the active side is shown, in the middle of the screen, with more room between its rows.
+ * NAME + FREQ puts a memory name above its frequency. ENABLE_UI_PLUS_FONT adds bundled 9x12 name glyphs
+ * and 6x6 supporting text for that mode; existing display modes keep their layout.
  *
  * A side with nothing on it now shows how long ago it was last heard where its receive icon and S-meter would be.
  *
@@ -33,6 +35,7 @@ typedef struct {
 	int8_t   shift;         /* repeater shift: -1, 0, +1 */
 	uint8_t  am;                         /* 0 FM, 1 AM, 2 USB */
 	bool     narrow, high_power;
+	bool     name_freq;     /* memory name and frequency on separate rows */
 	bool     rx_only;       /* a channel (or VFO) with no transmit: a crossed-out "TX" icon left of the big line */
 	uint8_t  squelch;       /* this side's own, 0..9: the "SQ3" tag */
 	bool     wfm;           /* broadcast FM on the MCU's FM receiver: one "WFM" tag instead of FM/AM and W/N */

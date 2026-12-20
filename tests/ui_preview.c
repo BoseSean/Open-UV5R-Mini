@@ -826,7 +826,47 @@ int main(int argc, char **argv)
 				if (drawn) {printf("unchanged scan redrew %u pixels\n", drawn);bad++;}
 			}
 		}
-	}	if (bad) {
+	}
+
+	/* Combined name/frequency layout: partial redraws must match a complete redraw. */
+	for (unsigned single = 0; single < 2; single++) for (unsigned active = 0; active < 2; active++) {
+		UiMain_t n = {0};
+		n.single = single; n.active = active; n.battery = 3; n.bottom_color = COLOR_DIM;
+		side(&n.side[0], 14652000u, "CH-001", UI_TONE_NONE, "");
+		side(&n.side[1], 44200000u, "CH-002", UI_TONE_CTCSS, "100.0");
+		strcpy(n.side[0].big, "NORTH COUNTY"); strcpy(n.side[1].big, "SOUTH COUNTY");
+		n.side[0].name_freq = n.side[1].name_freq = true;
+		n.side[0].squelch = n.side[1].squelch = 3; n.side[0].high_power = true;
+		if (!active) {
+			UI_MainDraw(&n, true);
+			snprintf(path, sizeof path, "%s/name_frequency_%s.ppm", dir, single ? "single" : "dual"); dump(path);
+		}
+		for (unsigned change = 0; change < 13; change++) {
+			UiMain_t next = n; UiSide_t *a = &next.side[active];
+			if (change == 0) a->name_freq = false;
+			if (change == 1) a->freq = 44600625u;
+			if (change == 2) strcpy(a->big, "SHORT");
+			if (change == 3) a->rx_only = true;
+			if (change == 4) a->state = UI_STATE_RX;
+			if (change == 5) a->state = UI_STATE_TX;
+			if (change == 6) strcpy(next.entry, "145.52500");
+			if (change == 7) next.scan = true;
+			if (change == 8) next.single = !single;
+			if (change == 9) next.active ^= 1;
+			if (change == 10) strcpy(a->label, "001 LOCAL");
+			if (change == 11) { a->tone_kind = UI_TONE_DCS; strcpy(a->tone, "88.5/D023N"); a->shift = 1; }
+			if (change == 12) { a->name_freq = false; a->big[0] = 0; }
+			uint16_t keep[LCD_HEIGHT][LCD_WIDTH];
+			UI_MainDraw(&n, true); UI_MainDraw(&next, false); memcpy(keep, fb, sizeof fb);
+			UI_MainDraw(&next, true);
+			if (memcmp(keep, fb, sizeof fb)) { printf("name/freq transition %u single %u active %u\n", change, single, active); bad++; }
+			UI_MainDraw(&n, false); memcpy(keep, fb, sizeof fb); UI_MainDraw(&n, true);
+			if (memcmp(keep, fb, sizeof fb)) { printf("name/freq return %u single %u active %u\n", change, single, active); bad++; }
+		}
+		UI_MainDraw(&n, true); drawn = 0; UI_MainDraw(&n, false);
+		if (drawn) { printf("unchanged name/freq redrew %u pixels\n", drawn); bad++; }
+	}
+	if (bad) {
 		printf("FAIL: %u pixels or windows off the screen\n", bad);
 		return 1;
 	}

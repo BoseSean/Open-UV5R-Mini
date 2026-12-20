@@ -889,3 +889,8 @@ await atest('a codeplug is read over the lent link, and the radio is untouched',
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
+
+// Display values remain compatible with stock; the combined mode appends value 3.
+for (const off of [0x0D, 0x0E]) {
+  assert.deepEqual(Cps.SETTINGS.find(x => x.off === off).options, ["Name", "Frequency", "Number", "Name + Freq"]);
+}

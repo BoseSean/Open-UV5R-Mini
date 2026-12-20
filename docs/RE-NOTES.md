@@ -1122,3 +1122,7 @@ Descriptions and warnings accept inline `[label](https://example.com/)` links. T
 The software distinguishes RSSI hits, hardware carrier and open audio. The 120 ms FM candidate
 window is promoted to the existing 300 ms window on any carrier observation, retaining the existing
 tone allowance. No new RF register setting or hardware timing fact is inferred. See `SCAN-CANDIDATES.md`.
+
+### NAME + FREQ display
+
+The new display choice uses value 3 of SET_DISP_A/B. Existing name/frequency/number values remain 0/1/2. It uses the existing settings log and channel records; no new flash allocation. See [NAME-FREQUENCY](NAME-FREQUENCY.md).

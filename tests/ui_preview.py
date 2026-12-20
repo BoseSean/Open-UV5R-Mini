@@ -13,7 +13,8 @@ import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
-OUT = os.path.join(ROOT, 'build', 'ui')
+COMPACT = '--compact' in sys.argv[1:]
+OUT = os.path.join(ROOT, 'build', 'ui-compact' if COMPACT else 'ui')
 SCALE = 4
 
 
@@ -46,7 +47,8 @@ def main():
                     os.path.join(SRC, 'ui', 'userfont.c'),
                     os.path.join(SRC, 'ui', 'icons.c'),
                     os.path.join(SRC, 'app', 'weather.c'), os.path.join(SRC, 'app', 'heard.c'),
-                    '-o', exe], check=True)
+                    '-o', exe] + (['-DUI_PLUS_FONT=1', os.path.join(SRC, 'ui', 'font6x6.c'),
+                                  os.path.join(SRC, 'ui', 'font9x12.c')] if COMPACT else []), check=True)
     r = subprocess.run([exe, OUT])
     for fn in sorted(os.listdir(OUT)):
         if fn.endswith('.ppm'):

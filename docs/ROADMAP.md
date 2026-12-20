@@ -157,3 +157,5 @@ firmware: they are never in the repo.
 
 Session/5/10/15-minute temporary skip and a TEMP SKIP button-map action are implemented locally.
 [Behavior, capacity and validation](TEMPORARY-SKIP.md). Physical-radio testing is pending.
+
+NAME + FREQ contribution: implemented as a fourth per-side display choice, with optional compact fonts. Host-tested; hardware validation pending. See [NAME-FREQUENCY](NAME-FREQUENCY.md).

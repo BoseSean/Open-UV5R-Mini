@@ -854,3 +854,10 @@ Stock's byte 0x03 keeps 0 to 4 (ALWAYS, 5S to 20S); 5 to 8 are new. CHIRP shows 
 
 - \[x\] MENU -> BACKLIGHT offers ALWAYS, 5S to 20S as before, then 30S, 1M, 2M and 5M; each keeps the screen lit that long after the last key or signal, then it fades out (the longer times, one NRFB, 2026-12-19, in a build with the same change)
 - [ ] A longer time is kept over power-off; CHIRP shows it as Always On and leaves it as it is unless it is changed there; the web CPS shows it by name
+
+## NAME + FREQ contribution
+
+- [ ] On NRF and NRFB, select NAME + FREQ independently for A and B; check single/dual views, unnamed channels, zones and settings after restart.
+- [ ] Check scan, hold, RX/TX and frequency entry transitions with normal and compact fonts, including an uploaded NAME font and receive-only channels.
+
+Host selection/persistence and renderer transition tests pass. All 44 existing upstream previews match with compact fonts on and off. The exact extracted build has not been tested on hardware. See [NAME-FREQUENCY](docs/NAME-FREQUENCY.md).
