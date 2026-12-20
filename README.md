@@ -26,7 +26,7 @@ reference for how the hardware works; none of it is in this repo or in our build
 
 **The firmware is made for radios whose MENU › Radio Info says `Hardware:V1.7`.** A `V1.0` radio that shipped with
 stock NRF `V0.26` has its own build (`nrfhw10`, `make ufw-nrfhw10 ENABLE_SWAP_PTT=1`, or V1.0 and V0.26 on the web
-page). **Nobody has run it on a radio yet, so flash it at your own risk.** What differs on such a radio
+page). **People report successful flashes of V0.26 radios, but we have not tried it and cannot guarantee it will work the first time, so flash it at your own risk.** What differs on such a radio
 ([issue 43](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/43), [issue 62](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/62)):
 
 - Its app slot is 128 bytes shorter than V0.27's. The build keeps the voice and tone files where V0.26 has them. A
