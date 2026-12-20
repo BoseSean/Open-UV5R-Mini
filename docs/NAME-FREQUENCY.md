@@ -8,9 +8,16 @@ appear below SCANNING. Receive, hold, transmit and typing return to the normal p
 
 The setting appends value `3` to the existing display byte. Values `0` (name),
 `1` (frequency) and `2` (number) keep their meaning and menu order. Both radio
-settings and web CPS expose the new value. CHIRP and older firmware do not offer
-the new display choice; choose an existing display mode before returning to them.
-Channel names in this contribution remain 12 characters.
+settings and web CPS expose the new value. Channel names in this contribution remain
+12 characters.
+
+CHIRP requires a separate driver update to edit radio settings while NAME + FREQ is
+selected. Firmware and CHIRP have independent release schedules. The current Mini
+driver accepts only display values 0–2; applying its settings with value 3 fails.
+Select an existing mode on both sides before downloading into CHIRP to edit settings,
+or before returning to older firmware. This limitation was reproduced through the
+unchanged driver's settings functions, not through the desktop UI. Channel transfers
+are tested separately.
 
 ## Optional compact fonts
 

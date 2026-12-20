@@ -861,3 +861,5 @@ Stock's byte 0x03 keeps 0 to 4 (ALWAYS, 5S to 20S); 5 to 8 are new. CHIRP shows 
 - [ ] Check scan, hold, RX/TX and frequency entry transitions with normal and compact fonts, including an uploaded NAME font and receive-only channels.
 
 Host selection/persistence and renderer transition tests pass. All 44 existing upstream previews match with compact fonts on and off. The exact extracted build has not been tested on hardware. See [NAME-FREQUENCY](docs/NAME-FREQUENCY.md).
+
+- [ ] NAME + FREQ: inspect full 12-character names on the exact NRF build with compact fonts off and optional slots unused, then compact fonts on; check single/dual, scan, RX/TX, RX-only channels and cold-restart persistence.
