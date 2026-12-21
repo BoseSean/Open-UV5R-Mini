@@ -106,16 +106,16 @@ NRFB hardware testing also remains outstanding.
 
 ## Size and checks after PR #156
 
-Debug builds based on #156 (`6e3b780`), with all default features and SDK libraries
+Debug builds based on #156 (`ea92760`), with all default features and SDK libraries
 included. Both fonts are already built in by that PR and are not duplicated.
 
 | System image | PR #156 | Names16 off | Names16 on | Free when on |
 | --- | ---: | ---: | ---: | ---: |
-| NRF | 229,256 B | 229,272 B | 231,160 B | 80,136 B |
-| NRFB | 229,688 B | 229,704 B | 231,592 B | 79,704 B |
+| NRF | 229,736 B | 229,752 B | 231,640 B | 79,656 B |
+| NRFB | 230,152 B | 230,168 B | 232,056 B | 79,240 B |
 
-Relative to #156, the enabled option adds 1,904 bytes of system image and 56 bytes
-of `.bss`. Disabled, it adds 16 bytes of system image and no static RAM. `.data` and
+Relative to #156, the enabled option adds 1,904 bytes of system image on either target
+and 48 bytes of `.bss` after alignment. Disabled, it adds 16 bytes of system image and no static RAM. `.data` and
 `.ram2` are unchanged. Core image prefixes match #156 for both variants. Both NRF packages passed installer integrity and wrong-kind refusal checks; NRFB is linked, not packaged or flashed.
 
 Linux `make check` passed, including CPS, enabled/disabled storage and protocol checks,
@@ -126,3 +126,6 @@ compile. Stock-container checks need local stock files and are verified separate
 for NRF. Actual-driver CHIRP checks passed with names disabled and enabled
 on all three simulated links using unchanged driver commit
 `02f134126cf2967766882ff86f07f20a8f3b66e3`.
+
+The rebase includes #156’s separate display preference: CHIRP settings work with
+NAME + FREQ selected, while its channel-name editor remains limited to 12 characters.
