@@ -70,10 +70,10 @@ files and are validated separately for NRF.
 
 Debug builds with all default features and the FM/Bluetooth SDK libraries included:
 
-| System image | Upstream 917c2de | This change | Added | Free |
+| System image | Upstream cd03b36 | This change | Added | Free |
 | --- | ---: | ---: | ---: | ---: |
-| NRF | 226,488 B | 229,672 B | 3,184 B | 81,624 B |
-| NRFB | 226,920 B | 230,104 B | 3,184 B | 81,192 B |
+| NRF | 226,552 B | 229,736 B | 3,184 B | 81,560 B |
+| NRFB | 226,968 B | 230,152 B | 3,184 B | 81,144 B |
 
 Total increase: 3.11 KiB. Static RAM adds 8 B after alignment (`.data` 748 B, `.bss` 55,408 B).
 The core image is unchanged for both targets. No NRFB radio test has been performed.
