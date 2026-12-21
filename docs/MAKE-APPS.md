@@ -733,7 +733,7 @@ the main flash.
 Put the `.c` (or `.cpp`) file in a public GitHub repository. Others paste its link on the [Apps page](https://megathelegend.github.io/Open-UV5R-Mini/remote.html#apps)
 under *Apps from other people*, and get a card for each app, with Install, Update, Delete and the code.
 
-- Any `.c` or `.cpp` file with a `USER_APP` line is an app, in any folder; there is no list to keep. Up to 250 files, GitHub only.
+- Any `.c` or `.cpp` file with a `USER_APP` line is an app, in any folder; there is no list to keep. Up to 60 files (our own apps repository has no limit), GitHub only.
 - An app of several files is a folder with a `manifest.json` that lists them, the one with `USER_APP` first: `"sources": ["big.cpp", "part.cpp", "part.hpp"]`.
 - A folder of its own with a `manifest.json` next to the source works too: name, title, version, author, category, description and the like
   are in there instead of in the source ([the keys](https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps#an-apps-folder)).
