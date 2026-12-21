@@ -580,7 +580,7 @@ static bool stage_erase(uint32_t len)
 	(void)len;                           /* this build writes nothing to the external flash */
 	return false;
 #else
-	static const uint8_t MARK[16] = "UV5R-MINI PATCH1";
+	static const uint8_t MARK[16] = { 'U', 'V', '5', 'R', '-', 'M', 'I', 'N', 'I', ' ', 'P', 'A', 'T', 'C', 'H', '1' };   /* no NUL: 16 bytes exactly */
 	uint8_t b[16];
 	bool mine = true, blank = true;
 
