@@ -1,6 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include "ui/i18n.h"
 #include "ui/screen_main.h"
 #include "radio/radio.h"
 #include "radio/scan.h"

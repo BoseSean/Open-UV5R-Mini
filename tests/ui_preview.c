@@ -15,6 +15,7 @@
 #include "ui/status.h"
 #include "ui/helper.h"
 #include "ui/font6x6.h"
+#include "ui/i18n.h"
 #include "app/apps.h"
 #include "app/app.h"
 #include "app/keys.h"
@@ -248,7 +249,7 @@ int main(int argc, char **argv)
 	v.battery = 1;
 	v.battery_low = true;
 	v.warning = true;
-	strcpy(v.bottom, "CHANNEL SAVED");
+	strcpy(v.bottom, TR(S_CHANNEL_SAVED));
 	v.bottom_color = COLOR_ACCENT;
 	UI_MainDraw(&v, false);
 	snprintf(path, sizeof path, "%s/main_entry.ppm", dir);
@@ -322,15 +323,17 @@ int main(int argc, char **argv)
 	 * a channel name being edited, and SYSTEM with the hidden items after a start with = held. Names and numbers
 	 * as the app has them (ENABLE_KEYTEST on). */
 	{
-		static const char *const PAGE[] = { "CHANNEL", "SCAN", "TRANSMIT", "APPS", "BLUETOOTH", "SYSTEM", "ABOUT" };
+		static const char *const PAGE[] = { TR(S_SEC_CHANNEL), TR(S_SEC_SCAN), TR(S_SEC_TRANSMIT), TR(S_SEC_APPS),
+		                                    TR(S_SEC_BLUETOOTH), TR(S_SEC_SYSTEM), TR(S_ABOUT) };
 		static const char *const PAGE_R[] = { "1-14", "15-21", "22-32", "33-40", "41-45", "46-59", 0 };
-		static const char *const CH[] = { "SHIFT", "OFFSET", "TX POWER", "BANDWIDTH", "MODULATION", "STEP",
-		                                  "SQUELCH" };
-		static const char *const SYS[] = { "AUTO LOCK", "LOCK PTT", "MENU EXIT", "BUTTON MAP", "TASK MANAGER", "SLEEP NOW",
-		                                   "KEY TEST", "REGION", "TX LOCK" };
+		static const char *const CH[] = { TR(S_M_SHIFT), TR(S_M_OFFSET), TR(S_M_TXPOWER), TR(S_M_BANDWIDTH),
+		                                  TR(S_M_MODULATION), TR(S_M_STEP), TR(S_M_SQUELCH) };
+		static const char *const SYS[] = { TR(S_S_AUTOLOCK), TR(S_S_LOCKPTT), TR(S_S_MENUEXIT), TR(S_SEC_BTNMAP),
+		                                   TR(S_M_TASKS), TR(S_M_SLEEPNOW), TR(S_M_KEYTEST), TR(S_M_REGION),
+		                                   TR(S_M_TXLOCK) };
 		UiMenu_t m;
 		memset(&m, 0, sizeof m);
-		m.title = "MENU";
+		m.title = TR(S_MENU);
 		m.count = 7;
 		m.sel = 0;
 		m.cursor = -1;
@@ -338,7 +341,7 @@ int main(int argc, char **argv)
 			m.name[r] = PAGE[r];
 			m.right[r] = PAGE_R[r];
 		}
-		m.value = "14 ITEMS";
+		m.value = "14" TR(S_ITEMS_SFX);
 		UI_MenuDraw(&m, true);
 		snprintf(path, sizeof path, "%s/menu.ppm", dir);
 		dump(path);
@@ -352,7 +355,7 @@ int main(int argc, char **argv)
 			UI_MenuDraw(&w, true);
 			page = drawn;
 			w.sel = 1;                              /* UP or DOWN: two rows move, and the value with them */
-			w.value = "21 ITEMS";
+			w.value = "21" TR(S_ITEMS_SFX);
 			drawn = 0;
 			UI_MenuDraw(&w, false);
 			row = drawn;
@@ -374,10 +377,10 @@ int main(int argc, char **argv)
 		                                             * drawing that page into a blank panel */
 			static uint16_t keep[LCD_HEIGHT][LCD_WIDTH];
 			UiMenu_t u = m;
-			u.title = "SYSTEM";
+			u.title = TR(S_SEC_SYSTEM);
 			u.count = 9;
 			u.sel = 1;
-			u.value = "ON";
+			u.value = TR(S_ON);
 			for (int r = 0; r < UI_MENU_ROWS; r++) {
 				u.name[r] = SYS[r];
 				u.num[r] = (uint8_t)(46 + r);
@@ -418,7 +421,7 @@ int main(int argc, char **argv)
 			u.count = 3;
 			u.sel = 1;
 			u.top = 0;
-			u.value = "3 ITEMS";
+			u.value = "3" TR(S_ITEMS_SFX);
 			for (int r = 0; r < UI_MENU_ROWS; r++) {
 				u.name[r] = r < 3 ? PAGE[r] : 0;
 				u.right[r] = r < 3 ? PAGE_R[r] : 0;
@@ -435,15 +438,15 @@ int main(int argc, char **argv)
 		}
 
 		memset(&m, 0, sizeof m);                    /* an app's row: its version, then asked whether to delete it */
-		m.title = "APPS";
+		m.title = TR(S_SEC_APPS);
 		m.count = 4;
 		m.sel = 2;
 		m.cursor = -1;
-		m.name[0] = "FM RADIO"; m.name[1] = "WEATHER"; m.name[2] = "SPECTRUM"; m.name[3] = "SNAKE";
+		m.name[0] = TR(S_APP_FM); m.name[1] = TR(S_APP_WEATHER); m.name[2] = TR(S_APP_SPECTRUM); m.name[3] = "SNAKE";
 		for (int r = 0; r < 4; r++)
 			m.num[r] = (uint8_t)(30 + r);
 		strcpy(m.corner, "32/58");
-		m.value = "OPEN";
+		m.value = TR(S_OPEN);
 		m.note = "V1.0";
 		UI_MenuDraw(&m, true);
 		snprintf(path, sizeof path, "%s/menu_apps.ppm", dir);
@@ -466,15 +469,15 @@ int main(int argc, char **argv)
 			}
 			UI_MenuDraw(&m, true);                  /* back to the scene the next checks expect */
 		}
-		m.value = "DELETE?";
-		m.note = "MENU YES   EXIT NO";
+		m.value = TR(S_DELETE_Q);
+		m.note = TR(S_MENU_YES_EXIT_NO);
 		m.warn = true;
 		UI_MenuDraw(&m, false);
 		snprintf(path, sizeof path, "%s/menu_delete.ppm", dir);
 		dump(path);
 
 		memset(&m, 0, sizeof m);
-		m.title = "CHANNEL";
+		m.title = TR(S_SEC_CHANNEL);
 		m.count = 14;
 		m.sel = 10;                                 /* SQUELCH, item 11 */
 		m.top = UI_MenuTop(m.sel);
@@ -492,8 +495,8 @@ int main(int argc, char **argv)
 		m.sel = 1;                                  /* CH NAME, item 2, being edited */
 		m.top = 0;
 		{
-			static const char *const TOP[] = { "FREQUENCY", "CH NAME", "RX TONE", "TX TONE", "SHIFT", "OFFSET",
-			                                   "TX POWER" };
+			static const char *const TOP[] = { TR(S_M_FREQUENCY), TR(S_M_CHNAME), TR(S_M_RXTONE), TR(S_M_TXTONE),
+			                                   TR(S_M_SHIFT), TR(S_M_OFFSET), TR(S_M_TXPOWER) };
 			for (int r = 0; r < UI_MENU_ROWS; r++) {
 				m.name[r] = TOP[r];
 				m.num[r] = (uint8_t)(r + 1);
@@ -509,7 +512,7 @@ int main(int argc, char **argv)
 		dump(path);
 
 		memset(&m, 0, sizeof m);
-		m.title = "SYSTEM";
+		m.title = TR(S_SEC_SYSTEM);
 		m.count = 16;
 		m.sel = 14;                                 /* REGION, item 52 */
 		m.top = UI_MenuTop(m.sel);
@@ -531,7 +534,7 @@ int main(int argc, char **argv)
 			UiMenu_t n = m;
 			UI_MenuDraw(&n, true);                  /* the page as it is, whole */
 			n.sel = 12;                             /* the selection moved, its value with it */
-			n.value = "OFF";
+			n.value = TR(S_OFF);
 			UI_MenuDraw(&n, false);
 			memcpy(keep, fb, sizeof fb);
 			memset(fb, 0xAA, sizeof fb);
@@ -580,17 +583,17 @@ int main(int argc, char **argv)
 		/* system info */
 		UiInfo_t p;
 		memset(&p, 0, sizeof p);
-		p.title = "SYSTEM INFO";
-		p.label[0] = "BATTERY";  p.value[0] = "7.42V 63%";
-		p.label[1] = "CALIB";    p.value[1] = "OK";
-		p.label[2] = "FLASH";    p.value[2] = "OK";
-		p.label[3] = "CHANNELS"; p.value[3] = "37 USED";
-		p.label[4] = "TX LOCK";  p.value[4] = "HAM US";
-		p.label[5] = "UPTIME";   p.value[5] = "1:23:45";
-		p.label[6] = "VERSION";  p.value[6] = "1.0.18";
-		p.label[7] = "BUILD";    p.value[7] = "81689c1";
-		p.label[8] = "START";    p.value[8] = "NORMAL";
-		p.hint = "ANY KEY: BACK";
+		p.title = TR(S_SYSTEM_INFO);
+		p.label[0] = TR(S_SYS_BATTERY);  p.value[0] = "7.42V 63%";
+		p.label[1] = TR(S_SYS_CALIB);    p.value[1] = "OK";
+		p.label[2] = TR(S_SYS_FLASH);    p.value[2] = "OK";
+		p.label[3] = TR(S_SYS_CHANNELS); p.value[3] = "37" TR(S_USED_SFX);
+		p.label[4] = TR(S_M_TXLOCK);     p.value[4] = TR(S_TXL_HAM) " US";
+		p.label[5] = TR(S_SYS_UPTIME);   p.value[5] = "1:23:45";
+		p.label[6] = TR(S_VERSION);      p.value[6] = "1.0.18";
+		p.label[7] = TR(S_BUILD);        p.value[7] = "81689c1";
+		p.label[8] = TR(S_SYS_START);    p.value[8] = TR(S_NORMAL);
+		p.hint = TR(S_ANY_KEY_BACK);
 		UI_InfoDraw(&p, true);
 		snprintf(path, sizeof path, "%s/app_sysinfo.ppm", dir);
 		dump(path);
@@ -605,7 +608,7 @@ int main(int argc, char **argv)
 		strcpy(fm.diag[0], "S9 CK0200/01C2 H10272");
 		strcpy(fm.diag[1], "IRQ/S 1172 PK 9311");
 		strcpy(fm.diag[2], "OUT/S 48000 DR 0 A0");
-		strcpy(fm.bottom, "=SEEK A/B RDS * F+UP");
+		strcpy(fm.bottom, TR(S_FM_HINT));
 		gUiStatus.fkey = UI_F_KEY;
 		UI_FmDraw(&fm, true);
 		gUiStatus.fkey = UI_F_NONE;
@@ -621,7 +624,7 @@ int main(int argc, char **argv)
 			UI_StatusRefresh();
 			snprintf(path, sizeof path, "%s/app_call.ppm", dir);
 			dump(path);
-			UI_TitleRight("MONO", COLOR_WARN);
+			UI_TitleRight(TR(S_MONO), COLOR_WARN);
 			strcpy(gUiStatus.call, "A: 462.5625");
 			gUiStatus.call_tx = true;
 			gUiStatus.call_bars = 7;
@@ -632,8 +635,8 @@ int main(int argc, char **argv)
 			gUiStatus.call_tx = false;
 			UI_StatusRefresh();
 			memcpy(keep, fb, sizeof fb);
-			UI_TitleBar("FM RADIO", "");
-			UI_TitleRight("MONO", COLOR_WARN);
+			UI_TitleBar(TR(S_APP_FM), "");
+			UI_TitleRight(TR(S_MONO), COLOR_WARN);
 			if (memcmp(keep, fb, sizeof fb)) {
 				printf("FAIL: the bar after a call\n");
 				return 1;

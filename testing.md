@@ -902,3 +902,13 @@ See [CHANNEL-NAMES](docs/CHANNEL-NAMES.md) for storage limits, sizes and earlier
 
 - [ ] A CP2102 K1 cable on V1.0: with no answer after half the wait, the flasher turns DTR and RTS on and the radio answers (the reporter found the radio answers only with them on). The page names PTT-B for V1.0.
 - [ ] A cable that works today (CH340, FTDI, PL2303) still answers at the first ping, with DTR and RTS off.
+
+## Compile-time i18n (Simplified Chinese, UI_LANG=1)
+
+Default builds stay English (`UI_LANG=0`) with no CJK font linked. `UI_LANG=1` selects Simplified Chinese (`assets/i18n/zh-CN.json`) and links the 11x10 subset bitmap font (`src/ui/font_cjk.c`).
+
+- [ ] Build and flash page: the Language dropdown defaults to `English`, switching to `Chinese (Simplified) / 简体中文` adds `UI_LANG=1` to the command line and changes the settings code (`-c...`)
+- [ ] `UI_LANG=1` on NRF and NRFB: menus, section headings, choices, status/toast messages, key help, weather, heard, system info, FM radio and task manager render crisp Simplified Chinese glyphs with no clipping, overlap or missing `?` boxes
+- [ ] Overwriting Chinese text with shorter English/digits or spaces leaves no leftover top/bottom pixel rows (10px CJK height vs 8px ASCII height)
+- [ ] `UI_LANG=0` (default) still matches the previous English UI byte-for-byte with unchanged core image and no `font_cjk.c`
+- [ ] Remote screen monitor and `REMSET` commands still report ASCII English when running a `UI_LANG=1` build
