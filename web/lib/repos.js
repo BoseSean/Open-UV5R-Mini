@@ -75,7 +75,7 @@ async function api(get, path) {
 // Two requests to GitHub's counted API, one to its file server for each file.
 // -> {sha, time, date, apps: [{name, ver, author, about, path, code}], skipped: [{path, why}]}
 // known: commits whose files are here already: for one of those only {sha, same: true}
-export async function fetchRepo(repo, get = (u, o) => fetch(u, o), known = []) {
+export async function fetchRepo(repo, get = (u, o) => fetch(u, o), known = [], max = MAX_FILES) {
   const head = `${repo.owner}/${repo.name}`;
   const c = await api(get, `${head}/commits/${encodeURIComponent(repo.ref || 'HEAD')}`);
   const time = Date.parse(c.commit?.committer?.date || '') / 1000 || 0;
@@ -87,7 +87,7 @@ export async function fetchRepo(repo, get = (u, o) => fetch(u, o), known = []) {
   const dir = p => p.slice(0, p.lastIndexOf('/') + 1), mans = new Map(blobs.filter(t => /(^|\/)manifest\.json$/.test(t.path) && t.size < 20000).map(t => [dir(t.path), t.path]));
   for (const t of list.filter(x => x.size > MAX_CODE)) skipped.push({ path: t.path, why: 'too long' });
   list = list.filter(x => x.size <= MAX_CODE);
-  if (list.length > MAX_FILES) { skipped.push({ path: `${list.length - MAX_FILES} files`, why: `at most ${MAX_FILES} are looked at` }); list = list.slice(0, MAX_FILES); }
+  if (list.length > max) { skipped.push({ path: `${list.length - max} files`, why: `at most ${max} are looked at` }); list = list.slice(0, max); }
   const codes = new Array(list.length), raw = async path => {
     const r = await get(`https://raw.githubusercontent.com/${head}/${c.sha}/${path.split('/').map(encodeURIComponent).join('/')}`);
     if (!r.ok) throw new Error(`${path}: ${r.status}`);

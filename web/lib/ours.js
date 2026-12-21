@@ -43,7 +43,7 @@ export async function newerOurs(site, now = Date.now(), get = (u, o) => fetch(u,
   try { kept = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch { /* private window */ }
   if (kept && kept.at > now - EVERY && kept.from === site.sha) return open(kept);
   try {
-    const r = await fetchRepo(OURS, get, kept?.apps ? [site.sha, kept.sha] : [site.sha]);
+    const r = await fetchRepo(OURS, get, kept?.apps ? [site.sha, kept.sha] : [site.sha], Infinity);   // our own repository has no limit
     const older = !r.same && r.time < (site.time || 0);      // GitHub answers with an older commit for a while after a push
     kept = { at: now, from: site.sha, sha: r.sha, apps: older ? null : r.same ? (r.sha === site.sha ? null : kept.apps) : r.apps.map(a => ({ path: a.path, code: a.code })) };
     try { localStorage.setItem(STORE, JSON.stringify(kept)); } catch { /* full, or a private window */ }
