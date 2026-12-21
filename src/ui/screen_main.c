@@ -345,10 +345,16 @@ static unsigned name_window(uint8_t x)
 	unsigned w = LCD_WIDTH - x - 2u;
 	return w < 113u ? w : 113u;
 }
+/* An installed NAME font of any size is used; with none, the built-in 9x12. Its own cell is the scroll step. */
+static uint8_t name_height(void)
+{
+	return UFONT_Ready() ? UFONT_Height() : 12u;
+}
+
 static void draw_name(const char *s, uint8_t x, uint8_t y, uint16_t color, bool active)
 {
 	unsigned off = active ? s_scroll_offset : 0;
-	if (UFONT_Ready() && UFONT_Width() == 9u && UFONT_Height() == 12u)
+	if (UFONT_Ready())
 		UFONT_PrintWindow(s, x, y, (uint8_t)name_window(x), off, color, COLOR_BG);
 	else UI_PrintWindow9x12(s, x, y, (uint8_t)name_window(x), off, color, COLOR_BG);
 }
@@ -411,7 +417,7 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 		if (text_changed) {
 			uint8_t bx = s->rx_only ? NOTX_X : 10u;
 #if CHANNEL_NAMES16
-			uint8_t height = 12u;
+			uint8_t height = name_height();
 #else
 			bool font = UFONT_Ready() && length(s->big) * UFONT_Width() <= (unsigned)LCD_WIDTH - bx;
 			uint8_t height = font ? UFONT_Height() : 12u;
@@ -453,7 +459,7 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 #if CHANNEL_NAMES16
 		if (s->channel_name && s->big[0]) {
 			ST7735S_FillRect(bx, (uint8_t)(y + big), (uint8_t)(LCD_WIDTH - bx), 14, COLOR_BG);
-			draw_name(t, bx, (uint8_t)(y + big + 1), freq_color(s, active), active);
+			draw_name(t, bx, (uint8_t)(y + big + (14u - name_height()) / 2u), freq_color(s, active), active);
 		} else {
 #endif
 		if (!full && s->big[0] && UFONT_Ready() && len * UFONT_Width() > LCD_WIDTH - bx - 2u)
@@ -539,7 +545,7 @@ void UI_MainDraw(const UiMain_t *v, bool full)
 	             || a->name_freq != old->name_freq || a->channel_name != old->channel_name || a->rx_only != old->rx_only || v->entry[0] || v->scan || a->state == UI_STATE_TX;
 	if (reset) s_scroll_start = v->now_ms;
 	unsigned offset = 0;
-	unsigned cell = 9u;
+	unsigned cell = UFONT_Ready() ? UFONT_Width() : 9u;
 	if (!reset && a->channel_name) offset = UI_NameWindowOffset(length(a->big), cell, name_window(a->rx_only ? NOTX_X : 10u),
 	                                        v->now_ms - s_scroll_start);
 	s_scroll_changed = offset != s_scroll_offset;

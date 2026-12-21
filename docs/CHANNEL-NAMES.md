@@ -12,9 +12,10 @@ start without repeating. The final step can be shorter so the last character is 
 Inactive names stay at the start. Channel/display changes, typing, scanning, transmitting and font
 reloads reset the scroll. Frequency and channel-number display modes retain their existing layout.
 
-The selected optional NAME font slot is used when it contains a valid 9×12 font. Otherwise the build
-uses the bundled original 9×12 glyphs from `assets/fonts/ui-plus-9x12.txt`. Empty, corrupt or differently
-sized slots do not cause wrapping. No font upload is required; the system-font selection is independent.
+The selected optional NAME font slot is used when it contains a valid font of any size. The name is drawn
+in that font's own cell and scrolls in steps of its width. Otherwise the build uses the bundled original 9×12
+glyphs from `assets/fonts/ui-plus-9x12.txt`. Empty or corrupt slots do not cause wrapping. No font upload is
+required; the system-font selection is independent.
 `python tools/mkfont9x12.py --check` verifies the bundled table against that pixel art.
 
 ## Scrolling preview

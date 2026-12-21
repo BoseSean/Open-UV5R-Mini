@@ -1040,8 +1040,14 @@ int main(int argc, char **argv)
 		}
 		font_bytes[30]=crc&255;font_bytes[31]=crc>>8;font_slot=1;UFONT_Reload();
 		if(!UFONT_Ready() || UFONT_Width()!=8) {puts("alternate font fixture invalid");bad++;}
-		UI_MainDraw(&n,false);
-		if(memcmp(startpx,fb,sizeof fb)) {puts("non-9x12 slot changed required presentation");bad++;}
+		/* A valid uploaded font of another size is used in its own size: its own cell is the scroll step. */
+		n.now_ms=0;UI_MainDraw(&n,true);
+		if(!memcmp(startpx,fb,sizeof fb)) {puts("non-9x12 slot was not used");bad++;}
+		n.now_ms=4050;UI_MainDraw(&n,false);memcpy(endpx,fb,sizeof fb);
+		n.now_ms=0;UI_MainDraw(&n,true);
+		UFONT_PrintWindow(n.side[0].big,10,28,113,16*8-113,COLOR_TEXT,COLOR_BG);
+		if(memcmp(endpx,fb,sizeof fb)) {puts("non-9x12 slot scroll pixels");bad++;}
+		n.now_ms=0;UI_MainDraw(&n,true);
 		font_bytes[0]='X';UFONT_Reload();UI_MainDraw(&n,false);
 		if(memcmp(startpx,fb,sizeof fb)) {puts("corrupt slot changed required presentation");bad++;}
 	}

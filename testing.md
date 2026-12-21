@@ -680,6 +680,7 @@ Optional [UI+ font downloads](assets/fonts/uploadable/README.md), host-checked a
 and C reader; the upload path has not been tried on a radio with these files:
 
 - [ ] Upload UI+ 9x12 for channel names: a 12-character name fits; inspect both sides and the single-VFO view
+- [ ] With 16-character names on, a NAME font of another size than 9x12 (for example 4x8 or 6x8) draws the name in its own size and scrolls by its width (looked at on one NRF radio by screenshots over the cable, 2026-12-21; not yet tried from the web editor)
 - [ ] Upload UI+ 6x6 for menus and settings: glyphs remain legible within the existing 6x8 cells
 - [ ] Both selections survive restart; Use built-in restores each role independently
 
