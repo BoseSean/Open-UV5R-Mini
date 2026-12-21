@@ -2,6 +2,7 @@
 #include "ui/screen_menu.h"
 #include "driver/st7735s.h"
 #include "ui/helper.h"
+#include "ui/i18n.h"
 #include "ui/theme.h"
 #include "ui/status.h"
 
@@ -14,14 +15,6 @@
 #define MENU_RULE_Y    98                  /* the line under the list */
 #define MENU_VALUE_Y   99                  /* the value, with the note's line under it */
 #define MENU_VALUE_H   29                  /* down to the bottom of the panel */
-
-static unsigned text_len(const char *s)
-{
-	unsigned n = 0;
-	while (s && s[n])
-		n++;
-	return n;
-}
 
 /* A 32-bit hash of a text, to tell whether what the app asks for is still what was drawn. hash_add goes on from a hash
  * already begun, which is how two texts are made into one hash.
@@ -54,7 +47,7 @@ uint8_t UI_MenuTop(uint8_t sel)
 
 void UI_MenuDraw(const UiMenu_t *m, bool full)
 {
-	const char *title = m->title ? m->title : "MENU", *value = m->value ? m->value : "", *note = m->note ? m->note : "";
+	const char *title = m->title ? m->title : TR(S_MENU), *value = m->value ? m->value : "", *note = m->note ? m->note : "";
 	uint8_t flags = (uint8_t)((m->warn ? F_WARN : 0u) | (m->edit ? F_EDIT : 0u) | (m->corner_warn ? F_CORNER_WARN : 0u));
 	/* The value line is one part of the panel: the value, and the note under it, so both are hashed together. On the
 	 * APPS page every row's value is the word OPEN and the note is that app's version, so the selection can move while
@@ -100,32 +93,36 @@ void UI_MenuDraw(const UiMenu_t *m, bool full)
 				               sel ? COLOR_TEXT : m->hidden[r] ? COLOR_WARN : COLOR_DIM, bg, 1);
 			UI_PrintString(m->name[r] ? m->name[r] : "", m->num[r] ? 22 : 6, y, COLOR_TEXT, bg, 1);   /* no number: from the left */
 			if (m->right[r])
-				UI_PrintString(m->right[r], (uint8_t)(125 - 6 * text_len(m->right[r])), y,
+				UI_PrintString(m->right[r], (uint8_t)(125 - 6 * UI_TextCols(m->right[r])), y,
 				               sel ? COLOR_TEXT : COLOR_DIM, bg, 1);
 		}
 	}
 
 	/* The value of the selected row, large if it fits, and the note under it */
 	if (value_again) {
-		unsigned len = text_len(value);
+		unsigned len = UI_TextCols(value);
+		bool wide = UI_HasWide(value);
 		uint16_t fg = m->warn ? COLOR_TX : m->edit ? COLOR_RX : COLOR_WARN;
 		uint8_t up = *note ? 5 : 0;
 
 		ST7735S_FillRect(0, (uint8_t)MENU_VALUE_Y, 128, MENU_VALUE_H, COLOR_BG);   /* everything below the rule */
-		if (len <= 10) {
+		if (len <= 10 && (!up || !wide)) {
 			uint8_t x = (uint8_t)((128 - 12 * len) / 2);
-			UI_PrintString(value, x, (uint8_t)(107 - up), fg, COLOR_BG, 2);
+			uint8_t y = (uint8_t)(!up && wide ? 104 : 107 - up);
+			UI_PrintString(value, x, y, fg, COLOR_BG, 2);
 			if (m->cursor >= 0)
 				ST7735S_FillRect((uint8_t)(x + 12 * m->cursor), 123, 10, 2, COLOR_TEXT);
 		} else {
 			uint8_t x = (uint8_t)(len < 21 ? (128 - 6 * len) / 2 : 0);
-			UI_PrintString(value, x, (uint8_t)(110 - up), fg, COLOR_BG, 1);
+			uint8_t y = (uint8_t)(wide ? (up ? 104 : 110) : (110 - up));
+			UI_PrintString(value, x, y, fg, COLOR_BG, 1);
 			if (m->cursor >= 0)
 				ST7735S_FillRect((uint8_t)(x + 6 * m->cursor), 119, 5, 1, COLOR_TEXT);
 		}
 		if (up) {
-			len = text_len(note);
-			UI_PrintString(note, (uint8_t)(len < 21 ? (128 - 6 * len) / 2 : 0), 119, COLOR_DIM, COLOR_BG, 1);
+			uint8_t ny = UI_HasWide(note) ? 118 : 119;
+			len = UI_TextCols(note);
+			UI_PrintString(note, (uint8_t)(len < 21 ? (128 - 6 * len) / 2 : 0), ny, COLOR_DIM, COLOR_BG, 1);
 		}
 	}
 

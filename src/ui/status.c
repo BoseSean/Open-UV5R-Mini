@@ -34,6 +34,14 @@ static void keep(char *d, const char *s, unsigned n)
 
 	for (; s && i + 1u < n && s[i]; i++)
 		d[i] = s[i];
+#if !CORE_BUILD && UI_FONT_CJK
+	if (s && s[i]) {
+		while (i && ((uint8_t)d[i - 1u] & 0xC0u) == 0x80u)
+			i--;
+		if (i && ((uint8_t)d[i - 1u] & 0x80u))
+			i--;
+	}
+#endif
 	d[i] = 0;
 }
 
@@ -114,7 +122,7 @@ static void draw_call(const UiStatus_t *v, bool full)
 
 void UI_TitleRight(const char *right, uint16_t color)
 {
-	unsigned n = text_len(right), room;
+	unsigned cols = 0, len = 0, room;
 	char b[16];
 
 	if (right != s_right)
@@ -123,27 +131,49 @@ void UI_TitleRight(const char *right, uint16_t color)
 	if (gUiStatus.call[0])
 		return;
 	ST7735S_FillRect(s_title_end, 0, (uint8_t)(UI_BAR_RIGHT_END + 2u - s_title_end), UI_BAR_H, COLOR_BAR);
-	room = (UI_BAR_RIGHT_END - s_title_end - 3u) / 6u;
-	if (!n || !room)
+	if (!right || !*right || UI_BAR_RIGHT_END <= s_title_end + 3u)
 		return;
+	room = (UI_BAR_RIGHT_END - s_title_end - 3u) / 6u;
+	if (!room)
+		return;
+#if !CORE_BUILD && UI_FONT_CJK
+	for (const char *p = right; *p; ) {
+		const char *next = p;
+		uint16_t cp = UI_Utf8Next(&next);
+		unsigned clen = (unsigned)(next - p), cw = cp < 0x80u ? 1u : 2u;
+
+		if (cols + cw > room || len + clen > sizeof b - 1u)
+			break;
+		for (unsigned i = 0; i < clen; i++)
+			b[len++] = p[i];
+		cols += cw;
+		p = next;
+	}
+#else
+	unsigned n = text_len(right);
 	if (n > room)
 		n = room;
 	if (n > sizeof b - 1u)
 		n = sizeof b - 1u;
 	for (unsigned i = 0; i < n; i++)
 		b[i] = right[i];
-	b[n] = 0;
-	UI_PrintString(b, (uint8_t)(UI_BAR_RIGHT_END - 6u * n), 2, color, COLOR_BAR, 1);
+	len = cols = n;
+#endif
+	if (!cols)
+		return;
+	b[len] = 0;
+	UI_PrintString(b, (uint8_t)(UI_BAR_RIGHT_END - 6u * cols), 2, color, COLOR_BAR, 1);
 }
 
 void UI_TitleBar(const char *title, const char *right)
 {
-	unsigned n = text_len(title);
+	unsigned n;
 
-	if (n > 14u)
-		n = 14u;
 	if (title != s_title)
 		keep(s_title, title, sizeof s_title);
+	n = UI_TextCols(s_title);
+	if (n > 14u)
+		n = 14u;
 	if (right != s_right) {
 		keep(s_right, right, sizeof s_right);
 		s_right_color = COLOR_DIM;

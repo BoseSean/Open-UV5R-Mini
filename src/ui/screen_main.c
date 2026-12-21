@@ -2,6 +2,7 @@
 #include "ui/screen_main.h"
 #include "driver/st7735s.h"
 #include "ui/helper.h"
+#include "ui/i18n.h"
 #include "ui/icons.h"
 #include "ui/status.h"
 #include "ui/theme.h"
@@ -52,11 +53,7 @@ char *UI_FormatFreq(char *b, uint32_t f)
  * after it and a 3-pixel gap. */
 static uint8_t pill_on(uint8_t x, uint8_t y, const char *text, uint16_t fill, uint16_t around)
 {
-	uint8_t n = 0, w;
-
-	while (text[n])
-		n++;
-	w = (uint8_t)(6 * n + 3);
+	uint8_t w = (uint8_t)(6u * UI_TextCols(text) + 3u);
 	if (x + w > LCD_WIDTH)
 		return x;
 	ST7735S_FillRect(x, y, w, 9, fill);
@@ -211,13 +208,13 @@ static void draw_tags(const UiSide_t *s, uint8_t y, bool active)
 	sq[2] = (char)('0' + s->squelch % 10u);
 	/* the squelch stays at the right. A long pair of tones leaves less room: the tags move together, and the squelch
 	 * is only its digit */
-	w = 2u + 6u * length(mode) + 6u;
+	w = 2u + 6u * UI_TextCols(mode) + 6u;
 	if (!s->wfm)
 		w += 24u;
 	if (s->shift)
 		w += 12u;
 	if (tone[0])
-		w += 6u * length(tone) + 6u;
+		w += 6u * UI_TextCols(tone) + 6u;
 	if (!s->wfm && w > sq_x) {
 		gap = 1;
 		sq_x = LCD_WIDTH - 9;
@@ -295,7 +292,10 @@ static void draw_scan(const UiMain_t *v, uint8_t n, bool full)
 		UI_DrawIcon(n ? &ICON_SIDE_B : &ICON_SIDE_A, 2, (uint8_t)(y + 1), COLOR_ACCENT, COLOR_BG);
 		if (!v->single)
 			ST7735S_FillRect(0, (uint8_t)(y + PANEL_H - 1), LCD_WIDTH, 1, COLOR_ACCENT);
-		UI_PrintWindow9x12("SCANNING", 10, (uint8_t)(y + (v->single ? 23u : 12u)), 72, 0, COLOR_TEXT, COLOR_BG);
+		if (UI_HasWide(TR(S_SCANNING)))
+			UI_PrintString(TR(S_SCANNING), 10, (uint8_t)(y + (v->single ? 23u : 14u)), COLOR_TEXT, COLOR_BG, v->single ? 2 : 1);
+		else
+			UI_PrintWindow9x12(TR(S_SCANNING), 10, (uint8_t)(y + (v->single ? 23u : 12u)), 72, 0, COLOR_TEXT, COLOR_BG);
 	}
 	if (full || differ(s->label, o->label))
 		UI_PrintPadded(s->label, 14, (uint8_t)(y + 2), COLOR_TEXT, COLOR_BG, 12);
@@ -516,10 +516,8 @@ static void draw_side(const UiMain_t *v, uint8_t n, bool full)
 #define MIC_SEGS UI_MIC_SEGS
 static uint8_t mic_x(const char *text)
 {
-	unsigned n = 0;
+	unsigned n = UI_TextCols(text);
 
-	while (text[n])
-		n++;
 	return (uint8_t)(6u * n + (LCD_WIDTH - 6u * n - MIC_SEGS * 3u) / 2u);
 }
 
