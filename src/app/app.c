@@ -133,7 +133,7 @@ static uint32_t s_menu_ms;                /* menu with no key, for the menu time
 static bool     s_light_on = true;
 static bool     s_mr;                    /* channel mode */
 static int      s_ch = -1;               /* channel slot shown, 0-based */
-static char     s_ch_name[13];
+static char     s_ch_name[CHANNEL_NAME_MAX + 1u];
 static bool     s_xf_ok;                 /* external flash answered */
 static bool     s_ptt_down;
 static bool     s_ptt_armed;             /* both PTTs released since power-on before either works */
@@ -246,7 +246,7 @@ typedef struct {
 	Vfo_t vfo;
 	bool  mr;
 	int   ch;
-	char  name[13];
+	char  name[CHANNEL_NAME_MAX + 1u];
 } Side_t;
 static Side_t   s_side[2];
 static uint8_t  s_active;                /* 0 = A, 1 = B */
@@ -1031,6 +1031,9 @@ static bool main_draw_due(void)
 static void draw_main(void)
 {
 	main_view(&s_view);
+#if CHANNEL_NAMES16
+	s_view.now_ms = gAppsUptimeMs;
+#endif
 	UI_MainDraw(&s_view, s_redraw);
 }
 
@@ -1549,8 +1552,8 @@ static void vfo_retune(uint32_t f)
 		shift_set(sh);
 }
 
-/* CH NAME editing: the name padded to 12, the cursor, and the characters UP/DOWN step through */
-static char    s_name_buf[13];
+/* CH NAME editing: up to 16 characters (radio name remains 12), the cursor, and the characters UP/DOWN step through */
+static char    s_name_buf[CHANNEL_NAME_MAX + 1u];
 static int8_t  s_name_cur;
 static TextEntry_t s_name_te;            /* the channel name being typed (ui/textentry.h) */
 /* FREQUENCY typed in the menu: kHz digits so far */
@@ -1771,19 +1774,25 @@ static const char *put_name(int id, const char *v)
 {
 	Channel_t c;
 	int n = 0;
+	int max = id == M_NAME ? 12 : CHANNEL_NAME_MAX;
 
 	for (; v[n]; n++)
-		if (n >= 12 || v[n] < 32 || v[n] > 126)
-			return "12 letters at most";
+		if (n >= max || v[n] < 32 || v[n] > 126)
+			return max == 12 ? "12 letters at most" : "16 letters at most";
 	while (n && v[n - 1] == ' ')
 		n--;
 	if (id == M_NAME)
 		return NAME_Set(v) ? "the flash did not take it" : 0;
 	if (!CHANNEL_Load((uint16_t)s_ch, &c))
 		return "no channel there";
-	for (int j = 0; j < 13; j++)
-		s_ch_name[j] = c.name[j] = j < n ? v[j] : 0;
+#if CHANNEL_NAMES16
+	if (CHANNEL_Rename((uint16_t)s_ch, v)) return "the flash did not take it";
+	(void)CHANNEL_LoadName((uint16_t)s_ch, s_ch_name);
+	return 0;
+#else
+	for (int j = 0; j < 13; j++) s_ch_name[j] = c.name[j] = j < n ? v[j] : 0;
 	return CHANNEL_Save((uint16_t)s_ch, &c) ? "the flash did not take it" : 0;
+#endif
 }
 
 static int first_free_channel(void)
@@ -1838,7 +1847,7 @@ static void menu_change(int i, int dir)
 	}
 	case M_NAME: case M_CHNAME:          /* the last character, through what a name may have (ui/textentry.c) */
 		TEXT_Key(&s_name_te, dir > 0 ? KEY_UP : KEY_DOWN, SYSTEM_Ms());
-		s_name_cur = (int8_t)(s_name_te.len < 12 ? s_name_te.len : 11);
+		s_name_cur = (int8_t)(s_name_te.len < s_name_te.max ? s_name_te.len : s_name_te.max - 1);
 		return;
 	case M_FREQ: {                       /* one step, on the step grid */
 		uint32_t st = RADIO_Step(), f = gVfo.freq - gVfo.freq % st;
@@ -2156,8 +2165,11 @@ static bool channel_set(int n)
 		return false;
 	}
 	s_ch = n;
-	for (int i = 0; i < 13; i++)
-		s_ch_name[i] = ch.name[i];
+#if CHANNEL_NAMES16
+	(void)CHANNEL_LoadName((uint16_t)n, s_ch_name);
+#else
+	for (int i = 0; i < 13; i++) s_ch_name[i] = ch.name[i];
+#endif
 	gVfo.freq = ch.rx;
 	gVfo.tx_freq = ch.tx;
 	gVfo.rx_only = ch.tx == 0;
@@ -3598,12 +3610,12 @@ static void menu_enter(void)
 		}
 		if (!s_menu_edit) {                  /* start: typing after the name as it is (ui/textentry.h) */
 			const char *was = s_menu_sel == M_NAME ? gRadioName : s_ch_name;
-			int k = 0;
-			for (; k < 12 && was[k]; k++)
+			int k = 0, max = s_menu_sel == M_NAME ? 12 : CHANNEL_NAME_MAX;
+			for (; k < max && was[k]; k++)
 				s_name_buf[k] = was[k];
 			s_name_buf[k] = 0;
-			TEXT_Start(&s_name_te, s_name_buf, 12, TEXT_NAME);
-			s_name_cur = (int8_t)(k < 12 ? k : 11);
+			TEXT_Start(&s_name_te, s_name_buf, (uint8_t)max, TEXT_NAME);
+			s_name_cur = (int8_t)(k < max ? k : max - 1);
 			s_menu_edit = 1;
 			return;
 		}
@@ -3893,7 +3905,7 @@ static void key_menu(KEY_Code_t k)
 	} else if (naming() && (k == KEY_STAR || k == KEY_HASH || d >= 0)) {
 		/* keypad letters (ui/textentry.h): digits type, * deletes, # (F) letters <-> numbers */
 		TEXT_Key(&s_name_te, k, SYSTEM_Ms());
-		s_name_cur = (int8_t)(s_name_te.len < 12 ? s_name_te.len : 11);
+		s_name_cur = (int8_t)(s_name_te.len < s_name_te.max ? s_name_te.len : s_name_te.max - 1);
 	} else if (d >= 0 && s_menu_edit && s_menu_sel == M_FREQ) {
 		/* MHz then kHz, 6 digits as on the main screen; the 6th tunes */
 		s_freq_khz = s_freq_n ? s_freq_khz * 10u + (uint32_t)d : (uint32_t)d;
@@ -4387,7 +4399,7 @@ static void start_from_stock(void)
 	gVfo = s_side[s_active].vfo;
 	s_mr = s_side[s_active].mr;
 	s_ch = s_side[s_active].ch;
-	for (int i = 0; i < 13; i++)
+	for (unsigned i = 0; i <= CHANNEL_NAME_MAX; i++)
 		s_ch_name[i] = s_side[s_active].name[i];
 	RADIO_Apply();
 #if SETTINGS_ENABLE_SAVE
@@ -4443,7 +4455,7 @@ static void side_save(void)
 	s->vfo = gVfo;
 	s->mr = s_mr;
 	s->ch = s_ch;
-	for (int i = 0; i < 13; i++)
+	for (unsigned i = 0; i <= CHANNEL_NAME_MAX; i++)
 		s->name[i] = s_ch_name[i];
 }
 
@@ -4457,7 +4469,7 @@ static void side_load(uint8_t side)
 	gVfo.volume = volume;                   /* one volume for both sides, as stock */
 	s_mr = s->mr;
 	s_ch = s->ch;
-	for (int i = 0; i < 13; i++)
+	for (unsigned i = 0; i <= CHANNEL_NAME_MAX; i++)
 		s_ch_name[i] = s->name[i];
 	RADIO_Apply();
 	if (s_mr && SCAN_Active()) scan_map();
@@ -6568,7 +6580,7 @@ bool SETLIST_Get(int id, SetRow_t *o)
 	}
 	case M_NAME: case M_CHNAME:
 		o->kind = SETK_TEXT;
-		o->a = 12;
+		o->a = id == M_NAME ? 12 : CHANNEL_NAME_MAX;
 		o->value = id == M_NAME ? gRadioName : s_ch_name;
 		return true;
 	case X_FM:

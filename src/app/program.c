@@ -23,7 +23,8 @@
  * settings live in stock's two logs (store/settings.h), so 0x8000 and 0x9000 read and write the current slot.
  * The zone table, 0xC000-0xCFFF (store/zones.h), is read and written the same way, as MM9PDY's Codeplug Studio does it
  * on stock-based firmware: a write at 0xC000 empties the whole sector first, so the header goes first.
- * Nothing else is written; the external-flash driver refuses the rest of this block anyway (calibration at 0xF000).
+ * Extended names advertise UIN1 at 0x9044; virtual 0xD000-0xEFFF maps to physical 0xBE000-0xBFFFF for name suffixes.
+ * Physical zone-extension sectors and calibration at 0xF000 remain unwritable.
  *
  * Two links (PROGRAM_BT, the Bluetooth edition only): the same protocol also comes over Bluetooth SPP, as stock's
  * "Wireless Cps" (docs/BLUETOOTH.md). The SPP glue hands received bytes to PROGRAM_BtReceive, which queues them; the
@@ -46,6 +47,7 @@
 #include "driver/extflash.h"
 #include "radio/txlock.h"
 #include "store/settings.h"
+#include "store/channels.h"
 #include "ui/userfont.h"
 #if PROGRAM_BT
 #include "bt/bt.h"
@@ -98,6 +100,8 @@ void program_test_wait_ms(uint32_t ms);
 #define CH_END      0x8000u          /* channels, written in place */
 #define VFO_ADDR    0x8000u          /* 64 bytes: VFO A, B (the VFO log's current slot) */
 #define SET_ADDR    0x9000u          /* 64 bytes: settings (the settings log's current slot) */
+#define NAMES_CAP 0x9044u            /* read-only capability: UIN1 */
+#define NAMES_VIRT 0xD000u           /* 8 KB virtual window mapped to CHANNEL_NAMES_ADDR */
 #define LOCK_ADDR   0x9040u          /* 4 bytes, read only, ours: 'T', TX lock mode, region, 0 (radio/txlock.h) */
 #define PIC_ADDR    EXTFLASH_PIC_LO  /* the power-on picture, 128 x 128 RGB565 low byte first ("P"/"Q", ours) */
 #define PIC_END     EXTFLASH_PIC_HI
@@ -118,6 +122,9 @@ static uint32_t s_in_n;
 static uint8_t  s_sec[SECTOR];
 static int32_t  s_sec_addr = -1;
 static bool     s_sec_dirty, s_failed, s_written;
+#if CHANNEL_NAMES16
+static bool     s_names_aware;       /* this session probed UIN1; its editor manages suffixes */
+#endif
 static uint8_t  s_cable;             /* readiness and the wired receive pause (PROGRAM_Ready, app/serial.c) */
 
 #ifndef PROGRAM_HOST_TEST
@@ -280,12 +287,21 @@ static int load_sector(uint32_t addr)
 static bool in_place(uint32_t a, uint32_t n)
 {
 	return (a + n <= CH_END) || (a >= DTMF_ADDR && a + n <= DTMF_END)
-	       || (a >= EXTFLASH_ZONES_LO && a + n <= EXTFLASH_ZONES_HI);
+	       || (a >= EXTFLASH_ZONES_LO && a + n <= EXTFLASH_ZONES_HI)
+
+#if CHANNEL_NAMES16
+	       || (a >= CHANNEL_NAMES_ADDR && a < CHANNEL_NAMES_END && n <= CHANNEL_NAMES_END - a)
+#endif
+	       ;
 }
 
 /* ------------------------------------------------------------------------------------------- blocks */
 static void read_block(uint32_t a, uint8_t *d, uint32_t n)
 {
+#if CHANNEL_NAMES16
+	if (a >= NAMES_VIRT && a < 0xF000u && n <= 0xF000u - a)
+		a = CHANNEL_NAMES_ADDR + a - NAMES_VIRT;
+#endif
 	uint32_t i;
 
 	if (in_place(a, n)) {
@@ -311,6 +327,11 @@ static void read_block(uint32_t a, uint8_t *d, uint32_t n)
 	} else if (a == SET_ADDR && n <= sizeof gStock.raw) {
 		for (i = 0; i < n; i++)
 			d[i] = gStock.raw[i];
+#if CHANNEL_NAMES16
+	} else if (a == NAMES_CAP && n == 4u) {
+		s_names_aware = true;
+		d[0] = 'U'; d[1] = 'I'; d[2] = 'N'; d[3] = '1';
+#endif
 	} else if (a == LOCK_ADDR && n == 4u) {          /* so the web page can say what would not transmit */
 		d[0] = 'T';
 		d[1] = (uint8_t)TXLOCK_Mode();
@@ -321,6 +342,10 @@ static void read_block(uint32_t a, uint8_t *d, uint32_t n)
 
 static bool write_block(uint32_t a, const uint8_t *d, uint32_t n)
 {
+#if CHANNEL_NAMES16
+	if (a >= NAMES_VIRT && a < 0xF000u && n <= 0xF000u - a)
+		a = CHANNEL_NAMES_ADDR + a - NAMES_VIRT;
+#endif
 #if !SETTINGS_ENABLE_SAVE
 	(void)a; (void)d; (void)n;
 	return false;                         /* built without saving (features.mk): CHIRP's upload stops at once */
@@ -338,6 +363,25 @@ static bool write_block(uint32_t a, const uint8_t *d, uint32_t n)
 				return false;
 			uint8_t *p = &s_sec[(a + i) & (SECTOR - 1u)];
 			if (*p != d[i]) {
+#if CHANNEL_NAMES16
+				uint32_t slot = (a + i) / CHANNEL_SIZE, off = (a + i) % CHANNEL_SIZE;
+				if (!s_names_aware && slot < CHANNEL_COUNT && (off < 4u || off >= 20u)) {
+					/* A legacy identity edit must not revive an old tail on a later restore.
+					 * Clear its first byte before changing the channel. NOR needs no erase;
+					 * other tails in the sector stay intact. Capability-aware CPS manages
+					 * both records itself and must retain its exact read-back semantics. */
+					uint32_t tail_addr = CHANNEL_NAMES_ADDR + slot * 8u;
+					uint8_t first, zero = 0;
+					EXTFLASH_Read(tail_addr, &first, 1);
+					if (first != 0 && first != 0xFFu) {
+						if (EXTFLASH_Program(tail_addr, &zero, 1)) {
+							s_failed = true;
+							return false;
+						}
+						s_written = true;
+					}
+				}
+#endif
 				*p = d[i];
 				s_sec_dirty = true;
 			}
@@ -652,6 +696,9 @@ static int session(void)
 
 	screen(s_link == LINK_BT ? "CPS BT" : "CPS");
 	s_failed = s_written = s_sec_dirty = false;
+#if CHANNEL_NAMES16
+	s_names_aware = false;
+#endif
 	s_sec_addr = -1;
 	s_in_n = 0;
 	for (;;) {

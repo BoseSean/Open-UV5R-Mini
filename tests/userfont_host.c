@@ -483,6 +483,32 @@ int main(int argc, char **argv)
 	ok(UFONT_Print("AA", 0, 0, 0x1234, 0, 1) == 2 && s_windows == 1, "max_chars stops the string");
 	ok(s_bad == 0, "every window stayed on the LCD");
 
+	{
+		bool match = true;
+		for (unsigned fw=1;fw<=15;fw++) for (unsigned fh=1;fh<=14;fh++) {
+			unsigned bpc=(fh+7)/8;
+			for (unsigned i=0;i<fw*bpc*64;i++) s_big[i]=(uint8_t)(i*37u+19u);
+			font_build(1,"WINDOW",fw,fh,s_big);start(1,0);
+			for (unsigned off=0;off<fw;off++) for(unsigned width=1;width<=fw-off;width++) {
+				s_npx=s_bad=s_windows=s_mon_n=0;
+				unsigned end=UFONT_PrintWindow("a",127-width,128-fh,(uint8_t)width,off,0x1234,0);
+				match &= end==127 && s_bad==0 && s_npx==width*fh;
+				for(unsigned row=0;row<fh;row++) for(unsigned col=0;col<width;col++) {
+					unsigned bit=(s_big[('A'-32)*fw*bpc+(col+off)*bpc+row/8]>>(row%8))&1;
+					match &= s_px[row*width+col]==(bit?0x1234:0);
+				}
+			}
+			s_npx=s_bad=s_windows=s_mon_n=0;
+			UFONT_PrintWindow("AB",127,0,113,fw-1,0x1234,0);
+			match &= !s_bad && s_npx==fh; /* right edge clipped to one column */
+			s_npx=s_bad=s_windows=0;
+			UFONT_PrintWindow("AB",0,0,113,2*fw,0x1234,0);
+			match &= !s_npx && !s_windows; /* offset past string */
+		}
+		ok(match,"pixel windows: all 210 font sizes, both clipped edges and skipped glyphs");
+		tiny();start(1,0);
+	}
+
 	/* ui/helper.c's draw_char: with no system font the built-in 6 x 8 cell, pixel for pixel (the grid each character
 	 * has always drawn: 'A' and '?', 6 columns a row) */
 	s_npx = s_bad = s_windows = 0;

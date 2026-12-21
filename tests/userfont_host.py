@@ -56,7 +56,7 @@ def main():
 
     # the files, the table and the switches the build needs
     rc |= ok('src/ui/userfont.c' in read('sources.mk'), 'sources.mk: userfont.c is in the system')
-    rc |= ok('EXTFLASH_FONT_LO' in read('src', 'driver', 'extflash.h')
+    rc |= ok('EXTFLASH_FONT_LO' in read('src', 'driver', 'extflash_map.h')
              and 'EXTFLASH_FONT_LO' in read('src', 'driver', 'extflash.c'),
              'extflash: the font sector is one of the areas it writes')
     rc |= ok('table SYS_FEATURE_THEME 11 3 8 36 size rev get set reset font_get font_set font_info sysfont_get sysfont_set'

@@ -18,6 +18,7 @@ src/driver/keyboard.
 src/driver/st7735s.
 src/driver/spi1.
 src/driver/extflash.
+src/driver/extflash_map.h
 src/driver/system.
 src/driver/mem.
 src/driver/io.

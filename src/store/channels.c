@@ -71,6 +71,57 @@ bool CHANNEL_Load(uint16_t n, Channel_t *ch)
 	return CHANNEL_Decode(rec, ch);
 }
 
+/* Bind a suffix to its RX frequency and exact stock name. A legacy programmer changing either makes it stale.
+ * CRC32 includes the suffix itself and a format-specific seed; invalid/partial records fall back to 12 chars. */
+#if CHANNEL_NAMES16
+static uint32_t name_crc(const uint8_t rec[32], const uint8_t tail[4])
+{
+	uint32_t crc = 0x55494E31u;
+	for (unsigned i = 0; i < 20; i++) {
+		crc ^= i < 4 ? rec[i] : i < 16 ? rec[16 + i] : tail[i - 16];
+		for (unsigned b = 0; b < 8; b++)
+			crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
+	}
+	return crc ^ 0xFFFFFFFFu;
+}
+
+static bool name_tail(uint16_t n, const uint8_t rec[32], uint8_t tail[8])
+{
+	EXTFLASH_Read(CHANNEL_NAMES_ADDR + 8u * n, tail, 8);
+	for (unsigned i = 20; i < 32; i++)
+		if (rec[i] < 32 || rec[i] > 126)
+			return false;
+	bool ended = false;
+	for (unsigned i = 0; i < 4; i++) {
+		if (!tail[i]) ended = true;
+		else if (ended || tail[i] < 32 || tail[i] > 126) return false;
+	}
+	uint32_t crc = name_crc(rec, tail);
+	return tail[0] && tail[4] == (uint8_t)crc && tail[5] == (uint8_t)(crc >> 8)
+	       && tail[6] == (uint8_t)(crc >> 16) && tail[7] == (uint8_t)(crc >> 24);
+}
+#endif
+
+bool CHANNEL_LoadName(uint16_t n, char name[CHANNEL_NAME_MAX + 1u])
+{
+	uint8_t rec[32];
+	Channel_t ch;
+	name[0] = 0;
+	if (n >= CHANNEL_COUNT) return false;
+	EXTFLASH_Read(32u * n, rec, 32);
+	if (!CHANNEL_Decode(rec, &ch)) return false;
+	for (unsigned i = 0; i < 13; i++) name[i] = ch.name[i];
+#if CHANNEL_NAMES16
+	uint8_t tail[8];
+	if (name_tail(n, rec, tail)) {
+		for (unsigned i = 0; i < 12; i++) name[i] = (char)rec[20 + i];
+		for (unsigned i = 0; i < 4; i++) name[12 + i] = (char)tail[i];
+		name[16] = 0;
+	}
+#endif
+	return true;
+}
+
 bool CHANNEL_Filled(uint16_t n)
 {
 	uint8_t freq[4];
@@ -152,7 +203,11 @@ int STORE_Put(uint32_t a, const uint8_t rec[CHANNEL_SIZE])
 	bool clear_only = true;
 	unsigned i;
 
-	if ((a & 31u) || (a >= CHANNEL_COUNT * CHANNEL_SIZE && (a < STORE_LO || a >= STORE_HI)))
+	if ((a & 31u) || (a >= CHANNEL_COUNT * CHANNEL_SIZE && (a < STORE_LO || a >= STORE_HI)
+#if CHANNEL_NAMES16
+	    && (a < CHANNEL_NAMES_ADDR || a >= CHANNEL_NAMES_END)
+#endif
+	    ))
 		return -1;
 	EXTFLASH_Read(a, old, sizeof old);
 	for (i = 0; i < CHANNEL_SIZE; i++)
@@ -175,6 +230,50 @@ int STORE_Put(uint32_t a, const uint8_t rec[CHANNEL_SIZE])
 	return 0;
 }
 
+#if CHANNEL_NAMES16
+static int save_tail(uint16_t n, const uint8_t rec[32], const uint8_t tail[4])
+{
+	uint32_t a = CHANNEL_NAMES_ADDR + 8u * n, base = a & ~31u;
+	uint8_t group[32];
+	EXTFLASH_Read(base, group, 32);
+	unsigned off = a & 31u;
+	uint32_t crc = name_crc(rec, tail);
+	for (unsigned i = 0; i < 4; i++) {
+		group[off + i] = tail[i];
+		group[off + 4 + i] = (uint8_t)(crc >> (8u * i));
+	}
+	return STORE_Put(base, group);
+}
+#endif
+
+int CHANNEL_Rename(uint16_t n, const char *name)
+{
+	uint8_t rec[32];
+#if CHANNEL_NAMES16
+	uint8_t tail[4] = {0}, previous[8];
+#endif
+	Channel_t ch;
+	unsigned len = 0;
+	if (n >= CHANNEL_COUNT || !name) return -1;
+	while (name[len]) {
+		if (len == CHANNEL_NAME_MAX || name[len] < 32 || name[len] > 126) return -1;
+		len++;
+	}
+	while (len && name[len - 1] == ' ') len--;
+	EXTFLASH_Read(32u * n, rec, 32);
+	if (!CHANNEL_Decode(rec, &ch)) return -1;
+#if CHANNEL_NAMES16
+	bool had_tail = name_tail(n, rec, previous);
+#endif
+	for (unsigned i = 0; i < 12; i++) rec[20 + i] = i < len ? (uint8_t)name[i] : 0;
+#if CHANNEL_NAMES16
+	for (unsigned i = 12; i < len; i++) tail[i - 12] = (uint8_t)name[i];
+	/* The stock prefix remains usable if interrupted. A mismatched suffix never gets displayed. */
+	if ((len > 12 || had_tail) && save_tail(n, rec, tail)) return -1;
+#endif
+	return STORE_Put(32u * n, rec);
+}
+
 int CHANNEL_Save(uint16_t n, const Channel_t *ch)
 {
 	uint8_t old[CHANNEL_SIZE], rec[CHANNEL_SIZE];
@@ -183,15 +282,42 @@ int CHANNEL_Save(uint16_t n, const Channel_t *ch)
 		return -1;
 	EXTFLASH_Read((uint32_t)n * CHANNEL_SIZE, old, sizeof old);
 	CHANNEL_Encode(rec, ch, old);
+#if CHANNEL_NAMES16
+	uint8_t tail[8];
+	Channel_t previous;
+	if (CHANNEL_Decode(old, &previous) && name_tail(n, old, tail)) {
+		bool same = true;
+		for (unsigned i = 0; i < 13; i++) {
+			if (previous.name[i] != ch->name[i]) { same = false; break; }
+			if (!previous.name[i]) break;
+		}
+		if (same) {
+			/* The legacy decoder trims spaces. Preserve a space at position 12 in a full name. */
+			for (unsigned i = 20; i < 32; i++) rec[i] = old[i];
+			if (name_crc(old, tail) != name_crc(rec, tail) && save_tail(n, rec, tail)) return -1;
+		}
+	}
+#endif
 	return STORE_Put((uint32_t)n * CHANNEL_SIZE, rec);
 }
 
 int CHANNEL_Delete(uint16_t n)
 {
 	uint8_t rec[CHANNEL_SIZE];
+#if CHANNEL_NAMES16
+	uint8_t tail[4] = {0}, previous[8];
+#endif
 
+	if (n >= CHANNEL_COUNT) return -1;
+#if CHANNEL_NAMES16
+	EXTFLASH_Read(32u * n, rec, 32);
+	bool had_tail = name_tail(n, rec, previous);
+#endif
 	for (unsigned i = 0; i < CHANNEL_SIZE; i++)
 		rec[i] = 0xFF;                                       /* empty, as stock and CHIRP leave it */
-	return n < CHANNEL_COUNT ? STORE_Put((uint32_t)n * CHANNEL_SIZE, rec) : -1;
+#if CHANNEL_NAMES16
+	if (had_tail && save_tail(n, rec, tail)) return -1;
+#endif
+	return STORE_Put((uint32_t)n * CHANNEL_SIZE, rec);
 }
 #endif

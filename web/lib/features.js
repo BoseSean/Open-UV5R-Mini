@@ -5,7 +5,7 @@ export function parseFeatures(text) {
   const out = [];
   let comment = [];
   for (const line of (text || '').replace(/\r\n?/g, '\n').split('\n')) {
-    const m = line.match(/^([A-Z_]+)\s*\?=\s*(\d+)/);
+    const m = line.match(/^([A-Z_][A-Z0-9_]*)\s*\?=\s*(\d+)/);
     if (m) {
       if (comment.length && comment[0].startsWith('Apps (MENU')) {   // the Apps section's intro, not this switch's
         const end = comment.findIndex(c => c.includes('section itself goes'));

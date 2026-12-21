@@ -19,9 +19,22 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "store/settings.h"
+#include "driver/extflash_map.h"
 
 #define CHANNEL_COUNT 999u
 #define CHANNEL_SIZE  32u
+#ifndef CHANNEL_NAMES16
+#define CHANNEL_NAMES16 0
+#endif
+#if CHANNEL_NAMES16
+#define CHANNEL_NAME_MAX 16u
+#else
+#define CHANNEL_NAME_MAX 12u
+#endif
+/* Optional suffixes: 999 eight-byte records (four ASCII bytes + CRC32), in previously blank flash. */
+#define CHANNEL_NAMES_ADDR EXTFLASH_NAMES_LO
+#define CHANNEL_NAMES_END  EXTFLASH_NAMES_HI
+_Static_assert(CHANNEL_COUNT * 8u <= CHANNEL_NAMES_END - CHANNEL_NAMES_ADDR, "channel suffix allocation");
 
 typedef struct {
 	uint32_t rx, tx;          /* 10 Hz; tx 0 = receive only */
@@ -38,6 +51,8 @@ typedef struct {
 bool CHANNEL_Decode(const uint8_t rec[CHANNEL_SIZE], Channel_t *ch);
 /* Read and decode slot n (0-based) from the external flash. */
 bool CHANNEL_Load(uint16_t n, Channel_t *ch);
+/* Full channel name, without changing the 36-byte Channel_t app ABI. */
+bool CHANNEL_LoadName(uint16_t n, char name[CHANNEL_NAME_MAX + 1u]);
 /* Check whether slot n has a valid RX frequency by reading only its first four bytes. */
 bool CHANNEL_Filled(uint16_t n);
 /* Next / previous occupied slot from n (wrapping), or -1 if none. */
@@ -47,8 +62,10 @@ void CHANNEL_Encode(uint8_t rec[CHANNEL_SIZE], const Channel_t *ch, const uint8_
 #define STORE_LO 0xA800u                 /* our part of the external flash's block at 0xA000 (STORE_Put) */
 #define STORE_HI 0xB000u
 #if SETTINGS_ENABLE_SAVE
-/* Write slot n (0-based) / make it empty, then read it back. 0 = done, -1 = failed. Only 0x0000-0x7CFF is touched. */
+/* Write slot n (0-based) / make it empty, then read it back. 0 = done, -1 = failed.
+ * Stock records stay at 0x0000-0x7CFF; long names also use CHANNEL_NAMES_ADDR..END. */
 int  CHANNEL_Save(uint16_t n, const Channel_t *ch);
+int  CHANNEL_Rename(uint16_t n, const char *name);
 int  CHANNEL_Delete(uint16_t n);
 /* A 32 byte record of the external flash, as above: a channel, or at a multiple of 32 in our own part of the block at 0xA000,
  * which stock and CHIRP leave empty (both end at 0xA1BF): the radio's name (store/name.h) and what apps keep. */

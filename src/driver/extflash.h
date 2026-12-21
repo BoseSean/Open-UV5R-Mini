@@ -4,6 +4,7 @@
  * (RE-NOTES, "External SPI flash"). The calibration exists nowhere else. The erase and program commands are compiled
  * in only with SETTINGS_ENABLE_SAVE 1 (store/settings.h), and take only these areas: 0x0000-0xAFFF
  * (EXTFLASH_WRITE_LO/HI: channels, the two stock settings logs, the DTMF block at 0xA000, all that CHIRP writes), the
+ * optional name extension at 0x0BE000-0x0BFFFF (store/channels.h), the
  * screen's colors at 0xB000-0xBFFF (EXTFLASH_THEME_LO/HI, ui/theme.c), the zone table at 0xC000-0xCFFF
  * (EXTFLASH_ZONES_LO/HI), the power-on picture 0x0C0000-0x0C7FFF (EXTFLASH_PIC_LO/HI, 128x128 RGB565, uploaded from
  * the web page), the two channel-name fonts at 0x0C8000-0x0C8FFF (EXTFLASH_FONT_LO/HI, ui/userfont.c) and the apps at
@@ -22,20 +23,7 @@ void     EXTFLASH_Init(void);
 uint32_t EXTFLASH_ReadId(void);
 void     EXTFLASH_Read(uint32_t addr, uint8_t *buf, uint32_t len);
 
-#define EXTFLASH_WRITE_LO 0x0000u      /* only these areas may be erased or programmed */
-#define EXTFLASH_WRITE_HI 0xB000u
-#define EXTFLASH_THEME_LO 0xB000u      /* the screen's colors (ui/theme.c), one sector */
-#define EXTFLASH_THEME_HI 0xC000u
-#define EXTFLASH_ZONES_LO 0xC000u      /* and the zone table's sector (store/zones.h), written by programming only */
-#define EXTFLASH_ZONES_HI 0xD000u
-#define EXTFLASH_PIC_LO   0x0C0000u    /* the power-on picture */
-#define EXTFLASH_PIC_HI   0x0C8000u
-#define EXTFLASH_FONT_LO  0x0C8000u    /* two font slots of 2048 bytes (ui/userfont.h), one sector */
-#define EXTFLASH_FONT_HI  0x0C9000u
-#define EXTFLASH_STAGE_LO 0x0C9000u    /* a system patch on its way (module/map.h MAP_XSTAGE_MARK) */
-#define EXTFLASH_STAGE_HI 0x100000u
-#define EXTFLASH_APPS_LO  0x100000u    /* apps: what is blank between the picture and here is kept for new features */
-#define EXTFLASH_APPS_HI  0x200000u
+#include "driver/extflash_map.h"
 
 /* 0 = done; -1 = refused (outside the fence, wrong chip) or failed (busy too long, read-back differs).
  * Program may cross 256-byte pages; it is split as stock does (sub_01E40526). Erase is one 4 KB sector. */

@@ -10,7 +10,8 @@
 //   zones     src/store/zones.h (MM9PDY's MMZ1 table at 0xC000: 64-byte header with a CRC-16/XMODEM over bytes 0-61
 //             and the zones, 24 names of 16 bytes, 24 bitmaps of 128 bytes)
 //
-// What is never written: 0xB000, 0xD000 and above. The zone table's own sector at 0xC000 is the one exception, and
+// Physical 0xB000 and 0xD000 onward are not written. Extended names use a capability-gated virtual name window at D000-EFFF
+// backed by physical BE000-BFFFF. The zone table's own sector at 0xC000 is writable, and
 // writing its first block empties the sector on the radio (src/app/program.c), so the whole table goes at once.
 // Calibration sits at 0xF000 (AGENTS.md rule 6).
 
@@ -20,7 +21,7 @@ export const BLOCK = 64;
 export const CHANNEL_COUNT = 999;
 export const CHANNEL_SIZE = 32;
 
-// The five areas the page may write. 0x7D00 covers the 999 records (0x7CE0) in whole 64-byte blocks and stops
+// The base areas and optional virtual long-name area the page may write. 0x7D00 covers the 999 records (0x7CE0) in whole 64-byte blocks and stops
 // before the VFO block at 0x8000. The zone table is last: its blocks follow every other area (changedBlocks).
 export const AREAS = {
   channels: { addr: 0x0000, len: 0x7D00, name: 'Channels' },
@@ -28,6 +29,7 @@ export const AREAS = {
   settings: { addr: 0x9000, len: 64, name: 'Settings' },
   dtmf: { addr: 0xA000, len: 0x1C0, name: 'DTMF' },
   zones: { addr: 0xC000, len: 0x1000, name: 'Zones' },
+  names: { addr: 0xD000, len: 0x2000, name: 'Long names' }, // virtual, never physical calibration/zone-extension memory
 };
 
 // The radio's own limits (src/radio/radio.h): receive 18-1300 MHz, no 660-840 MHz; a record holds 8 BCD digits.
@@ -233,18 +235,56 @@ export function channelAt(cp, slot) {
   return cp.channels.subarray(slot * CHANNEL_SIZE, (slot + 1) * CHANNEL_SIZE);
 }
 
-export function getChannel(cp, slot) { return decodeChannel(channelAt(cp, slot)); }
+
+// The extension stores the extra four ASCII characters separately, bound to RX and the exact 12-byte stock prefix.
+function nameCrc(rec, tail) {
+  let crc = 0x55494E31;
+  for (let i = 0; i < 20; i++) {
+    crc ^= i < 4 ? rec[i] : i < 16 ? rec[16 + i] : tail[i - 16];
+    for (let b = 0; b < 8; b++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xEDB88320 : 0);
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function fullName(rec, ext, fallback) {
+  if (!ext || ext.length !== 8 || !ext[0]) return fallback;
+  if (!rec.subarray(20, 32).every(v => v >= 32 && v <= 126)) return fallback;
+  let ended = false;
+  for (const c of ext.subarray(0, 4)) {
+    if (!c) ended = true;
+    else if (ended || c < 32 || c > 126) return fallback;
+  }
+  const want = new DataView(ext.buffer, ext.byteOffset, 8).getUint32(4, true);
+  if (nameCrc(rec, ext) !== want) return fallback;
+  return String.fromCharCode(...rec.subarray(20, 32), ...ext.subarray(0, 4)).replace(/\0.*$/, '');
+}
+function nameExtension(rec, name) {
+  const ext = new Uint8Array(8).fill(0xFF);
+  if (name.length <= 12) return ext;
+  ext.fill(0);
+  for (let i = 12; i < name.length && i < 16; i++) ext[i - 12] = name.charCodeAt(i);
+  new DataView(ext.buffer).setUint32(4, nameCrc(rec, ext), true);
+  return ext;
+}
+
+export function getChannel(cp, slot) {
+  const rec = channelAt(cp, slot), ch = decodeChannel(rec);
+  if (ch) ch.name = fullName(rec, cp.names?.subarray(slot * 8, slot * 8 + 8), ch.name);
+  return ch;
+}
 
 export function setChannel(cp, slot, ch) {
   if (slot < 0 || slot >= CHANNEL_COUNT) return false;
+  if (ch.name.length > 16 || /[^\x20-\x7E]/.test(ch.name)) throw new Error('Channel names hold up to 16 ASCII characters.');
   const rec = encodeChannel(ch, channelAt(cp, slot));
   cp.channels.set(rec, slot * CHANNEL_SIZE);
+  cp.names.set(nameExtension(rec, ch.name), slot * 8);
   return true;
 }
 
 export function clearChannel(cp, slot) {
   if (slot < 0 || slot >= CHANNEL_COUNT) return false;
   cp.channels.fill(0xFF, slot * CHANNEL_SIZE, (slot + 1) * CHANNEL_SIZE);
+  cp.names.fill(0xFF, slot * 8, slot * 8 + 8);
   dropZones(cp, [slot]);
   return true;
 }
@@ -253,7 +293,7 @@ export function clearChannel(cp, slot) {
 export function channelList(cp) {
   const out = [];
   for (let i = 0; i < CHANNEL_COUNT; i++) {
-    const ch = decodeChannel(channelAt(cp, i));
+    const ch = getChannel(cp, i);
     if (ch) out.push({ slot: i, ch });
   }
   return out;
@@ -519,7 +559,7 @@ export function validateChannel(ch, lock) {
       if (why) warnings.push(`Saved, but the radio will not transmit here: ${why} (its TX lock is ${lock.mode}).`);
     }
   }
-  if (ch.name.length > 12) errors.push('The name holds 12 characters.');
+  if (ch.name.length > 16) errors.push('The name holds 16 characters.');
   if (/[^\x20-\x7E]/.test(ch.name)) errors.push('The name is plain ASCII only.');
   if (toneKind(ch.rxTone) === TONE_NONE && ch.rxTone) errors.push('The receive tone is not one the radio has.');
   if (toneKind(ch.txTone) === TONE_NONE && ch.txTone) errors.push('The transmit tone is not one the radio has.');
@@ -678,6 +718,7 @@ export function blankCodeplug() {
     settings: new Uint8Array(AREAS.settings.len),
     dtmf: new Uint8Array(AREAS.dtmf.len).fill(0xFF),
     zones: new Uint8Array(AREAS.zones.len).fill(0xFF),
+    names: new Uint8Array(AREAS.names.len).fill(0xFF),
     source: '',
   };
 }
@@ -685,7 +726,7 @@ export function blankCodeplug() {
 export function cloneCodeplug(cp) {
   return {
     channels: cp.channels.slice(), vfo: cp.vfo.slice(), settings: cp.settings.slice(), dtmf: cp.dtmf.slice(),
-    zones: cp.zones.slice(), source: cp.source || '',
+    zones: cp.zones.slice(), names: cp.names.slice(), source: cp.source || '',
   };
 }
 
@@ -750,10 +791,11 @@ export function changedBlocks(radio, edited) {
 export function changeSummary(radio, edited) {
   let added = 0, changed = 0, removed = 0;
   for (let i = 0; i < CHANNEL_COUNT; i++) {
-    const a = decodeChannel(channelAt(radio, i)), b = decodeChannel(channelAt(edited, i));
+    const a = getChannel(radio, i), b = getChannel(edited, i);
     if (!a && b) added++;
     else if (a && !b) removed++;
     else if (a && b) {
+      if (a.name !== b.name) { changed++; continue; }
       const x = channelAt(radio, i), y = channelAt(edited, i);
       for (let k = 0; k < CHANNEL_SIZE; k++) if (x[k] !== y[k]) { changed++; break; }
     }
@@ -844,7 +886,7 @@ export async function hello(link, log = () => {}) {
 export async function end(link) { try { await link.write(new Uint8Array([0x45])); } catch { /* it ends on quiet too */ } }
 
 export async function readBlock(link, addr, len) {
-  if (!(addr === 0x9040 && len === 4) && (!writeAllowed(addr, len) || addr + len > 0x10000)) throw new Error(`refusing to read 0x${addr.toString(16)}`);
+  if (!((addr === 0x9040 || addr === 0x9044) && len === 4) && (!writeAllowed(addr, len) || addr + len > 0x10000)) throw new Error(`refusing to read 0x${addr.toString(16)}`);
   const head = [0x52, addr >> 8, addr & 0xFF, len];
   let got = new Uint8Array(0);
   for (let tryN = 0; tryN < 3; tryN++) {
@@ -879,6 +921,8 @@ async function quiet(link) {
 }
 
 export async function writeBlock(link, addr, data) {
+  if (addr >= 0xD000 && addr < 0xF000 && !longNameLinks.has(link) && !await hasLongNames(link))
+    throw new Error('refusing long-name write: this radio has no 16-character name extension');
   if (!writeAllowed(addr, data.length)) throw new Error(`refusing to write 0x${addr.toString(16)}`);
   const f = new Uint8Array(4 + data.length);
   f.set([0x57, addr >> 8, addr & 0xFF, data.length]);
@@ -900,9 +944,12 @@ export async function writeBlock(link, addr, data) {
 export async function readCodeplug(link, { progress = () => {}, log = () => {} } = {}) {
   await hello(link, log);
   const cp = blankCodeplug();
-  const total = Object.values(AREAS).reduce((n, a) => n + a.len, 0);
+  const namesSupported = await hasLongNames(link);
+  const total = Object.entries(AREAS).filter(([name]) => name !== 'names' || namesSupported)
+    .reduce((n, [, a]) => n + a.len, 0);
   let done = 0;
   for (const [name, area] of Object.entries(AREAS)) {
+    if (name === 'names' && !namesSupported) continue;
     for (let off = 0; off < area.len; off += BLOCK) {
       const n = Math.min(BLOCK, area.len - off);
       const data = await readBlock(link, area.addr + off, n);
@@ -924,8 +971,18 @@ async function reopen(link, log) {
   await hello(link, log);
 }
 
+const longNameLinks = new WeakSet();
+async function hasLongNames(link) {
+  const cap = await readBlock(link, 0x9044, 4);
+  const supported = cap.every((v, i) => v === [85, 73, 78, 49][i]);
+  if (supported) longNameLinks.add(link); else longNameLinks.delete(link);
+  return supported;
+}
+
 export async function writeChanges(link, changes, { progress = () => {}, readBack = true, log = () => {} } = {}) {
   await reopen(link, log);
+  if (changes.some(c => c.addr >= 0xD000 && c.addr < 0xF000) && !await hasLongNames(link))
+    throw new Error('This radio does not support 16-character names. Enable the 16-character names option when building its firmware.');
   for (let i = 0; i < changes.length; i++) {
     const c = changes[i];
     await writeBlock(link, c.addr, c.data);
@@ -1058,7 +1115,7 @@ export function channelsFromCsv(text) {
     const pol = (get(row, 'dtcspolarity') || 'NN').toUpperCase();
     const ch = newChannel({
       rx: f, tx,
-      name: get(row, 'name').slice(0, 12),
+      name: get(row, 'name'),
       narrow: mode === 'NFM',
       scan: get(row, 'skip').toUpperCase() !== 'S',
       lowPower: false,
@@ -1129,16 +1186,16 @@ export const BACKUP_FORMAT = 'open-uv5r-mini-cps';
 export function toBackup(cp, note = '') {
   const areas = {};
   for (const k of Object.keys(AREAS)) areas[k] = b64encode(cp[k]);
-  return { format: BACKUP_FORMAT, version: 1, saved: new Date().toISOString(), note, areas };
+  return { format: BACKUP_FORMAT, version: 2, saved: new Date().toISOString(), note, areas };
 }
 
 export function fromBackup(obj) {
   if (!obj || obj.format !== BACKUP_FORMAT) throw new Error('this is not a CPS backup file');
-  if (obj.version !== 1) throw new Error(`a backup of version ${obj.version}, not 1`);
+  if (obj.version !== 1 && obj.version !== 2) throw new Error(`a backup of version ${obj.version}, not 1 or 2`);
   const cp = blankCodeplug();
   for (const [k, area] of Object.entries(AREAS)) {
     // a backup from before the zone table opened: no zones (FF) rather than a file that will not load
-    if (typeof obj.areas?.[k] !== 'string' && k === 'zones') continue;
+    if (typeof obj.areas?.[k] !== 'string' && (k === 'zones' || (k === 'names' && obj.version === 1))) continue;
     if (typeof obj.areas?.[k] !== 'string') throw new Error(`the backup has no ${k}`);
     const b = b64decode(obj.areas[k]);
     if (b.length !== area.len) throw new Error(`the backup's ${k} is ${b.length} bytes, not ${area.len}`);
@@ -1192,24 +1249,26 @@ export function insertPreset(cp, preset, rxOnly) {
 // Put the given slots' channels back in a new order, in the same slots. key: 'freq' or 'name'. The 32-byte records
 // move as they are, so every byte the page does not model goes with its channel.
 export function sortSlots(cp, slots, key) {
-  const items = slots.map(slot => ({ slot, rec: channelAt(cp, slot).slice(), ch: getChannel(cp, slot) })).filter(x => x.ch);
+  const items = slots.map(slot => ({ slot, rec: channelAt(cp, slot).slice(), ext: cp.names.slice(slot * 8, slot * 8 + 8), ch: getChannel(cp, slot) })).filter(x => x.ch);
   items.sort((a, b) => key === 'name'
     ? (a.ch.name || '').localeCompare(b.ch.name || '', undefined, { sensitivity: 'base' }) || a.ch.rx - b.ch.rx
     : a.ch.rx - b.ch.rx || (a.ch.name || '').localeCompare(b.ch.name || ''));
   const pairs = [];
   items.forEach((x, i) => { if (x.slot !== slots[i]) pairs.push([x.slot, slots[i]]); });
-  items.forEach((x, i) => cp.channels.set(x.rec, slots[i] * CHANNEL_SIZE));
+  items.forEach((x, i) => { cp.channels.set(x.rec, slots[i] * CHANNEL_SIZE); cp.names.set(x.ext, slots[i] * 8); });
   remapZones(cp, pairs);                          // a channel keeps its zones where it goes
   return items.length;
 }
 
 // Move every used channel to the lowest free slots, in order, records as they are.
 export function compact(cp) {
-  const recs = channelList(cp).map(x => ({ slot: x.slot, rec: channelAt(cp, x.slot).slice() }));
+  const recs = channelList(cp).map(x => ({ slot: x.slot, rec: channelAt(cp, x.slot).slice(), ext: cp.names.slice(x.slot * 8, x.slot * 8 + 8) }));
   cp.channels.fill(0xFF);
+  cp.names.fill(0xFF);
   const pairs = [];
   recs.forEach((x, i) => {
     cp.channels.set(x.rec, i * CHANNEL_SIZE);
+    cp.names.set(x.ext, i * 8);
     if (x.slot !== i) pairs.push([x.slot, i]);
   });
   remapZones(cp, pairs);

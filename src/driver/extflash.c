@@ -95,6 +95,10 @@ static int fenced(uint32_t addr, uint32_t len)
 {
 	if (len && addr + 1u > EXTFLASH_WRITE_LO && addr < EXTFLASH_WRITE_HI && len <= EXTFLASH_WRITE_HI - addr)
 		return 1;
+#if CHANNEL_NAMES16
+	if (len && addr >= EXTFLASH_NAMES_LO && addr < EXTFLASH_NAMES_HI && len <= EXTFLASH_NAMES_HI - addr)
+		return 1;
+#endif
 	if (len && addr >= EXTFLASH_THEME_LO && addr < EXTFLASH_THEME_HI && len <= EXTFLASH_THEME_HI - addr)
 		return 1;
 	if (len && addr >= EXTFLASH_ZONES_LO && addr < EXTFLASH_ZONES_HI && len <= EXTFLASH_ZONES_HI - addr)

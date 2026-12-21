@@ -313,7 +313,7 @@ function buildChannelsPane() {
     const at = Cps.firstFreeSlot(state.cp);
     if (!ch) return paneMsg('That place is empty.', 'bad');
     if (at < 0) return paneMsg('All 999 places are taken.', 'bad');
-    edit(() => Cps.setChannel(state.cp, at, { ...ch, name: (ch.name + ' 2').slice(0, 12) }));
+    edit(() => Cps.setChannel(state.cp, at, { ...ch, name: (ch.name + ' 2').slice(0, 16) }));
     state.cur = at;
     paneMsg(`Copied to ${at + 1}.`, 'good');
     openEditor(at);
@@ -503,7 +503,7 @@ function commitCell(slot, key, text) {
   if (!old) return;
   const ch = { ...old };
   let problem = '';
-  if (key === 'nm') ch.name = text.trim().slice(0, 12);
+  if (key === 'nm') ch.name = text.trim();
   else {
     const f = Cps.parseFreq(text);
     if (f <= 0) problem = 'Give a frequency, as MHz with a dot: 145.500.';
@@ -859,7 +859,7 @@ function renderEditor() {
         <button id="ce-close" type="button">Close</button>
       </div>
       <div class="cps-grid">
-        <label class="cps-field"><span>Name (12)</span><input id="ce-name" maxlength="12" spellcheck="false"></label>
+        <label class="cps-field"><span>Name (16)</span><input id="ce-name" maxlength="16" spellcheck="false"></label>
         <label class="cps-field"><span>Receive (MHz)</span><input id="ce-rx" inputmode="decimal" autocomplete="off"></label>
         <label class="cps-field"><span>Transmit (MHz)</span><input id="ce-tx" inputmode="decimal" autocomplete="off"></label>
         <label class="cps-field"><span>Shift</span><select id="ce-shift">
@@ -973,7 +973,7 @@ function readEditor() {
     const off = Cps.parseFreq($('ce-off').value) || 0;
     tx = shift === '1' ? rx + off : shift === '-1' ? rx - off : rx;
   }
-  const name = $('ce-name').value.trim().slice(0, 12);
+  const name = $('ce-name').value.trim();
   const touchedExt = +$('ce-mod').value !== old.mod || +$('ce-step').value !== old.step || +$('ce-sql').value !== old.squelch;
   return {
     ...old, rx, tx, name,
@@ -1032,6 +1032,8 @@ function swapSlots(a, b) {
   const x = Cps.channelAt(state.cp, a).slice(), y = Cps.channelAt(state.cp, b).slice();
   state.cp.channels.set(y, a * Cps.CHANNEL_SIZE);
   state.cp.channels.set(x, b * Cps.CHANNEL_SIZE);
+  const nx = state.cp.names.slice(a * 8, a * 8 + 8), ny = state.cp.names.slice(b * 8, b * 8 + 8);
+  state.cp.names.set(ny, a * 8); state.cp.names.set(nx, b * 8);
   Cps.remapZones(state.cp, [[a, b], [b, a]]);            // the zones of each go with it
 }
 

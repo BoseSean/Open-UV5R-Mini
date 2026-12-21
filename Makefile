@@ -72,8 +72,8 @@ all: $(TARGET).bin
 # given (what `make ENABLE_X=...` passed, from MAKEOVERRIDES), else features.mk's default: features.mk may force a switch off afterwards
 # (FM transmit and Bluetooth need the FM radio), and that must not change the code. web/lib/cfg.js is the page's copy
 # of this; tests/web_make_host.py checks the two agree.
-CFG_NAMES := $(shell sed -n 's/^\([A-Z][A-Z_]*\)[[:space:]]*?=.*/\1/p' features.mk)
-CFG_DEFS := $(shell sed -n 's/^\([A-Z][A-Z_]*\)[[:space:]]*?=[[:space:]]*\([0-9]*\).*/\1=\2/p' features.mk)
+CFG_NAMES := $(shell sed -n 's/^\([A-Z][A-Z0-9_]*\)[[:space:]]*?=.*/\1/p' features.mk)
+CFG_DEFS := $(shell sed -n 's/^\([A-Z][A-Z0-9_]*\)[[:space:]]*?=[[:space:]]*\([0-9]*\).*/\1=\2/p' features.mk)
 cfgdef = $(patsubst $(1)=%,%,$(filter $(1)=%,$(CFG_DEFS)))
 cfgval = $(if $(filter $(1)=%,$(MAKEOVERRIDES)),$(patsubst $(1)=%,%,$(filter $(1)=%,$(MAKEOVERRIDES))),$(call cfgdef,$(1)))
 CFG_BITS := $(foreach n,$(CFG_NAMES),$(if $(filter REGION,$(n)),$(if $(filter 2 3,$(call cfgval,$(n))),1,0) $(if $(filter 1 3,$(call cfgval,$(n))),1,0),$(if $(filter 1,$(call cfgval,$(n))),1,0)))
@@ -261,6 +261,7 @@ flashimg: ufw
 # Host syntax check with any GCC/Clang (no pi32v2 toolchain needed).
 check:
 	$(PYTHON) tests/display_host.py
+	$(PYTHON) tests/display_host.py --names16
 	$(PYTHON) tools/mkfont9x12.py --check
 	$(PYTHON) tests/battery_full_host.py
 	$(PYTHON) tests/scan_candidate_host.py
@@ -290,6 +291,9 @@ check:
 	$(PYTHON) tests/cw_app_host.py
 	node tests/rf_example_host.mjs
 	node tests/pin_example_host.mjs
+	$(PYTHON) tests/channel_names_features_host.py
+	$(PYTHON) tools/mkfont9x12.py --check
+	$(PYTHON) tests/channel_names_host.py
 	node tests/cps_host.mjs
 	node tests/fontpack_host.mjs
 	$(PYTHON) tests/fontpack_c_host.py
@@ -301,6 +305,9 @@ check:
 	$(PYTHON) tests/ui_preview.py
 	$(PYTHON) tests/flasher_guard.py
 	$(PYTHON) tests/extflash_fence_host.py
+	$(PYTHON) tests/extflash_map_host.py
+	$(PYTHON) tests/channel_names_program_host.py
+	$(PYTHON) tests/ui_preview.py --names16
 	$(PYTHON) tests/zones_host.py
 	$(PYTHON) tests/theme_host.py
 	$(PYTHON) tests/userfont_host.py

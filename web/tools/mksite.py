@@ -36,7 +36,7 @@ def parse_features(path):
     out, comment = [], []
     for line in open(path, encoding='utf-8'):
         s = line.rstrip('\n')
-        m = re.match(r'^([A-Z_]+)\s*\?=\s*(\d+)', s)
+        m = re.match(r'^([A-Z_][A-Z0-9_]*)\s*\?=\s*(\d+)', s)
         if m:
             if comment and comment[0].startswith('Apps (MENU'):     # the Apps section's intro, not this switch's
                 ends = [i for i, c in enumerate(comment) if 'section itself goes' in c]

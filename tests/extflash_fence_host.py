@@ -16,8 +16,8 @@ sys.path.insert(0, os.path.join(ROOT, '.github'))
 import guard  # noqa: E402
 
 # what may be written: channels and settings, the theme, the zone table, the power-on picture, the channel-name
-# fonts, a waiting update, the apps
-ALLOWED = [(0x000000, 0x00B000), (0x00B000, 0x00C000), (0x00C000, 0x00D000), (0x0C0000, 0x0C8000), (0x0C8000, 0x0C9000), (0x0C9000, 0x100000), (0x100000, 0x200000)]
+# fonts, UI+ name extensions, a waiting update, the apps
+ALLOWED = [(0x000000, 0x00B000), (0x00B000, 0x00C000), (0x00C000, 0x00D000), (0x0BE000, 0x0C0000), (0x0C0000, 0x0C8000), (0x0C8000, 0x0C9000), (0x0C9000, 0x100000), (0x100000, 0x200000)]
 
 GPIO_H = '''#include <stdbool.h>
 #include <stdint.h>
@@ -56,7 +56,7 @@ static void ask(char what, uint32_t a, uint32_t n)
 
 int main(void)
 {
-	static const uint32_t edge[] = { 0, 0xB000, 0xC000, 0xD000, 0xF000, 0x10000, 0xC0000, 0xC8000, 0xC9000, 0x100000, 0x200000 };
+	static const uint32_t edge[] = { 0, 0xB000, 0xC000, 0xD000, 0xF000, 0x10000, 0xBE000, 0xC0000, 0xC8000, 0xC9000, 0x100000, 0x200000 };
 	static const uint32_t len[] = { 1, 2, 16, 0x1000, 0x10000, 0x200000, 0xFFFFFFFFu };
 	for (uint32_t a = 0; a < 0x1000000u; a += 0x1000u) ask('e', a, 0x1000);
 	ask('e', 0xFFFFF000u, 0x1000);
@@ -85,22 +85,23 @@ def main():
         with open(os.path.join(tmp, name), 'w', newline='\n') as f:
             f.write(text)
     exe = os.path.join(tmp, 'fence.exe')
-    subprocess.run(['gcc', '-std=c11', '-Wall', '-I', tmp, '-I', os.path.join(ROOT, 'src'), '-o', exe,
-                    os.path.join(tmp, 'main.c'), os.path.join(ROOT, 'src', 'driver', 'extflash.c')], check=True)
-    out = subprocess.run([exe], capture_output=True, text=True, check=True).stdout.split('\n')
+    for enabled in (0, 1):
+        subprocess.run(['gcc', '-std=c11', '-DCHANNEL_NAMES16=%d' % enabled, '-Wall', '-I', tmp, '-I', os.path.join(ROOT, 'src'), '-o', exe,
+                        os.path.join(tmp, 'main.c'), os.path.join(ROOT, 'src', 'driver', 'extflash.c')], check=True)
+        out = subprocess.run([exe], capture_output=True, text=True, check=True).stdout.split('\n')
 
-    wrong, calib, n = [], [], 0
-    for line in filter(None, out):
-        what, a, length, passed = line.split()
-        a, length, passed = int(a), int(length), passed == '1'
-        want = any(lo <= a and a + length <= hi for lo, hi in ALLOWED)
-        n += 1
-        if passed and a < 0x10000 and a + length > 0xF000:
-            calib.append(line)
-        if passed != want:
-            wrong.append(line)
-    check(not calib, 'the calibration (0xF000-0xFFFF) is never written')
-    check(n > 4000 and not wrong, 'only the allowed areas pass (%d requests)%s' % (n, ': ' + wrong[0] if wrong else ''))
+        wrong, calib, n = [], [], 0
+        for line in filter(None, out):
+            what, a, length, passed = line.split()
+            a, length, passed = int(a), int(length), passed == '1'
+            want = any(lo <= a and a + length <= hi for lo, hi in ALLOWED if enabled or lo != 0x0BE000)
+            n += 1
+            if passed and a < 0x10000 and a + length > 0xF000:
+                calib.append(line)
+            if passed != want:
+                wrong.append(line)
+        check(not calib, 'the calibration (0xF000-0xFFFF) is never written')
+        check(n > 4000 and not wrong, 'only the allowed areas pass (%d requests)%s' % (n, ': ' + wrong[0] if wrong else ''))
 
     users = set()
     for d, _, files in os.walk(os.path.join(ROOT, 'src')):

@@ -4,6 +4,16 @@ What is written but nobody has tried on a radio yet, as of 2026-11-30. Tick a bo
 
 Transmit tests: into a dummy load or on a band you may use, lowest power.
 
+## Optional 16-character names
+
+See [CHANNEL-NAMES.md](docs/CHANNEL-NAMES.md) for storage and compatibility details.
+
+- [x] Underlying UI+ implementation on NRF HW V1.7: after restart, a long name scrolls once without wrapping; operator confirmed. All 249 channels (166 extended names) and backed-up codeplug areas matched.
+- [ ] Repeat on the exact focused contribution build, with the option enabled and disabled.
+- [ ] Edit a 16-character name on the radio, restart, and confirm the saved name.
+- [ ] Upload/edit/restore extended names through the contributed web CPS on a radio.
+- [ ] Repeat on NRFB hardware.
+
 ## 1. First: the new start-up (do this before anything else)
 
 For a radio that has not run an image in parts (core, system, apps) before. It runs on one radio. **If the core doesn't start, the cable update may not work either and the only way back is the case-open rescue.** Have the rescue wires and a full backup ready. This build needs one full flash; after that updates go in parts.
@@ -670,6 +680,7 @@ Optional [UI+ font downloads](assets/fonts/uploadable/README.md), host-checked a
 and C reader; the upload path has not been tried on a radio with these files:
 
 - [ ] Upload UI+ 9x12 for channel names: a 12-character name fits; inspect both sides and the single-VFO view
+- [ ] With 16-character names on, a NAME font of another size than 9x12 (for example 4x8 or 6x8) draws the name in its own size and scrolls by its width (looked at on one NRF radio by screenshots over the cable, 2026-12-21; not yet tried from the web editor)
 - [ ] Upload UI+ 6x6 for menus and settings: glyphs remain legible within the existing 6x8 cells
 - [ ] Both selections survive restart; Use built-in restores each role independently
 
@@ -863,3 +874,15 @@ Stock's byte 0x03 keeps 0 to 4 (ALWAYS, 5S to 20S); 5 to 8 are new. CHIRP shows 
 - [ ] NRF and NRFB: check single/dual views, unnamed channels, zones, scan/hold, RX/TX, frequency entry, uploaded NAME fonts and receive-only channels on hardware.
 
 Linux host checks and NRF/NRFB debug builds passed. Host rendering checks cover the twelfth glyph and redraw transitions, including RX-only frequency-entry return. See [NAME-FREQUENCY](docs/NAME-FREQUENCY.md) for size, compatibility and screenshots.
+
+## Optional names based on PR #156
+
+Linux host/CPS checks and NRF/NRFB builds cover both option states. All 48 disabled-mode
+previews match #156. The production renderer also checks the full 16-character scroll
+endpoint, return and fixed frequency row. Actual CHIRP-driver tests exercise unchanged,
+edited, deleted, moved, swapped and restored channel records on all three simulated links.
+See [CHANNEL-NAMES](docs/CHANNEL-NAMES.md) for storage limits, sizes and earlier UI+ hardware results.
+
+- [ ] Exact rebased NRF/NRFB build: edit and save a 16-character name in the radio and web CPS; verify after a cold restart.
+- [ ] Exact rebased build: check NAME and NAME + FREQ, single/dual views, one-pass scrolling, RX-only, scan and typing.
+- [ ] Exact rebased build: rename/delete through a legacy programmer and restore the old record; the old suffix stays cleared. Confirm capability-aware web CPS retains full names.
