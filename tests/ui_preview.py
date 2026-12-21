@@ -46,6 +46,7 @@ def main():
                     os.path.join(SRC, 'ui', 'userfont.c'),
                     os.path.join(SRC, 'ui', 'icons.c'),
                     os.path.join(SRC, 'app', 'weather.c'), os.path.join(SRC, 'app', 'heard.c'),
+                    os.path.join(SRC, 'ui', 'font6x6.c'), os.path.join(SRC, 'ui', 'font9x12.c'),
                     '-o', exe], check=True)
     r = subprocess.run([exe, OUT])
     for fn in sorted(os.listdir(OUT)):

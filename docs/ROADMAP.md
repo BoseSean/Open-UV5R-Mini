@@ -157,3 +157,7 @@ firmware: they are never in the repo.
 
 Session/5/10/15-minute temporary skip and a TEMP SKIP button-map action are implemented locally.
 [Behavior, capacity and validation](TEMPORARY-SKIP.md). Physical-radio testing is pending.
+
+### Single-line channel names and NAME + FREQ
+
+Built-in 9x12 names and 6x6 detail text, with no optional font upload. Existing 12-character names stay on one line; NAME + FREQ shows both identifiers. Host checks and NRF/NRFB builds pass; the final NAME and NAME + FREQ layouts were visually checked on NRF after a cold restart. NRFB remains build-tested only. The separate display preference keeps stock bytes within 0–2; migration and CHIRP settings are host-tested, with the new persistence hardware check pending. [Details](NAME-FREQUENCY.md).

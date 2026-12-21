@@ -1122,3 +1122,7 @@ Descriptions and warnings accept inline `[label](https://example.com/)` links. T
 The software distinguishes RSSI hits, hardware carrier and open audio. The 120 ms FM candidate
 window is promoted to the existing 300 ms window on any carrier observation, retaining the existing
 tone allowance. No new RF register setting or hardware timing fact is inferred. See `SCAN-CANDIDATES.md`.
+
+### NAME + FREQ display
+
+The standard build includes 9x12 channel-name and 6x6 detail fonts. Twelve-character names fit on one line in NAME mode, including RX-only channels. NAME + FREQ uses the same name font above a smaller frequency row. Both optional font slots remain available. The logical fourth choice is stored in MODE_REC bytes 29–31 (0xA91D–0xA91F): A/B flag bits, their complement, and marker D. SET_DISP_A/B remain 0/1/2, with NAME as the NAME + FREQ fallback. Old PR value 3 migrates before the stock log is saved. CHIRP sees NAME and leaves the private record intact; selecting FREQ or NUMBER clears the corresponding override on reload. No new flash allocation. See [NAME-FREQUENCY](NAME-FREQUENCY.md).

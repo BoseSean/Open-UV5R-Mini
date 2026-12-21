@@ -144,6 +144,11 @@ EXPORT uint32_t test_count(int which)
 /* Start-up state: gStock from the flash, as APP_Init does; with an empty flash, seed both logs first. */
 #include "store/settings.h"
 EXPORT int test_load(void) { return SETTINGS_Load(); }
+EXPORT int test_display_fallback(void)
+{
+	gStock.raw[SET_DISP_A] = gStock.raw[SET_DISP_B] = 0;
+	return SETTINGS_SaveSettings();
+}
 EXPORT int test_seed(void)
 {
 	static const uint8_t vfo[32] = { 1, 4, 6, 5, 2, 0, 0, 0 };     /* 146.52000 MHz, everything else 0 */

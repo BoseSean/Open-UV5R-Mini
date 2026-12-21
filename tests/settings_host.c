@@ -175,6 +175,8 @@ int main(int argc, char **argv)
 	/* saving on a blank log: slot 1 written, header bit 0 cleared (as stock: slot 0 is the blank current one) */
 	SETTINGS_Defaults();
 	gStock.raw[SET_SQUELCH] = 6;
+	gStock.raw[SET_DISP_A] = 3;          /* old PR value must never be written back to the stock log */
+	gStock.raw[SET_DISP_B] = 2;          /* stock's channel-number value must retain its meaning */
 	gStock.ext[0] = 0xA5;                /* our bytes (channel numbers etc.) at slot 0x40 */
 	gStock.ext[2] = 0xE6;
 	gStock.ext[3] = 0x03;
@@ -191,6 +193,7 @@ int main(int argc, char **argv)
 	memset(gStock.ext, 0, sizeof gStock.ext);
 	CHECK(SETTINGS_Load() && gStock.raw[SET_SQUELCH] == 6 && gStock.vfo[0].freq == 14552500u
 	      && gStock.vfo[1].freq == 43562500u && gStock.vfo[1].tx_tone == 106, "saved values read back");
+	CHECK(gStock.raw[SET_DISP_A] == 0 && gStock.raw[SET_DISP_B] == 2, "stock display values remain valid after save/reload");
 	CHECK(gStock.vfo[0].squelch == 2 && gStock.vfo[1].squelch == 8, "each side's squelch reads back");
 	CHECK(gStock.ext[0] == 0xA5 && gStock.ext[2] == 0xE6 && gStock.ext[3] == 0x03 && gStock.ext[15] == 0x5C,
 	      "our bytes read back");

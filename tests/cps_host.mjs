@@ -251,6 +251,12 @@ test('the settings table names the bytes src/app/app.c has', () => {
   assert.equal(byOff.get(0x20).options.length, 16);        // VOX DELAY, 500..2000 ms
   assert.equal(byOff.get(0x39).options.length, 8);         // DTMF HOLD, 3..10 s
 });
+test('stock display options stay within 0..2', () => {
+  for (const off of [0x0D, 0x0E]) {
+    assert.deepEqual(Cps.SETTINGS.find(x => x.off === off).options, ['Name', 'Frequency', 'Number']);
+  }
+});
+
 test('a setting reads and writes its byte only', () => {
   const cp = Cps.blankCodeplug();
   cp.settings.fill(0xEE);
