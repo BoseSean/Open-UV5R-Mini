@@ -1,5 +1,6 @@
 /* Open-UV5R-Mini: the TX lock. See radio/txlock.h. Frequencies in 10 Hz. */
 #include "radio/txlock.h"
+#include "ui/i18n.h"
 
 typedef struct { uint32_t lo, hi; } Range_t;
 
@@ -70,8 +71,8 @@ static const char *local_name(Region_t region)
 const char *TXLOCK_ModeName(TxLock_t mode, Region_t region)
 {
 	switch (mode) {
-	case TXL_LOCKED:   return "LOCKED";
-	case TXL_HAM:      return "HAM";
+	case TXL_LOCKED:   return TR(S_TXL_LOCKED);
+	case TXL_HAM:      return TR(S_TXL_HAM);
 	case TXL_LOCAL:    return local_name(region);
 	case TXL_HAM_LOCAL:
 		switch (region) {
@@ -80,7 +81,7 @@ const char *TXLOCK_ModeName(TxLock_t mode, Region_t region)
 		case REGION_AU: return "HAM+UHF CB";
 		default:        return "-";
 		}
-	case TXL_UNLOCKED: return "UNLOCKED";
+	case TXL_UNLOCKED: return TR(S_TXL_UNLOCKED);
 	default:           return "?";
 	}
 }
@@ -127,9 +128,9 @@ static const char *local(uint32_t f, bool low_power, bool narrow)
 			return 0;
 		if (grid(f, 46756250u, 2500u, 7) >= 0) {                                   /* 8-14: 0.5 W, narrow */
 			if (!low_power)
-				return "GMRS 8-14: LOW PWR";
+				return TR(S_TXL_GMRS_LOW);
 			if (!narrow)
-				return "GMRS 8-14: NARROW";
+				return TR(S_TXL_GMRS_NARROW);
 			return 0;
 		}
 		return "";
@@ -137,9 +138,9 @@ static const char *local(uint32_t f, bool low_power, bool narrow)
 		if (grid(f, 44600625u, 1250u, 16) < 0)
 			return "";
 		if (!low_power)
-			return "PMR446: LOW PWR";
+			return TR(S_TXL_PMR_LOW);
 		if (!narrow)
-			return "PMR446: NARROW";
+			return TR(S_TXL_PMR_NARROW);
 		return 0;
 	case REGION_AU: {    /* UHF CB: 80 channels of 12.5 kHz, 476.425-477.4125 MHz. Channels 41-80 sit between the
 		                      * first 40, so numbers are not in frequency order: 22 and 23 (476.950, 476.975, data
@@ -147,9 +148,9 @@ static const char *local(uint32_t f, bool low_power, bool narrow)
 		if (grid(f, 47642500u, 1250u, 80) < 0)
 			return "";
 		if (f >= 47693750u && f <= 47698750u)
-			return "UHF CB 22/23: DATA";
+			return TR(S_TXL_CB_DATA);
 		if (!narrow)
-			return "UHF CB: NARROW";
+			return TR(S_TXL_CB_NARROW);
 		return 0;
 	}
 	default:
@@ -162,9 +163,9 @@ const char *TXLOCK_Check(uint32_t f, bool low_power, bool narrow)
 {
 	switch (s_mode) {
 	case TXL_LOCKED:
-		return "TX LOCKED";
+		return TR(S_TXL_ERR_LOCKED);
 	case TXL_HAM:
-		return ham(f) ? 0 : "NO TX: NOT HAM BAND";
+		return ham(f) ? 0 : TR(S_TXL_ERR_NOT_HAM);
 #if TXLOCK_REGIONS
 	case TXL_LOCAL:
 	case TXL_HAM_LOCAL: {
@@ -174,19 +175,19 @@ const char *TXLOCK_Check(uint32_t f, bool low_power, bool narrow)
 		why = local(f, low_power, narrow);
 		if (why && !*why) {
 			switch (s_region) {
-			case REGION_US: return s_mode == TXL_LOCAL ? "NO TX: NOT GMRS CH" : "NO TX: NOT HAM/GMRS";
-			case REGION_EU: return s_mode == TXL_LOCAL ? "NO TX: NOT PMR446" : "NO TX: NOT HAM/PMR";
-			default:        return s_mode == TXL_LOCAL ? "NO TX: NOT UHF CB" : "NO TX: NOT HAM/CB";
+			case REGION_US: return s_mode == TXL_LOCAL ? TR(S_TXL_ERR_NOT_GMRS) : TR(S_TXL_ERR_NOT_HAM_GMRS);
+			case REGION_EU: return s_mode == TXL_LOCAL ? TR(S_TXL_ERR_NOT_PMR) : TR(S_TXL_ERR_NOT_HAM_PMR);
+			default:        return s_mode == TXL_LOCAL ? TR(S_TXL_ERR_NOT_CB) : TR(S_TXL_ERR_NOT_HAM_CB);
 			}
 		}
 		return why;
 	}
 #endif
 	case TXL_UNLOCKED:
-		return TXLOCK_UNLOCK ? 0 : "TX LOCKED";
+		return TXLOCK_UNLOCK ? 0 : TR(S_TXL_ERR_LOCKED);
 	default:
 		(void)low_power;
 		(void)narrow;
-		return "TX LOCKED";
+		return TR(S_TXL_ERR_LOCKED);
 	}
 }

@@ -6,6 +6,7 @@
 #include "module/loader.h"
 #include "store/channels.h"
 #include "store/settings.h"
+#include "ui/i18n.h"
 
 #define AT        (STORE_LO + 10u * 32u)
 #define HOME_SEEN 29u
@@ -115,7 +116,7 @@ const char *HOME_NameAt(int k)
 {
 	ModRow_t r;
 
-	return k > 0 && row(k, &r) ? r.name : "NORMAL";
+	return k > 0 && row(k, &r) ? r.name : TR(S_NORMAL);
 }
 
 int HOME_Index(void)

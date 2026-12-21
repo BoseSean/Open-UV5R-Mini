@@ -10,6 +10,7 @@
 #include "radio/txlock.h"
 #include "store/calib.h"
 #include "store/channels.h"
+#include "ui/i18n.h"
 #include "ui/screen_apps.h"
 
 static UiInfo_t s_p;
@@ -78,7 +79,7 @@ static void enter(void)
 				break;
 		}
 	p = APPS_PutInt(s_chans, used);
-	q = " USED";
+	q = TR(S_USED_SFX);
 	while (*q)
 		*p++ = *q++;
 	*p = 0;
@@ -91,18 +92,18 @@ static void enter(void)
 		*p++ = *q++;
 	*p = 0;
 
-	s_p.title = "SYSTEM INFO";
-	s_p.label[0] = "BATTERY";  s_p.value[0] = s_batt;
-	s_p.label[1] = "CALIB";    s_p.value[1] = CALIB_Present() ? "OK" : "MISSING";
-	s_p.label[2] = "FLASH";    s_p.value[2] = gAppsFlashOk ? "OK" : "NOT FOUND";
-	s_p.label[3] = "CHANNELS"; s_p.value[3] = s_chans;
-	s_p.label[4] = "TX LOCK";  s_p.value[4] = s_lock;
-	s_p.label[5] = "UPTIME";   s_p.value[5] = s_up;
-	s_p.label[6] = "VERSION";  s_p.value[6] = version();
-	s_p.label[7] = "BUILD";    s_p.value[7] = VERSION_Build();
+	s_p.title = TR(S_SYSTEM_INFO);
+	s_p.label[0] = TR(S_SYS_BATTERY);  s_p.value[0] = s_batt;
+	s_p.label[1] = TR(S_SYS_CALIB);    s_p.value[1] = CALIB_Present() ? "OK" : TR(S_SYS_MISSING);
+	s_p.label[2] = TR(S_SYS_FLASH);    s_p.value[2] = gAppsFlashOk ? "OK" : TR(S_SYS_NOT_FOUND);
+	s_p.label[3] = TR(S_SYS_CHANNELS); s_p.value[3] = s_chans;
+	s_p.label[4] = TR(S_M_TXLOCK);     s_p.value[4] = s_lock;
+	s_p.label[5] = TR(S_SYS_UPTIME);   s_p.value[5] = s_up;
+	s_p.label[6] = TR(S_VERSION);      s_p.value[6] = version();
+	s_p.label[7] = TR(S_BUILD);        s_p.value[7] = VERSION_Build();
 	/* the radio kind is on the ABOUT screen this opens from; here how this run started (driver/crash.h) */
-	s_p.label[8] = "START";    s_p.value[8] = CRASH_Safe() ? "SAFE START" : CRASH_Restarted() ? "AFTER RESTART" : "NORMAL";
-	s_p.hint = "EXIT: BACK";
+	s_p.label[8] = TR(S_SYS_START);    s_p.value[8] = CRASH_Safe() ? TR(S_SAFE_START) : CRASH_Restarted() ? TR(S_SYS_AFTER_RESTART) : TR(S_NORMAL);
+	s_p.hint = TR(S_EXIT_BACK);
 	s_ms = 0;
 	fill();
 }
@@ -125,5 +126,5 @@ static AppsResult_t tick(bool full)
 	return APPS_STAY;
 }
 
-const AppDef_t APP_SYSINFO = { "SYSTEM INFO", enter, key, tick, leave, false, false, "EXIT    LEAVE", 0 };
+const AppDef_t APP_SYSINFO = { TR(S_SYSTEM_INFO), enter, key, tick, leave, false, false, TR(S_SYS_HELP), 0 };
 #endif
