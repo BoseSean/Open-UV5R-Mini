@@ -20,6 +20,8 @@ Vfo_t gVfo;
 StockSettings_t gStock;
 static ScanSkip_t s_skip;
 static uint16_t s_vfo_mode[2], s_mode[2];
+static uint8_t s_display[2];
+static bool store_fail;
 static uint8_t s_zone[2], s_skip_time, s_active, s_entry_len;
 static bool s_one, s_mr, gAppsFlashOk = true, s_wait_release;
 static int s_ch, s_screen;
@@ -41,7 +43,7 @@ static void EXTFLASH_Read(uint32_t addr, void *out, unsigned len) {
     assert(addr + len <= sizeof record); memcpy(out, record + addr, len);
 }
 int STORE_Put(uint32_t addr, const uint8_t in[CHANNEL_SIZE]) {
-    assert(addr == MODE_REC); memcpy(record, in, 32); writes++; return 0;
+    assert(addr == MODE_REC); if (store_fail) return -1; memcpy(record, in, 32); writes++; return 0;
 }
 uint32_t SYSTEM_Ms(void) { return now; }
 RadioState_t RADIO_State(void) { return state; }
@@ -73,6 +75,28 @@ static void keys(KEY_Code_t k, unsigned ms, bool ptt) {
     for (unsigned i = 0; i < ms; i += APP_TICK_MS) { now += APP_TICK_MS; eq_tick(ptt); }
 }
 int main(void) {
+    /* Display persistence, migration, legacy edits, corrupt and absent records. */
+    for (unsigned fill = 0; fill < 2; fill++) {
+        memset(record, fill ? 0xff : 0, sizeof record);
+        gStock.raw[SET_DISP_A] = 1; gStock.raw[SET_DISP_B] = 2;
+        assert(!display_load() && s_display[0] == 1 && s_display[1] == 2);
+    }
+    gStock.raw[SET_DISP_A] = gStock.raw[SET_DISP_B] = 3;
+    assert(display_load() && s_display[0] == 3 && s_display[1] == 3);
+    assert(gStock.raw[SET_DISP_A] == 0 && gStock.raw[SET_DISP_B] == 0);
+    store_fail = true; assert(!mode_save()); store_fail = false;
+    assert(mode_save() && record[29] == 3 && record[30] == 252 && record[31] == 'D');
+    s_display[0] = s_display[1] = 0;
+    assert(!display_load() && s_display[0] == 3 && s_display[1] == 3);
+    gStock.raw[SET_DISP_A] = 1;
+    assert(display_load() && s_display[0] == 1 && s_display[1] == 3);
+    assert(mode_save());
+    gStock.raw[SET_DISP_A] = 0;
+    assert(!display_load() && s_display[0] == 0 && s_display[1] == 3);
+    record[30] ^= 1;
+    assert(!display_load() && s_display[1] == 0);
+    gStock.raw[SET_DISP_B] = 255;
+    assert(display_load() && s_display[1] == 0 && gStock.raw[SET_DISP_B] == 0);
     /* Unset and invalid old records default to session. */
     memset(record, 0xff, sizeof record);
     s_skip_time = 3; mode_load(); assert(s_skip_time == 0);

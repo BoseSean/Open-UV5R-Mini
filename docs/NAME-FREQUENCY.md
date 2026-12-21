@@ -18,8 +18,12 @@ An unnamed channel in NAME + FREQ shows its number. VFO mode keeps its frequency
 display. During a scan, the name and frequency appear below SCANNING. Receive,
 hold, transmit and frequency entry return to the normal panel.
 
-The new setting appends value 3 to the existing display byte. NAME (0), FREQ (1)
-and NUMBER (2) keep their meanings. Radio settings and web CPS expose the new value.
+NAME + FREQ is selected through the radio menu or the web remote Settings page.
+Stock setting bytes `0x0D`/`0x0E` retain NAME (0), FREQ (1) and NUMBER (2);
+NAME + FREQ stores the NAME fallback there. Its per-side flags occupy bytes 29–31
+of the existing Open-only `MODE_REC` at `0xA900`: two flag bits, their bytewise
+complement, and marker `D`. Old or invalid records have no override. Earlier PR
+builds with value 3 migrate the choice before saving the stock-compatible fallback.
 Channel names remain 12 characters, channel records and the app ABI are unchanged,
 and no extra flash storage area is allocated.
 
@@ -42,12 +46,15 @@ factory firmware. Images are enlarged 4x with no smoothing.
 
 ## CHIRP
 
-CHIRP requires a separate driver update to edit radio settings while NAME + FREQ is
-selected. Firmware and CHIRP have independent release schedules. The current Mini
-driver accepts display values 0–2; applying settings with value 3 fails. Select an
-existing mode on both sides before downloading into CHIRP to edit settings, or
-before returning to older firmware. This was reproduced through the unchanged
-driver's settings functions. Channel transfers are tested separately.
+The unchanged CHIRP driver can read and apply settings with NAME + FREQ selected.
+CHIRP and the stock-format web CPS show NAME; an unchanged upload preserves the
+Open preference. Selecting FREQ or NUMBER clears that side's override when Open
+reloads the settings. Selecting NAME when it already shows NAME cannot distinguish
+a request to clear the override; use the radio menu or remote Settings for that.
+A CHIRP driver update is only needed to offer NAME + FREQ as an editable choice.
+
+Stock receives only its supported display values. Its behavior with the old value 3
+was not established, and a physical rollback to stock has not been tested.
 
 ## Validation and size
 
@@ -56,7 +63,8 @@ glyphs including the last one on RX-only channels, and incremental/full redraw
 agreement across NAME, NAME + FREQ, frequency, number, scan, RX/TX, typing, active-side
 and single/dual transitions. `python tests/ui_preview.py` writes previews to `build/ui`.
 Linux `make check` passed. The unchanged CHIRP driver passed channel transfers on
-all three simulated links (cable, Bluetooth and cable in a Bluetooth build). Its existing two 32-bit ABI mutation checks skip on the
+all three simulated links (cable, Bluetooth and cable in a Bluetooth build), including
+reading/applying settings and preserving the Open display flags during uploads. Its existing two 32-bit ABI mutation checks skip on the
 64-bit host; target ABI assertions compile. Stock-container checks need local stock
 files and are validated separately for NRF.
 
@@ -64,10 +72,10 @@ Debug builds with all default features and the FM/Bluetooth SDK libraries includ
 
 | System image | Upstream 917c2de | This change | Added | Free |
 | --- | ---: | ---: | ---: | ---: |
-| NRF | 226,488 B | 229,256 B | 2,768 B | 82,040 B |
-| NRFB | 226,920 B | 229,688 B | 2,768 B | 81,608 B |
+| NRF | 226,488 B | 229,672 B | 3,184 B | 81,624 B |
+| NRFB | 226,920 B | 230,104 B | 3,184 B | 81,192 B |
 
-Total increase: 2.70 KiB. Static RAM is unchanged (`.data` 748 B, `.bss` 55,400 B).
+Total increase: 3.11 KiB. Static RAM adds 8 B after alignment (`.data` 748 B, `.bss` 55,408 B).
 The core image is unchanged for both targets. No NRFB radio test has been performed.
 
 The bundled-font NAME + FREQ layout was tried on an NRF HW V1.7 radio with both
@@ -75,3 +83,5 @@ optional font selections disabled, and the user preferred it to the standard-fon
 candidate. The final build `cf20-5168de3d` was then installed on the same radio. After a cold
 restart, the user confirmed both NAME and NAME + FREQ look correct with 12-character
 names. See [testing.md](../testing.md) for hardware checks still outstanding.
+
+The separate display storage and migration fix is host-tested; its hardware check is pending.

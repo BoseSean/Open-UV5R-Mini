@@ -205,6 +205,9 @@ int SETTINGS_SaveSettings(void)
 	uint8_t s[SETTINGS_SET_SLOT];
 	uint16_t c;
 
+	/* Stock and its editors only know NAME, FREQ and NUMBER. */
+	if (gStock.raw[SET_DISP_A] > 2u) gStock.raw[SET_DISP_A] = 0;
+	if (gStock.raw[SET_DISP_B] > 2u) gStock.raw[SET_DISP_B] = 0;
 	for (unsigned i = 0; i < SETTINGS_SET_SLOT; i++)
 		s[i] = i < sizeof gStock.raw ? gStock.raw[i] : 0;
 	for (unsigned i = 0; i < SETTINGS_EXT_LEN; i++)

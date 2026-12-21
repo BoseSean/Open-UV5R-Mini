@@ -90,8 +90,13 @@ def run(drv, link):
     else:
         ctypes.memset(flash, 0xFF, FLASH)
         assert lib.test_seed() == 0
+        # ANI separator/group enums must also be valid for get/set_settings.
+        flash[0xA009] = flash[0xA00A] = 0
         print('flash: empty, settings seeded')
     assert lib.test_load(), 'settings logs not readable'
+    # Open keeps NAME + FREQ outside the stock settings and CHIRP's write window.
+    assert lib.test_display_fallback() == 0
+    flash[0xA91D:0xA920] = bytes([3, 252, ord('D')])
     before = bytes(flash)
 
     stop = threading.Event()
@@ -132,6 +137,8 @@ def run(drv, link):
     check('channels = flash 0x0000-0x7FFF', img[:0x8000] == before[:0x8000])
     check('DTMF = flash 0xA000-0xA1BF', img[0x8080:0x8240] == before[0xA000:0xA1C0])
     check('session that only read writes nothing', sessions[0] == 1 and bytes(flash) == before)
+    r1.set_settings(r1.get_settings())
+    check('unchanged driver reads/applies display settings', r1.get_mmap().get_packed()[0x800D:0x800F] == bytes([0, 0]))
     m = r1.get_memory(1)
     print('  channel 1 as CHIRP reads it: %s %.5f MHz %s' % (m.name.strip() or '(no name)', m.freq / 1e6, m.mode))
 
@@ -146,6 +153,7 @@ def run(drv, link):
     check('upload (%.1f s, %d erases)' % (time.monotonic() - t, lib.test_count(0) - e0), sessions[1] == 2)
     check('channels in flash = uploaded image', bytes(flash)[:0x8000] == up[:0x8000])
     check('DTMF in flash = uploaded image', bytes(flash)[0xA000:0xA1C0] == up[0x8080:0x8240])
+    check('Open display preferences survive upload', bytes(flash)[0xA91D:0xA920] == before[0xA91D:0xA920])
     check('nothing at or past 0xB000 changed', bytes(flash)[0xB000:] == before[0xB000:])
     check('no refused or bad writes', lib.test_count(2) == 0 and lib.test_count(3) == 0)
 

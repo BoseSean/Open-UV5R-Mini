@@ -11,7 +11,7 @@
 #include "app/bcast.h"
 
 StockSettings_t gStock;
-static uint8_t s_entry_len;
+static uint8_t s_entry_len, s_display[2];
 static bool scanning, holding;
 static RadioState_t state = RADIO_RX;
 static bool SCAN_Active(void) { return scanning; }
@@ -34,15 +34,16 @@ static void since_text(UiSide_t *u, uint32_t f, int ch) { (void)f; (void)ch; u->
 int main(void)
 {
     const char *const expected[] = {"NAME", "FREQ", "NUMBER", "NAME + FREQ"};
-    const uint8_t stored[] = {0, 1, 2, 3};
+    const uint8_t stored[] = {0, 1, 2, 0};
     Vfo_t vf = {.freq = 44600625u};
     UiSide_t u = {0};
     for (unsigned n = 0; n < 2; n++) {
-        SetItem_t it = {.var = &gStock.raw[n ? SET_DISP_B : SET_DISP_A], .list = L_DISP,
+        SetItem_t it = {.var = &s_display[n], .list = L_DISP,
                         .count = 4, .style = SET_CHOICES};
         for (unsigned k = 0; k < 4; k++) {
             set_to(&it, k);
-            assert(*it.var == stored[k]);
+            assert(*it.var == k);
+            assert(gStock.raw[n ? SET_DISP_B : SET_DISP_A] == stored[k]);
             assert(set_index(&it) == (int)k);
             assert(!strcmp(L_DISP[set_index(&it)], expected[k]));
             side_view(&u, n, &vf, true, 998, "NORTH COUNTY");
