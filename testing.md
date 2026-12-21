@@ -886,3 +886,8 @@ See [CHANNEL-NAMES](docs/CHANNEL-NAMES.md) for storage limits, sizes and earlier
 - [ ] Exact rebased NRF/NRFB build: edit and save a 16-character name in the radio and web CPS; verify after a cold restart.
 - [ ] Exact rebased build: check NAME and NAME + FREQ, single/dual views, one-pass scrolling, RX-only, scan and typing.
 - [ ] Exact rebased build: rename/delete through a legacy programmer and restore the old record; the old suffix stays cleared. Confirm capability-aware web CPS retains full names.
+
+## Web flasher: DTR and RTS (issue 167)
+
+- [ ] A CP2102 K1 cable on V1.0: with no answer after half the wait, the flasher turns DTR and RTS on and the radio answers (the reporter found the radio answers only with them on). The page names PTT-B for V1.0.
+- [ ] A cable that works today (CH340, FTDI, PL2303) still answers at the first ping, with DTR and RTS off.
