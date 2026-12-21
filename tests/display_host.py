@@ -29,7 +29,7 @@ for name in ['L_DISP']:
 # Compile the same function bodies used by firmware, without the unrelated application/hardware loop.
 (OUT / 'app_display.inc').write_text(
     items + function(helper, 'UI_FormatDec') +
-    ''.join(function(app, n) for n in ['display_set', 'put_num', 'copy_text', 'bc_mode', 'side_view', 'set_index', 'set_to']))
+    ''.join(function(app, n) for n in ['display_set', 'put_num', 'copy_text', 'bc_mode', 'side_view', 'display_order', 'set_index', 'set_to']))
 exe = OUT / 'display_host'
 subprocess.run(['gcc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-DAPP_FM_ENABLE=0', '-DCHANNEL_NAMES16=%d' % ('--names16' in sys.argv), '-I', str(ROOT / 'src'), '-I', str(OUT),
                 str(ROOT / 'tests/display_host.c'), str(ROOT / 'src/radio/tones.c'), '-o', str(exe)], check=True)

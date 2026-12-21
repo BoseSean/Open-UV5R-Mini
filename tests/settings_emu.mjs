@@ -44,7 +44,7 @@ check(!row('REGION') && !row('TX LOCK') && !row('PC INSTALL') && !row('SAVE CH')
 check(!row('CH NAME'), 'no channel name while on a VFO');
 for (const name of ['SHOW A AS', 'SHOW B AS']) {
   const r = row(name), options = await readOptions(link, r);
-  check(JSON.stringify(options) === JSON.stringify(['NAME', 'FREQ', 'NUMBER', 'NAME + FREQ']), name + ': four choices');
+  check(JSON.stringify(options) === JSON.stringify(['NAME', 'CH #', 'FREQ', 'NAME + FREQ']), name + ': four choices');
   for (const value of [3, 1, 2, 0]) {
     const got = await putSetting(link, r.id, value);
     check(got.value === options[value], name + ': ' + got.value);

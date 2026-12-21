@@ -161,6 +161,9 @@ Session/5/10/15-minute temporary skip and a TEMP SKIP button-map action are impl
 
 ### Single-line channel names and NAME + FREQ
 
+Scan typography now reuses the built-in fonts. Display choices put CH # before
+FREQ while preserving saved values. [Details and validation](SCAN-PRESENTATION.md).
+
 Built-in 9x12 names and 6x6 detail text, with no optional font upload. Existing 12-character names stay on one line; NAME + FREQ shows both identifiers. Host checks and NRF/NRFB builds pass; the final NAME and NAME + FREQ layouts were visually checked on NRF after a cold restart. NRFB remains build-tested only. The separate display preference keeps stock bytes within 0–2; migration and CHIRP settings are host-tested, with the new persistence hardware check pending. [Details](NAME-FREQUENCY.md).
 
 Optional 16-character names build on [PR #156](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/pull/156), reusing its built-in name font for one-pass scrolling. Host/CPS checks and NRF/NRFB builds cover enabled and disabled configurations; exact rebased hardware tests remain pending. [Details](CHANNEL-NAMES.md).

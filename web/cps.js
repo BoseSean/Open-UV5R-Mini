@@ -540,7 +540,7 @@ function buildSettingsPane() {
     } else {
       const s = el('select');
       s.dataset.off = def.off;
-      def.options.forEach((t, i) => s.append(new Option(t, i)));
+      (def.order || def.options.map((_, i) => i)).forEach(i => s.append(new Option(def.options[i], i)));
       s.addEventListener('change', () => putSetting(def, +s.value));
       l.append(s);
     }

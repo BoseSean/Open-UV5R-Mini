@@ -282,8 +282,7 @@ static bool scan_panel(const UiMain_t *v, uint8_t n)
 
 static void scan_text(const char *text, uint8_t x, uint8_t y, uint16_t color)
 {
-	UI_PrintString(text, x, y, color, COLOR_BG, 1);
-
+	UI_PrintString6x6(text, x, y, color, COLOR_BG);
 }
 
 static void draw_scan(const UiMain_t *v, uint8_t n, bool full)
@@ -296,8 +295,7 @@ static void draw_scan(const UiMain_t *v, uint8_t n, bool full)
 		UI_DrawIcon(n ? &ICON_SIDE_B : &ICON_SIDE_A, 2, (uint8_t)(y + 1), COLOR_ACCENT, COLOR_BG);
 		if (!v->single)
 			ST7735S_FillRect(0, (uint8_t)(y + PANEL_H - 1), LCD_WIDTH, 1, COLOR_ACCENT);
-		UI_PrintString("SCANNING", 10, (uint8_t)(y + (v->single ? 23u : 12u)), COLOR_TEXT, COLOR_BG, v->single ? 2 : 1);
-
+		UI_PrintWindow9x12("SCANNING", 10, (uint8_t)(y + (v->single ? 23u : 10u)), 72, 0, COLOR_TEXT, COLOR_BG);
 	}
 	if (full || differ(s->label, o->label))
 		UI_PrintPadded(s->label, 14, (uint8_t)(y + 2), COLOR_TEXT, COLOR_BG, 12);
@@ -305,7 +303,7 @@ static void draw_scan(const UiMain_t *v, uint8_t n, bool full)
 		ST7735S_FillRect(0, (uint8_t)(y + detail), LCD_WIDTH, 16, COLOR_BG);
 		scan_text(s->big[0] ? s->big : UI_FormatFreq(b, s->freq), 10, (uint8_t)(y + detail), COLOR_TEXT);
 		if (s->name_freq)
-			UI_PrintString(UI_FormatFreq(b, s->freq), 10, (uint8_t)(y + detail + 8), COLOR_DIM, COLOR_BG, 1);
+			scan_text(UI_FormatFreq(b, s->freq), 10, (uint8_t)(y + detail + 8), COLOR_DIM);
 	}
 	if (full || v->scan_pos != s_shown.scan_pos || v->scan_total != s_shown.scan_total) {
 		ST7735S_FillRect(0, (uint8_t)(y + progress), LCD_WIDTH, 8, COLOR_BG);

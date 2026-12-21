@@ -1,5 +1,12 @@
 # Reverse-engineering notes (stock v0.27, `app.bin` at 0x01E00100)
 
+## Display-mode presentation (2026-12-21)
+
+SHOW A/B AS reorder the menu indices only: NAME, CH #, FREQ, NAME + FREQ.
+Stock bytes 0x0D/0x0E still mean NAME=0, FREQ=1, NUMBER=2. The stock-format CPS
+retains those option values too; the separate Open NAME + FREQ flags are unchanged.
+[Scan and display presentation](SCAN-PRESENTATION.md).
+
 ## Optional channel-name suffix allocation (2026-12-18)
 
 The stock channel remains 32 bytes and the installed-app `Channel_t` remains 36 bytes. Optional

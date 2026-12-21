@@ -33,8 +33,8 @@ static void since_text(UiSide_t *u, uint32_t f, int ch) { (void)f; (void)ch; u->
 
 int main(void)
 {
-    const char *const expected[] = {"NAME", "FREQ", "NUMBER", "NAME + FREQ"};
-    const uint8_t stored[] = {0, 1, 2, 0};
+    const char *const expected[] = {"NAME", "CH #", "FREQ", "NAME + FREQ"};
+    const uint8_t logical[] = {0, 2, 1, 3}, stored[] = {0, 2, 1, 0};
     Vfo_t vf = {.freq = 44600625u};
     UiSide_t u = {0};
     for (unsigned n = 0; n < 2; n++) {
@@ -42,7 +42,7 @@ int main(void)
                         .count = 4, .style = SET_CHOICES};
         for (unsigned k = 0; k < 4; k++) {
             set_to(&it, k);
-            assert(*it.var == k);
+            assert(*it.var == logical[k]);
             assert(gStock.raw[n ? SET_DISP_B : SET_DISP_A] == stored[k]);
             assert(set_index(&it) == (int)k);
             assert(!strcmp(L_DISP[set_index(&it)], expected[k]));
@@ -50,7 +50,12 @@ int main(void)
             assert(u.freq == 44600625u);
             assert(u.name_freq == (k == 3));
             assert(u.channel_name == (k == 0 || k == 3));
-            assert(!strcmp(u.big, k == 2 ? "CH-999" : k == 1 ? "" : "NORTH COUNTY"));
+            assert(!strcmp(u.big, k == 1 ? "CH-999" : k == 2 ? "" : "NORTH COUNTY"));
+        }
+        /* A preference saved by earlier firmware selects the corresponding new menu position. */
+        for (unsigned k = 0; k < 4; k++) {
+            display_set(n, logical[k]);
+            assert(set_index(&it) == (int)k);
         }
         side_view(&u, n, &vf, true, 0, "ABCDEFGHIJKL");
         assert(!strcmp(u.big, "ABCDEFGHIJKL"));

@@ -19,6 +19,9 @@ display. During a scan, the name and frequency appear below SCANNING. Receive,
 hold, transmit and frequency entry return to the normal panel.
 
 NAME + FREQ is selected through the radio menu or the web remote Settings page.
+Both list NAME, CH #, FREQ, NAME + FREQ in that order. The stock-format CPS lists
+Name, CH #, Freq; its option values keep their original meanings. Existing saved
+preferences select the same display after updating. [Scan presentation](SCAN-PRESENTATION.md).
 Stock setting bytes `0x0D`/`0x0E` retain NAME (0), FREQ (1) and NUMBER (2);
 NAME + FREQ stores the NAME fallback there. Its per-side flags occupy bytes 29–31
 of the existing Open-only `MODE_REC` at `0xA900`: two flag bits, their bytewise

@@ -14,6 +14,7 @@
 #endif
 #include "ui/status.h"
 #include "ui/helper.h"
+#include "ui/font6x6.h"
 #include "app/apps.h"
 #include "app/app.h"
 #include "app/keys.h"
@@ -791,13 +792,14 @@ int main(int argc, char **argv)
 			n.single = single; n.active = active; n.scan = true; n.scan_hold = false;
 			UiSide_t *a = &n.side[active];
 			strcpy(a->label, "LOCAL"); a->state = UI_STATE_IDLE;
-			for (unsigned mode = 0; mode < 3; mode++) {
+			for (unsigned mode = 0; mode < 4; mode++) {
 				strcpy(a->big, mode == 1 ? "CH-211" : mode == 2 ? "" : "KJ7IY COLTON");
-				a->channel_name = mode == 0;
+				a->channel_name = mode == 0 || mode == 3;
+				a->name_freq = mode == 3;
 				n.scan_pos = 37; n.scan_total = 100;
 				UI_MainDraw(&n, true);
 				if (!single && !active) {
-					const char *names[] = {"name", "number", "freq"};
+					const char *names[] = {"name", "number", "freq", "name_frequency"};
 					snprintf(path, sizeof path, "%s/scan_%s.ppm", dir, names[mode]); dump(path);
 				}
 				for (unsigned change = 0; change < 13; change++) {
@@ -819,8 +821,7 @@ int main(int argc, char **argv)
 					UI_MainDraw(&next, true);
 					if (change == 2) { /* verify the rendered digits, not just incremental/full agreement */
 						unsigned cy = single ? 92 : 52 + active * 51;
-						UI_PrintString("999/999", 84, cy, COLOR_INFO, COLOR_BG, 1);
-
+						UI_PrintString6x6("999/999", 84, cy, COLOR_INFO, COLOR_BG);
 					}
 					if (memcmp(keep, fb, sizeof fb)) {printf("scan transition %u mode %u single %u active %u\n", change, mode, single, active);bad++;}
 					UI_MainDraw(&n, false); memcpy(keep, fb, sizeof fb); UI_MainDraw(&n, true);
