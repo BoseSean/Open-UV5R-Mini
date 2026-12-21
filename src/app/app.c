@@ -4661,7 +4661,8 @@ void APP_Init(void)
 	}
 #endif
 	EXTFLASH_Init();
-	s_xf_ok = EXTFLASH_ReadId() == EXTFLASH_ID;
+	uint32_t xf_id = EXTFLASH_ReadId();
+	s_xf_ok = xf_id == EXTFLASH_ID;
 	/* The screen's colors (ui/theme.c): the record, or the defaults when EXIT is held at power-on, which is the
 	 * way back from a record that cannot be read. Scanned here, as the key test does, because this is before the
 	 * main loop. */
@@ -4692,7 +4693,10 @@ void APP_Init(void)
 		m[6] = gStock.have_settings ? '1' : '0';
 		m[9] = gStock.have_vfo ? '1' : '0';
 		m[12] = ext_ok() ? '1' : '0';
-		note(s_xf_ok ? m : "NO EXT FLASH", s_xf_ok ? COLOR_DIM : COLOR_TX);
+		static char nf[] = "NO EXT FLASH 000000";   /* with the chip id that came back, for a report (issue 158) */
+		for (unsigned i = 0; i < 6; i++)
+			nf[13 + i] = "0123456789ABCDEF"[(xf_id >> (20 - 4 * i)) & 15u];
+		note(s_xf_ok ? m : nf, s_xf_ok ? COLOR_DIM : COLOR_TX);
 		if (CRASH_Safe())                /* restarted early twice in a row: nothing starts by itself this time */
 			note("SAFE START", COLOR_TX);
 		else if (CRASH_Restarted())
