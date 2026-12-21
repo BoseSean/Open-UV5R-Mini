@@ -820,7 +820,7 @@ int main(int argc, char **argv)
 					UI_MainDraw(&n, true); UI_MainDraw(&next, false); memcpy(keep, fb, sizeof fb);
 					UI_MainDraw(&next, true);
 					if (change == 2) { /* verify the rendered digits, not just incremental/full agreement */
-						unsigned cy = single ? 92 : 52 + active * 51;
+						unsigned cy = single ? 92 : 53 + active * 51;
 						UI_PrintString6x6("999/999", 84, cy, COLOR_INFO, COLOR_BG);
 					}
 					if (memcmp(keep, fb, sizeof fb)) {printf("scan transition %u mode %u single %u active %u\n", change, mode, single, active);bad++;}

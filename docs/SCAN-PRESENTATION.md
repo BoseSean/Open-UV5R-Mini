@@ -3,6 +3,9 @@
 The scan panel uses the existing built-in 9x12 font for SCANNING in both single
 and dual views. Channel details and the progress count use the existing 6x6 font.
 NAME + FREQ keeps both lines below the heading. No font upload is needed.
+In dual view, two pixels separate the header from SCANNING and SCANNING from
+the channel details. The detail and progress redraw areas are separate, leaving
+the panel divider intact.
 
 SHOW A AS and SHOW B AS list NAME, CH #, FREQ, NAME + FREQ on the radio and in
 remote Settings. The stock-format CPS uses Name, CH #, Freq. Only presentation
@@ -16,7 +19,7 @@ The optional NAME font and 16-character-name behavior are unchanged.
 
 These use the actual firmware renderer, enlarged 4x without smoothing.
 
-![Before and after: scan typography and display-mode ordering](scan-presentation/comparison.png)
+![Original upstream and refined scan display: NAME and NAME + FREQ](scan-presentation/comparison.png)
 
 ## Validation
 
@@ -33,10 +36,12 @@ NRF hardware check, 2026-12-21: installed `sp21-test` from commit `52622ad` with
 16-character names enabled. The user confirmed the display looks correct. Readback
 matches all 249 channels, 166 extended names, settings, VFOs, zones, DTMF, font data
 and selections, and installed-app inventory from the pre-update backup. Both display
-preferences remain selected. NRFB remains build-tested only.
+preferences remain selected. The subsequent spacing refinement is renderer-tested;
+its radio check is still pending. NRFB remains build-tested only.
 
 Matched debug builds against upstream `2543288`, with all default features and
-FM/Bluetooth SDK libraries included, use the same compiler and build identifier:
+FM/Bluetooth SDK libraries included, use the same compiler and build identifier
+(`sp21-space`, including the final spacing refinement):
 
 | System image | Upstream | This change | Difference |
 | --- | ---: | ---: | ---: |

@@ -289,24 +289,25 @@ static void draw_scan(const UiMain_t *v, uint8_t n, bool full)
 {
 	const UiSide_t *s = &v->side[n], *o = &s_shown.side[n];
 	uint8_t y = v->single ? SINGLE_Y : panel_y(n);
-	uint8_t detail = v->single ? 43u : 23u, progress = v->single ? 72u : 39u;
+	uint8_t detail = v->single ? 43u : 26u, progress = v->single ? 72u : 40u;
 	char b[12], count[8];
 	if (full) {
 		UI_DrawIcon(n ? &ICON_SIDE_B : &ICON_SIDE_A, 2, (uint8_t)(y + 1), COLOR_ACCENT, COLOR_BG);
 		if (!v->single)
 			ST7735S_FillRect(0, (uint8_t)(y + PANEL_H - 1), LCD_WIDTH, 1, COLOR_ACCENT);
-		UI_PrintWindow9x12("SCANNING", 10, (uint8_t)(y + (v->single ? 23u : 10u)), 72, 0, COLOR_TEXT, COLOR_BG);
+		UI_PrintWindow9x12("SCANNING", 10, (uint8_t)(y + (v->single ? 23u : 12u)), 72, 0, COLOR_TEXT, COLOR_BG);
 	}
 	if (full || differ(s->label, o->label))
 		UI_PrintPadded(s->label, 14, (uint8_t)(y + 2), COLOR_TEXT, COLOR_BG, 12);
 	if (full || s->freq != o->freq || s->name_freq != o->name_freq || differ(s->big, o->big)) {
-		ST7735S_FillRect(0, (uint8_t)(y + detail), LCD_WIDTH, 16, COLOR_BG);
+		/* Two 6px rows, 8px apart; stop before the progress row. */
+		ST7735S_FillRect(0, (uint8_t)(y + detail), LCD_WIDTH, 8u + UI_FONT6X6_HEIGHT, COLOR_BG);
 		scan_text(s->big[0] ? s->big : UI_FormatFreq(b, s->freq), 10, (uint8_t)(y + detail), COLOR_TEXT);
 		if (s->name_freq)
 			scan_text(UI_FormatFreq(b, s->freq), 10, (uint8_t)(y + detail + 8), COLOR_DIM);
 	}
 	if (full || v->scan_pos != s_shown.scan_pos || v->scan_total != s_shown.scan_total) {
-		ST7735S_FillRect(0, (uint8_t)(y + progress), LCD_WIDTH, 8, COLOR_BG);
+		ST7735S_FillRect(0, (uint8_t)(y + progress), LCD_WIDTH, UI_FONT6X6_HEIGHT, COLOR_BG);
 		if (v->scan_total) {
 			const char *p = UI_FormatDec(b, v->scan_pos, v->scan_pos >= 100 ? 3 : v->scan_pos >= 10 ? 2 : 1);
 			unsigned at = 0;
