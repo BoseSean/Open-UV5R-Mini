@@ -107,10 +107,19 @@ export async function flashRadio(link, image, opts = {}) {
     await link.setBaud(LOADER_BAUD); rate = LOADER_BAUD;
     pending = [];
   } else {
-    log('Pinging the radio (hold PTT-A and = while switching on, release at UPDATE...)');
+    log(`Pinging the radio (hold ${opts.updateKey || 'PTT-A'} and = while switching on, release at UPDATE...)`);
     phase = 'ping';
-    end = now() + T_PING_TOTAL;
+    const total = opts.pingTotal ?? T_PING_TOTAL;
+    end = now() + total;
+    let signalsOn = false;
     while (phase === 'ping') {
+      // some adapters (a CP2102 K1 cable, issue 167) only let the radio answer with DTR and RTS on; the rest are
+      // left as they were, so a cable that works now is asked first with them off
+      if (!signalsOn && link.setSignals && now() > end - total / 2) {
+        signalsOn = true;
+        log('No answer yet: trying with DTR and RTS on, which some cables need.');
+        await link.setSignals(true);
+      }
       if (now() > end) return [false, 'No radio in update mode answered. Nothing was sent that the radio acted on.'];
       await send(CMD_PING);
       const t = now() + T_PING;
@@ -208,11 +217,15 @@ export async function flashRadio(link, image, opts = {}) {
 
 // Web Serial (Chrome, Edge): the K1 cable's USB serial adapter
 export class WebSerialLink {
-  constructor(port) { this.port = port; this.q = []; this.waiters = []; this.idleAt = 0; this.baud = APP_BAUD; }
+  constructor(port) { this.port = port; this.q = []; this.waiters = []; this.idleAt = 0; this.baud = APP_BAUD; this.signals = false; }
+  async setSignals(on) {                           // DTR and RTS together; kept over a change of rate
+    this.signals = on;
+    try { await this.port.setSignals({ dataTerminalReady: on, requestToSend: on }); } catch { /* not all adapters */ }
+  }
   async open(baud = APP_BAUD) {
     this.baud = baud;
     await this.port.open({ baudRate: baud, dataBits: 8, stopBits: 1, parity: 'none', bufferSize: 8192 });
-    try { await this.port.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch { /* not all adapters */ }
+    try { await this.port.setSignals({ dataTerminalReady: this.signals, requestToSend: this.signals }); } catch { /* not all adapters */ }
     this.writer = this.port.writable.getWriter();
     this.reader = this.port.readable.getReader();
     this.loop = (async () => {

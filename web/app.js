@@ -536,6 +536,7 @@ $('b-flash').addEventListener('click', async () => {
     const [ok, text] = await flashRadio(link, state.img, {
       log: show, progress: p => { $('progress').value = p; working.progress(p, 1); }, cancelled: () => state.cancel,
       trace: l => state.trace.push(l),
+      updateKey: document.querySelector('input[name=hw]:checked')?.value === 'other' ? 'PTT-B' : 'PTT-A',
     });
     log((ok ? 'OK: ' : 'NOT DONE: ') + text);
     last = [(ok ? 'OK: ' : 'NOT DONE: ') + text, ok ? 'good' : 'bad'];
