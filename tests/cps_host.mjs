@@ -253,9 +253,18 @@ test('the settings table names the bytes src/app/app.c has', () => {
   assert.equal(byOff.get(0x20).options.length, 16);        // VOX DELAY, 500..2000 ms
   assert.equal(byOff.get(0x39).options.length, 8);         // DTMF HOLD, 3..10 s
 });
-test('stock display options stay within 0..2', () => {
+test('display menu order preserves stock byte meanings and stays within 0..2', () => {
   for (const off of [0x0D, 0x0E]) {
-    assert.deepEqual(Cps.SETTINGS.find(x => x.off === off).options, ['Name', 'Frequency', 'Number']);
+    const def = Cps.SETTINGS.find(x => x.off === off), cp = Cps.blankCodeplug();
+    assert.deepEqual(def.options, ['Name', 'Freq', 'CH #']);
+    assert.deepEqual(def.order.map(i => def.options[i]), ['Name', 'CH #', 'Freq']);
+    for (const value of def.order) {
+      cp.settings.fill(0xEE);
+      Cps.setSetting(cp, def, value);
+      assert.equal(cp.settings[off], value);
+      assert.equal(Cps.settingText(def, cp.settings[off]), ['Name', 'Freq', 'CH #'][value]);
+      for (let i = 0; i < cp.settings.length; i++) if (i !== off) assert.equal(cp.settings[i], 0xEE);
+    }
   }
 });
 

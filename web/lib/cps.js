@@ -583,8 +583,9 @@ export const SETTINGS = [
   { off: 0x09, name: 'Sidetone', kind: 'list', options: ['Off', 'Keys', 'PTT ID', 'Both'] },
   { off: 0x0A, name: 'Scan mode', kind: 'list', options: ['Time', 'Carrier', 'Search'] },
   { off: 0x0B, name: 'PTT ID (VFO)', kind: 'list', options: ['Off', 'At start', 'At end', 'Both'] },
-  { off: 0x0D, name: 'Show A as', kind: 'list', options: ['Name', 'Frequency', 'Number'] },
-  { off: 0x0E, name: 'Show B as', kind: 'list', options: ['Name', 'Frequency', 'Number'] },
+  // Byte values retain stock's order; order controls only the menu presentation.
+  { off: 0x0D, name: 'Show A as', kind: 'list', options: ['Name', 'Freq', 'CH #'], order: [0, 2, 1] },
+  { off: 0x0E, name: 'Show B as', kind: 'list', options: ['Name', 'Freq', 'CH #'], order: [0, 2, 1] },
   { off: 0x0F, name: 'Busy lock', kind: 'list', options: onOff },
   { off: 0x10, name: 'Auto lock', kind: 'list', options: onOff },
   { off: 0x14, name: 'Tail elimination', kind: 'list', options: onOff },

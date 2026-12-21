@@ -1072,7 +1072,7 @@ static const char *const L_BACKLIGHT[] = { "ALWAYS", "5S", "10S", "15S", "20S", 
 static const uint16_t BACKLIGHT_S[] = { 0, 5, 10, 15, 20, 30, 60, 120, 300 };   /* seconds, as L_BACKLIGHT */
 static const char *const L_BRIGHT[] = { "100%", "50%", "25%", "10%" };
 static const char *const L_PTTID[] = { "OFF", "BOT", "EOT", "BOTH" };
-static const char *const L_DISP[] = { "NAME", "FREQ", "NUMBER", "NAME + FREQ" };
+static const char *const L_DISP[] = { "NAME", "CH #", "FREQ", "NAME + FREQ" };
 static const char *const L_SIDETONE[] = { "OFF", "KEYS", "ID", "BOTH" };
 static const char *const L_MENU_EXIT[] = { "5S", "10S", "15S", "20S", "25S", "30S", "35S", "40S", "45S", "50S",
                                            "60S" };
@@ -1454,6 +1454,13 @@ static const char *set_label(const SetItem_t *it, uint8_t v, char *b)
 	return b;
 }
 
+/* Presentation puts channel number before frequency. Swapping 1/2 in either direction
+ * leaves stored display values and the private NAME + FREQ preference unchanged. */
+static uint8_t display_order(uint8_t value)
+{
+	return value == 1 ? 2 : value == 2 ? 1 : value;
+}
+
 static int set_index(const SetItem_t *it)        /* -1: an app that is not in the radio (now) */
 {
 	if (it->style == SET_KEYS) {
@@ -1469,7 +1476,8 @@ static int set_index(const SetItem_t *it)        /* -1: an app that is not in th
 			i = ka_walk(-1, *it->var, 0, 0, 0, 0);
 		return i < 0 ? -1 : KA_N + i;
 	}
-	return *it->var < it->count ? *it->var : 0;
+	uint8_t value = *it->var < it->count ? *it->var : 0;
+	return it->list == L_DISP ? display_order(value) : value;
 }
 
 static void set_to(const SetItem_t *it, int i)
@@ -1486,7 +1494,7 @@ static void set_to(const SetItem_t *it, int i)
 		return;
 	}
 	if (it->var == &s_display[0] || it->var == &s_display[1])
-		display_set((unsigned)(it->var - s_display), (uint8_t)i);
+		display_set((unsigned)(it->var - s_display), display_order((uint8_t)i));
 	else
 		*it->var = (uint8_t)i;
 }
