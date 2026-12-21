@@ -636,10 +636,11 @@ Needs a zone table in the radio (MM9PDY's MMZ1 format, written over the programm
 
 ### Compact typography and display-mode ordering
 
+- [x] NRF, 2026-12-21: installed `sp21-test` (source `52622ad`, 16-character names enabled); user confirmed the display looks correct. Readback preserved all 249 channels, 166 extended names, settings, VFOs, zones, DTMF, fonts and installed-app inventory.
 - [ ] NRF and NRFB: inspect the 9x12 SCANNING heading and 6x6 details/progress in single and dual views; check NAME + FREQ while scanning, receiving and holding.
 - [ ] SHOW A/B AS: confirm NAME, CH #, FREQ, NAME + FREQ ordering on the radio and remote Settings; existing choices survive an update and restart. CPS shows Name, CH #, Freq.
 
-[Implementation and PC validation](docs/SCAN-PRESENTATION.md). This revision has not been tried on a radio.
+[Implementation and validation](docs/SCAN-PRESENTATION.md). NRFB remains build-tested only; the detailed scan/restart checklist above remains open.
 
 ### Earlier scan/progress implementation
 

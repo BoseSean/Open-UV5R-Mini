@@ -16,9 +16,7 @@ The optional NAME font and 16-character-name behavior are unchanged.
 
 These use the actual firmware renderer, enlarged 4x without smoothing.
 
-| Upstream | Compact scan display |
-| --- | --- |
-| ![Upstream scan](scan-presentation/before.png) | ![Compact scan](scan-presentation/after.png) |
+![Before and after: scan typography and display-mode ordering](scan-presentation/comparison.png)
 
 ## Validation
 
@@ -29,7 +27,13 @@ names enabled and disabled. The hardware checklist is in [testing.md](../testing
 
 Linux `make check`, CPS checks (67 passed), and the real-image remote Settings
 emulator (`--no-aprs`) pass. Previews were inspected for single/dual scan views
-and NAME + FREQ. The exact revision has not been tried on a radio.
+and NAME + FREQ.
+
+NRF hardware check, 2026-12-21: installed `sp21-test` from commit `52622ad` with
+16-character names enabled. The user confirmed the display looks correct. Readback
+matches all 249 channels, 166 extended names, settings, VFOs, zones, DTMF, font data
+and selections, and installed-app inventory from the pre-update backup. Both display
+preferences remain selected. NRFB remains build-tested only.
 
 Matched debug builds against upstream `2543288`, with all default features and
 FM/Bluetooth SDK libraries included, use the same compiler and build identifier:
