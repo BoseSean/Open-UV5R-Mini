@@ -623,7 +623,7 @@ Holding EXIT at power-on starts with the defaults and leaves the record alone.
 phone, and gives it the settings and the scan to build a short menu of its own. SIMPLE HOME, in the apps repository,
 is the example (`simplehome/simplehome.c`). [docs/HOME-APPS.md](HOME-APPS.md) has the design.
 
-- **Becoming the home app.** `#define APP_HOME 1` in the source marks the app. When it is opened and is not the home app,
+- **Becoming the home app.** `#define APP_HOME 1` in the source marks the app. On the Apps page such an app is listed in the section **Home screens**, whatever its category says. When it is opened and is not the home app,
   the system asks `SET AS HOME?`; MENU says yes and EXIT no. The app cannot set itself. MENU, SYSTEM, `HOME APP` changes
   it later, or goes back to `NORMAL`.
 - **As the home screen.** It opens at power-on, and closing another app returns to it. If it returns `APPS_EXIT`,

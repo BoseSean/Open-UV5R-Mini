@@ -1,14 +1,15 @@
 // Our apps that aren't part of a build: github.com/MegaTheLEGEND/UV-5R-Mini-Apps. The site has a copy of them (apps/index.json, by
 // mksite.py) and each one built for the external flash (market/, by mkmarket.mjs). What changed in the repository since then is read
 // from GitHub and built on the page. Used by apps.js and, in Node, mkmarket.mjs and tests/userapp_host.mjs.
-import { nameOf, versionOf, authorOf, warnOf, rfOf, word, forShelf } from './userapp.js';
+import { nameOf, versionOf, authorOf, warnOf, rfOf, homeOf, word, forShelf } from './userapp.js';
 import { aboutOf, applyManifest, fetchRepo } from './repos.js';
 import { joinFiles } from './appfiles.js';
 import { crc32 } from './patch.js';
 
 export const OURS = { owner: 'MegaTheLEGEND', name: 'UV-5R-Mini-Apps', ref: '', path: '' };
 const STORE = 'uv5r-ours', EVERY = 10 * 60e3;
-export const CATS = ['Tools', 'Listen', 'Digital', 'Games', 'Bluetooth', 'Other', 'Hardware mod'];
+export const CATS = ['Home screens', 'Tools', 'Listen', 'Digital', 'Games', 'Bluetooth', 'Other', 'Hardware mod'];
+export const HOME = 'Home screens';   // an app that can be the home screen (APP_HOME 1) is listed here, not in its own category
 // An app that needs a change to the radio itself (APP_MOD: what change) has a section of its own, and its card says so first, and
 // whether it has been tried with the change on a radio (APP_MOD_TRIED: by whom, when). (Hidden until tried before 1.0.11.)
 export const HW = 'Hardware mod';
@@ -21,7 +22,7 @@ export function entry(code, path, pictures = []) {
   const name = nameOf(code), pic = path.replace(/^.*\//, '').replace(/\.(c|cpp)$/, '.png'), cat = word(code, 'CATEGORY'), news = word(code, 'NEWS'), hw = word(code, 'MOD', 400), tried = word(code, 'MOD_TRIED', 120), rf = rfOf(code);
   if (!name) throw new Error(path + ': no USER_APP line');
   const ver = versionOf(code);
-  return { name, ver, author: authorOf(code), path, code, sum: sumOf(code), title: word(code, 'TITLE') || name, cat: hw ? HW : CATS.includes(cat) && cat !== HW ? cat : 'Other', text: aboutOf(code, name).replace(/^./, c => c.toUpperCase()), rf: !!rf,
+  return { name, ver, author: authorOf(code), path, code, sum: sumOf(code), title: word(code, 'TITLE') || name, cat: hw ? HW : homeOf(code) ? HOME : CATS.includes(cat) && cat !== HW && cat !== HOME ? cat : 'Other', text: aboutOf(code, name).replace(/^./, c => c.toUpperCase()), rf: !!rf,
     warn: [hw && 'Hardware mod: it needs ' + hw.replace(/[.]$/, '') + '.' + (tried ? '' : ' Not yet tried with the change on a radio.'), rf && RF_WARN, warnOf(code)].filter(Boolean).join(' '), hidden: false, news: news ? { [`${ver >> 8}.${ver & 255}`]: news } : {}, pic: pictures.includes(pic) ? 'apps/pictures/' + pic : null };
 }
 
