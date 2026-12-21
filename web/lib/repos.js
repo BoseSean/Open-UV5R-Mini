@@ -3,7 +3,7 @@
 import { nameOf, versionOf, authorOf, AUTHOR } from './userapp.js';
 import { splitFiles, joinFiles, mainOf, checkNames, isCode } from './appfiles.js';
 
-export const MAX_FILES = 60, MAX_CODE = 200000;
+export const MAX_FILES = 250, MAX_CODE = 200000;
 
 // "owner/repo", "https://github.com/owner/repo", ".../tree/branch/folder" -> {owner, name, ref, path}; throws
 export function parseRepo(text) {
