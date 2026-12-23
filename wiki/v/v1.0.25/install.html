@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation | Open UV-5R Mini wiki</title>
+<meta name="description" content="How to put the Open UV-5R Mini firmware on a Baofeng UV-5R Mini, which of the two kinds of radio you have, and the first start.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
+  <select id="ver" aria-label="Version of the wiki"><option value="../../install.html">main</option><option value="../v1.0.26/install.html">v1.0.26</option><option value="install.html" selected>v1.0.25</option><option value="../v1.0.24/install.html">v1.0.24</option><option value="../v1.0.23/install.html">v1.0.23</option><option value="../v1.0.22/install.html">v1.0.22</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../../../index.html">About</a>
+    <a href="../../../flash.html">Build and flash</a>
+    <a href="../../../remote.html#apps">Apps</a>
+    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html" class="on">Installation</a></li>
+<li><a href="screen.html">Main screen</a></li>
+<li><a href="keys.html">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html">Menu reference</a></li>
+<li><a href="hidden.html">Hidden menu</a></li>
+<li><a href="features.html">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html">Utility apps</a></li>
+<li><a href="apps-digital.html">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
+<li><a href="bluetooth.html">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html">Web tools and cable</a></li>
+<li><a href="updates.html">Firmware and app updates</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+<li><a href="app-api.html">App API reference</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html">Troubleshooting</a></li>
+<li><a href="contribute.html">Contributing</a></li>
+</ul>
+    </nav>
+    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Getting started</p>
+    <h1>Installation</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#which-of-the-two-radios-you-have">Which of the two radios you have</a></li><li><a href="#back-up-the-radio-first">Back up the radio first</a></li><li><a href="#two-ways-to-install">Two ways to install</a></li><li><a href="#the-update-mode">The update mode</a></li><li><a href="#the-first-start">The first start</a></li></ul></nav>
+<p>The stock firmware is closed. Ours replaces it and keeps the stock channels, settings and calibration where they are. Read this page before the first flash; it takes about ten minutes, and the backup is the part you cannot skip.</p>
+<h2 id="which-of-the-two-radios-you-have">Which of the two radios you have</h2>
+<p><strong>Look at MENU, Radio Info first.</strong> The firmware is made for a Hardware line of <code>V1.7</code>. You can still flash a <code>V1.0</code> radio, at your own risk, as long as the file matches its kind, NRF or NRFB. But you won't have a way to get back: there is no file of the firmware it came with. On one, the two PTT buttons came out swapped (<a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/issues/62" rel="noopener">issue 62</a>).</p>
+<p>There are two kinds of UV-5R Mini, both marked <code>Hardware:V1.7</code>, with the same board and two different builds of the stock firmware. They lay out their flash differently, so a file made for one is refused for the other.</p>
+<div class="tw"><table><thead><tr><th>Where</th><th>What it shows</th></tr></thead><tbody><tr><td>MENU, then Radio Info</td><td>the Firmware line, for example <code>V0.27</code></td></tr><tr><td>Hold <code>8</code> while switching on</td><td>the suffix, for about a second: <code>5RMINI NRF</code> or <code>5RMINI NRFB</code></td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>Suffix</th><th>Stock firmware</th><th>Status here</th></tr></thead><tbody><tr><td><code>5RMINI NRF</code></td><td>V0.27</td><td>the kind our firmware is used on every day</td></tr><tr><td><code>5RMINI NRFB</code></td><td>V0.04</td><td>builds, and has started on one radio</td></tr><tr><td><code>5RMINI NRFB</code></td><td>V0.05</td><td>builds, never tried on a radio</td></tr></tbody></table></div>
+<p>A V0.05 radio that is sent the V0.04 stock file erases its firmware and does not start. Keep the file that matches your radio. Our firmware is the same on NRFB V0.04 and V0.05 and shows V0.04 on both.</p>
+<h2 id="back-up-the-radio-first">Back up the radio first</h2>
+<p>A full dump of the flash holds your radio's calibration, which no other radio's data can replace. The <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/DUMP.html" rel="noopener">backup guide</a> has the steps. Keep the file somewhere you will find it.</p>
+<h2 id="two-ways-to-install">Two ways to install</h2>
+<p><strong>The web flasher.</strong> Open <a href="../../../flash.html">the build and flash page</a> in Chrome or Edge on a desktop computer. Pick your kind, the version, the apps and the features, and the page builds the firmware in the browser. It fetches the stock file and the loader patch it needs by itself and checks them. Then press Flash, pick the cable's port, and switch the radio on with PTT-A and <code>=</code> held. Nothing is uploaded: the compiler runs in the page.</p>
+<p><strong>Your own build.</strong> The <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/BUILDING.html" rel="noopener">build guide</a> covers the toolchain, <code>make ufw TOOLCHAIN=...</code>, and putting the file on the radio.</p>
+<h2 id="the-update-mode">The update mode</h2>
+<p>The radio's cable update mode is part of the app, not of a separate bootloader. It is entered with <strong>PTT-A + <code>=</code> at power-on</strong>. The cable's UART is routed to the USB pins there: RX is pin 61 (D+) and TX is pin 62 (D-). The flasher and the web page both use this mode, and so does <code>tools/uv5r_flasher.py</code>.</p>
+<p>If a flash stops part-way, take the battery out, put it back, switch on with no keys held (the screen stays dark), and press Flash again. The loader carries on.</p>
+<h2 id="the-first-start">The first start</h2>
+<p>The radio reads the settings the stock app left behind: the squelch, the key beep, each side's VFO and channel, and our own extra bytes. Without stock settings it starts at 145.520 MHz in VFO mode.</p>
+<p>The menu is in sections and opens on the first page. <code>MENU</code> opens it and confirms an item, <code>EXIT</code> leaves it, and <code>UP</code>/<code>DOWN</code> move. A number typed on any menu page jumps to that item. <a href="menu.html">The menu</a> has every item.</p>
+<blockquote class="note"><p>Note: transmit is limited to the amateur bands by default. Switch the radio on with <code>=</code> held to open <a href="hidden.html">the hidden menu</a> at the end of SYSTEM, where REGION and TX LOCK live. Only transmit where you are licensed to.</p></blockquote>
+<nav class="pager"><a class="prev" href="index.html"><span>Previous</span>Open UV-5R Mini wiki</a><a class="next" href="screen.html"><span>Next</span>Main screen</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
+     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
+  <p>No build is known to be safe to flash. Read <a href="../../../flash.html">the flasher page</a> and back up your radio first.</p>
+</footer>
+<script src="wiki.js"></script>
+</body>
+</html>

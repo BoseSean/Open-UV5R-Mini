@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature status | Open UV-5R Mini wiki</title>
+<meta name="description" content="What the firmware can do and what has been tried on a radio so far.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
+  <select id="ver" aria-label="Version of the wiki"><option value="features.html" selected>main</option><option value="v/v1.0.26/features.html">v1.0.26</option><option value="v/v1.0.25/features.html">v1.0.25</option><option value="v/v1.0.24/features.html">v1.0.24</option><option value="v/v1.0.23/features.html">v1.0.23</option><option value="v/v1.0.22/features.html">v1.0.22</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../index.html">About</a>
+    <a href="../flash.html">Build and flash</a>
+    <a href="../remote.html#apps">Apps</a>
+    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="screen.html">Main screen</a></li>
+<li><a href="keys.html">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html">Menu reference</a></li>
+<li><a href="hidden.html">Hidden menu</a></li>
+<li><a href="features.html" class="on">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html">Utility apps</a></li>
+<li><a href="apps-digital.html">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
+<li><a href="bluetooth.html">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html">Web tools and cable</a></li>
+<li><a href="updates.html">Firmware and app updates</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+<li><a href="app-api.html">App API reference</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html">Troubleshooting</a></li>
+<li><a href="contribute.html">Contributing</a></li>
+</ul>
+    </nav>
+    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Radio reference</p>
+    <h1>Feature status</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#everyday-radio">Everyday radio</a></li><li><a href="#apps-and-modes">Apps and modes</a></li><li><a href="#bluetooth">Bluetooth</a></li><li><a href="#cable-computer-and-updates">Cable, computer and updates</a></li><li><a href="#not-there-yet">Not there yet</a></li></ul></nav>
+<p>What the firmware can do, and what has actually been tried on a radio. The badges mean:</p>
+<div class="tw"><table><thead><tr><th>Badge</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="b have">on a radio</span></td><td>a person has used it on one radio</td></tr><tr><td><span class="b pc">PC only</span></td><td>written and tested on a PC or in the emulator only</td></tr><tr><td><span class="b exp">experimental</span></td><td>experimental, off by default in the web builder</td></tr><tr><td><span class="b todo">to do</span></td><td>not started, or only part of it</td></tr></tbody></table></div>
+<p>One radio and one person is what "on a radio" means so far. Treat even those as lightly tested.</p>
+<h2 id="everyday-radio">Everyday radio</h2>
+<div class="tw"><table><thead><tr><th>Feature</th><th>State</th><th>Notes</th></tr></thead><tbody><tr><td>Receive: frequency entry, squelch, S-meter, audio</td><td><span class="b have">on a radio</span></td><td>Each side (A and B) has its own squelch</td></tr><tr><td>Transmit</td><td><span class="b have">on a radio</span></td><td>PTT-A transmits on A and PTT-B on B</td></tr><tr><td>Band lock</td><td><span class="b have">on a radio</span></td><td>HAM by default: 144 to 148 and 420 to 450 MHz in the US. GMRS, PMR446 and UHF CB by region, or unlocked (<a href="hidden.html">the hidden menu</a>)</td></tr><tr><td>Channels</td><td><span class="b pc">PC only</span></td><td>999 stock channels, read and written the stock way, with names</td></tr><tr><td>CTCSS and DCS</td><td><span class="b pc">PC only</span></td><td>The stock tone tables, tone and code scan</td></tr><tr><td>DTMF</td><td><span class="b pc">PC only</span></td><td>Sending from the keypad, decoding on receive, PTT-ID</td></tr><tr><td>Scanning</td><td><span class="b pc">PC only</span></td><td>VFO range and marked channels, TIME, CARRIER and SEARCH resume, fast scan</td></tr><tr><td>Zones</td><td><span class="b pc">PC only</span></td><td>Groups of channels, set up in the web page's CPS, one chosen per side</td></tr><tr><td>MIC GAIN and a microphone meter</td><td><span class="b have">on a radio</span></td><td>What is sent, and a level bar while transmitting</td></tr><tr><td>AWAKE LED and the sleep flash</td><td><span class="b have">on a radio</span></td><td>Red flash asleep, optional green flash awake</td></tr><tr><td>Screen BRIGHTNESS setting</td><td><span class="b have">on a radio</span></td><td>100, 50, 25 and 10 %; fades out at the timeout and at switch-off</td></tr><tr><td>Light brightness for apps</td><td><span class="b have">on a radio</span></td><td>Screen, flashlight and green LED; the red LED is on or off</td></tr><tr><td>Dual watch</td><td><span class="b have">on a radio</span></td><td>The second side is checked while the first is quiet</td></tr><tr><td>Broadcast FM in the VFO</td><td><span class="b have">on a radio</span></td><td>87.5 to 108 MHz plays through the radio's own FM receiver, with RDS</td></tr><tr><td>Broadcast FM app</td><td><span class="b have">on a radio</span></td><td>Presets, RDS, seek</td></tr><tr><td>AM, and AM FIX</td><td><span class="b pc">PC only</span></td><td>Airband AM, with the gain held where AM does not distort</td></tr><tr><td>SSB receive</td><td><span class="b pc">PC only</span></td><td>MODULATION then USB, receive only, with finer tuning steps</td></tr><tr><td>Battery save and sleep</td><td><span class="b pc">PC only</span></td><td>Sleep after 1 hour by default, wake on a signal, a key or PTT</td></tr><tr><td>Battery empty handling</td><td><span class="b pc">PC only</span></td><td>A warning and five minutes more on a key, then off</td></tr><tr><td>Crash handling</td><td><span class="b pc">PC only</span></td><td>The watchdog restarts the radio, a note says what crashed, and two early restarts in a row give a safe start</td></tr></tbody></table></div>
+<h2 id="apps-and-modes">Apps and modes</h2>
+<div class="tw"><table><thead><tr><th>Feature</th><th>State</th><th>Notes</th></tr></thead><tbody><tr><td>Apps in the external flash</td><td><span class="b pc">PC only</span></td><td>Installed from the web page, run from a slot of the main flash</td></tr><tr><td>Apps up to 48 KB, apps that play sound</td><td><span class="b pc">PC only</span></td><td>Decoded P25 and NXDN voice on the speaker</td></tr><tr><td>A call while an app is open</td><td><span class="b have">on a radio</span></td><td>The call plays, the app keeps its top bar and carries on afterwards</td></tr><tr><td>Apps in the background</td><td><span class="b have">on a radio</span></td><td>BITCHAT keeps running and shows an envelope</td></tr><tr><td>An app as a MODULATION mode</td><td><span class="b pc">PC only</span></td><td>RX-P25, NXDN48 and APRS on the main screen</td></tr><tr><td>FREQ COPY</td><td><span class="b have">on a radio</span></td><td>Finds a nearby transmitting radio's frequency and tone</td></tr><tr><td>SPECTRUM, SIGNAL METER, CHANNELS, SNAKE</td><td><span class="b have">on a radio</span></td><td>Used on a radio before apps moved out of the build; now installed from the Apps page</td></tr></tbody></table></div>
+<h2 id="bluetooth">Bluetooth</h2>
+<div class="tw"><table><thead><tr><th>Feature</th><th>State</th><th>Notes</th></tr></thead><tbody><tr><td>BLE scanner, beacon, info</td><td><span class="b have">on a radio</span></td><td>The radio's own Bluetooth controller, run from the main loop</td></tr><tr><td>Serial link and pairing</td><td><span class="b have">on a radio</span></td><td>Pairing by code, from the menu, BT SERIAL or BT CPS</td></tr><tr><td>Remote control over Bluetooth</td><td><span class="b have">on a radio</span></td><td>With a PC so far, not yet with a phone</td></tr><tr><td>CHIRP over Bluetooth</td><td><span class="b pc">PC only</span></td><td>Through <code>tools/ble_serial.py</code> on the PC</td></tr><tr><td>FIND HUB</td><td><span class="b exp">experimental</span></td><td>A tracker signal reported by Android phones nearby, off by default</td></tr></tbody></table></div>
+<h2 id="cable-computer-and-updates">Cable, computer and updates</h2>
+<div class="tw"><table><thead><tr><th>Feature</th><th>State</th><th>Notes</th></tr></thead><tbody><tr><td>Cable update mode</td><td><span class="b have">on a radio</span></td><td>PTT-A + <code>=</code> at power-on (V1.0 radios: PTT-B + <code>=</code>), 9600 baud, ours in and stock back</td></tr><tr><td>Web builder and flasher</td><td><span class="b have">on a radio</span></td><td>Builds in the browser, flashes over Web Serial</td></tr><tr><td>Apps and system updates into a running radio</td><td><span class="b have">on a radio</span></td><td>Single apps and system patches, by cable or Bluetooth</td></tr><tr><td>CPS on the web page</td><td><span class="b have">on a radio</span></td><td>Channels, zones and settings, by cable or Bluetooth</td></tr><tr><td>CHIRP over the cable</td><td><span class="b pc">PC only</span></td><td>CHIRP's own UV-5R Mini driver works against ours</td></tr><tr><td>Remote control and screen mirror</td><td><span class="b have">on a radio</span></td><td>Over the cable and, from a PC, over Bluetooth</td></tr><tr><td>Settings and the power-on picture from the web page</td><td><span class="b pc">PC only</span></td><td>The Tools tab</td></tr><tr><td>Your own app, built on the web page</td><td><span class="b pc">PC only</span></td><td>Write C, build it in the browser, put it in the radio</td></tr></tbody></table></div>
+<h2 id="not-there-yet">Not there yet</h2>
+<div class="tw"><table><thead><tr><th>Feature</th><th>State</th><th>Notes</th></tr></thead><tbody><tr><td>Clock on the screen</td><td><span class="b todo">to do</span></td><td>Needs RDS or another time source running in the background</td></tr><tr><td>Digital voice, M17 first</td><td><span class="b todo">to do</span></td><td>Research only</td></tr><tr><td>Priority channels and scan lists</td><td><span class="b todo">to do</span></td><td>Dual watch A and B works</td></tr><tr><td>Per-channel TX lock</td><td><span class="b todo">to do</span></td><td>Receive-only channels work</td></tr><tr><td>POCSAG, SSTV, ACARS and the other audio decoders</td><td><span class="b todo">to do</span></td><td>Received audio does not reach the processor on this board</td></tr><tr><td>Calibration backup and restore over the cable</td><td><span class="b todo">to do</span></td><td>Reading it works</td></tr></tbody></table></div>
+<p>The full list, including what each of the UV-K5's firmwares does and where we stand on it, is in <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/K5-FEATURES.html" rel="noopener">K5-FEATURES.md</a>. The order of work and the dates are in <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/ROADMAP.html" rel="noopener">ROADMAP.md</a>.</p>
+<nav class="pager"><a class="prev" href="hidden.html"><span>Previous</span>Hidden menu</a><a class="next" href="apps.html"><span>Next</span>Apps</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
+     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
+  <p>No build is known to be safe to flash. Read <a href="../flash.html">the flasher page</a> and back up your radio first.</p>
+</footer>
+<script src="wiki.js"></script>
+</body>
+</html>

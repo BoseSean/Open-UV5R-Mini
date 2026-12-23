@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firmware and app updates | Open UV-5R Mini wiki</title>
+<meta name="description" content="Updating the firmware and its apps, by cable or Bluetooth, without flashing again.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
+  <select id="ver" aria-label="Version of the wiki"><option value="../../updates.html">main</option><option value="updates.html" selected>v1.0.26</option><option value="../v1.0.25/updates.html">v1.0.25</option><option value="../v1.0.24/updates.html">v1.0.24</option><option value="../v1.0.23/updates.html">v1.0.23</option><option value="../v1.0.22/updates.html">v1.0.22</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../../../index.html">About</a>
+    <a href="../../../flash.html">Build and flash</a>
+    <a href="../../../remote.html#apps">Apps</a>
+    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="screen.html">Main screen</a></li>
+<li><a href="keys.html">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html">Menu reference</a></li>
+<li><a href="hidden.html">Hidden menu</a></li>
+<li><a href="features.html">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html">Utility apps</a></li>
+<li><a href="apps-digital.html">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
+<li><a href="bluetooth.html">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html">Web tools and cable</a></li>
+<li><a href="updates.html" class="on">Firmware and app updates</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+<li><a href="app-api.html">App API reference</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html">Troubleshooting</a></li>
+<li><a href="contribute.html">Contributing</a></li>
+</ul>
+    </nav>
+    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Computer and cable</p>
+    <h1>Firmware and app updates</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#install-update-and-delete-apps">Install, update and delete apps</a></li><li><a href="#where-apps-live">Where apps live</a></li><li><a href="#what-an-update-cannot-break">What an update cannot break</a></li><li><a href="#the-system-as-a-patch">The system as a patch</a></li><li><a href="#without-the-menu">Without the menu</a></li><li><a href="#versions">Versions</a></li></ul></nav>
+<p>A flashed radio does not have to be flashed again to change an app. Single apps, and the system itself, go into a running radio over the cable at 115200 or over Bluetooth, without the power-on update mode. The full cable update stays for the first install, for repair, and for going back to stock.</p>
+<h2 id="install-update-and-delete-apps">Install, update and delete apps</h2>
+<ol><li>Connect the radio over the cable, or over Bluetooth with BT SERIAL, and open <a href="../../../remote.html#apps">the Apps page</a>.</li><li>The page shows the apps the radio has, the ones it can take, and the ones with a newer version.</li><li>Pick what you want and press Apply. The radio installs each one as it arrives and restarts if a system update came with it.</li></ol>
+<p>An app can also be deleted on the radio: hold <code>EXIT</code> on it in the APPS or BLUETOOTH menu until <code>DELETE?</code> shows, then press <code>MENU</code>. A deleted built-in app comes back with a full cable update, or with Install on the Apps page when that version carries it as an app.</p>
+<h2 id="where-apps-live">Where apps live</h2>
+<p>Apps flashed with the firmware sit in the main flash. Apps installed later go into the external flash, which holds up to 64 of them in about a megabyte, so the main flash keeps its room for the system. The processor cannot run code from the external flash: opening an app copies it into a slot and runs it from there, in well under a second. The same app again costs nothing.</p>
+<p>An app can be up to 48 KB. Big ones use a larger slot. All apps share the same RAM, so they run one at a time, and an app that runs in the background is ended when another one needs the slot.</p>
+<h2 id="what-an-update-cannot-break">What an update cannot break</h2>
+<ul><li>The old copy of an app goes only after the new one is whole, so a power cut at any step leaves one of them working.</li><li>The image is checked before it is copied, and again as the processor sees it.</li><li>The core, which holds the cable update mode, is never written by an update. Only the full cable update writes it, and <code>tests/flasher_guard.py</code> holds that rule.</li></ul>
+<h2 id="the-system-as-a-patch">The system as a patch</h2>
+<p>The system is separate from the core and from the apps. An update can replace it while the radio runs, and the next start uses the new one. If the patch is bad, the core starts the update mode instead, which is where a cable flash can put things right.</p>
+<h2 id="without-the-menu">Without the menu</h2>
+<p>Switch the radio on with <code>=</code> held and pick PC INSTALL at the end of SYSTEM (<a href="hidden.html">The hidden menu</a>). The radio waits for an app or a system update over the cable, so nothing has to be pressed on the keypad.</p>
+<p>Over the cable alone, <code>tools/radio_update.py</code> sends apps or the system from a built image:</p>
+<pre><code>python tools/radio_update.py apps --port COM5 --image build/fw/firmware.bin --only &quot;FM RADIO&quot;</code></pre>
+<p>The radio asks before it takes it: <code>MENU</code> agrees, and it restarts.</p>
+<h2 id="versions">Versions</h2>
+<p>MENU then ABOUT shows the release or the commit the radio was built from. An app's version is on the Apps page next to the app, and the page says what a new version brought. The radio also shows a short note when a new app version has something worth knowing.</p>
+<nav class="pager"><a class="prev" href="computer.html"><span>Previous</span>Web tools and cable</a><a class="next" href="make-apps.html"><span>Next</span>App development</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
+     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
+  <p>No build is known to be safe to flash. Read <a href="../../../flash.html">the flasher page</a> and back up your radio first.</p>
+</footer>
+<script src="wiki.js"></script>
+</body>
+</html>

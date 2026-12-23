@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital mode apps | Open UV-5R Mini wiki</title>
+<meta name="description" content="APRS, Morse, CW beacon, text messages, AES text, MDC ID and sub-GHz remotes.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
+  <select id="ver" aria-label="Version of the wiki"><option value="../../apps-digital.html">main</option><option value="../v1.0.26/apps-digital.html">v1.0.26</option><option value="../v1.0.25/apps-digital.html">v1.0.25</option><option value="../v1.0.24/apps-digital.html">v1.0.24</option><option value="../v1.0.23/apps-digital.html">v1.0.23</option><option value="apps-digital.html" selected>v1.0.22</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../../../index.html">About</a>
+    <a href="../../../flash.html">Build and flash</a>
+    <a href="../../../remote.html#apps">Apps</a>
+    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="screen.html">Main screen</a></li>
+<li><a href="keys.html">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html">Menu reference</a></li>
+<li><a href="hidden.html">Hidden menu</a></li>
+<li><a href="features.html">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html">Utility apps</a></li>
+<li><a href="apps-digital.html" class="on">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
+<li><a href="bluetooth.html">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html">Web tools and cable</a></li>
+<li><a href="updates.html">Firmware and app updates</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html">Troubleshooting</a></li>
+<li><a href="contribute.html">Contributing</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+</ul>
+    </nav>
+    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Apps</p>
+    <h1>Digital mode apps</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#aes-text">AES TEXT</a></li><li><a href="#aprs">APRS</a></li><li><a href="#cw-beacon">CW BEACON</a></li><li><a href="#mdc-id">MDC ID</a></li><li><a href="#morse">MORSE</a></li><li><a href="#rns-tnc">RNS TNC</a></li><li><a href="#sub-ghz">SUB-GHZ</a></li><li><a href="#text">TEXT</a></li></ul></nav>
+<p>From <a href="https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps" rel="noopener">UV-5R-Mini-Apps</a>. An app's keys are on the radio: hold the flashlight key with the app open.</p>
+<h2 id="aes-text">AES TEXT</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>2.8</td><td>1.0.24</td></tr></tbody></table></div>
+<figure><img src="img/apps/aestext.png" alt="AES TEXT screen"><figcaption>AES TEXT screen</figcaption></figure>
+<p>Encrypted text in servers and channels, with the AES hardware in the radio's processor. A password makes a server with ten channels; the radio follows every server it joined. Not tried on a radio.</p>
+<p><strong>Warning:</strong> Research mode only. Do not use it without a dummy load.</p>
+<h2 id="aprs">APRS</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.7</td><td>1.0.22</td></tr></tbody></table></div>
+<figure><img src="img/apps/aprs.png" alt="APRS screen"><figcaption>APRS screen</figcaption></figure>
+<p>Sends your position, lists the stations it hears, and sends and reads messages. A paired phone can also send position updates over Bluetooth LE ($GPS,lat,lon or NMEA $GPRMC/$GPGGA) while the app is open or in MODULATION=APRS; the static position stays the default. Or set MODULATION to APRS: the main screen shows each station heard, takes messages and sends your beacon.</p>
+<p><strong>Warning:</strong> Experimental. BLE GPS updates need a phone paired with the radio.</p>
+<h2 id="cw-beacon">CW BEACON</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.3</td><td>not built for a release yet</td></tr></tbody></table></div>
+<figure><img src="img/apps/cwbeacon.png" alt="CW BEACON screen"><figcaption>CW BEACON screen</figcaption></figure>
+<p>Sends a line of Morse on the selected side, once or every 1 to 30 minutes.</p>
+<h2 id="mdc-id">MDC ID</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>not built for a release yet</td></tr></tbody></table></div>
+<figure><img src="img/apps/mdcid.png" alt="MDC ID screen"><figcaption>MDC ID screen</figcaption></figure>
+<p>Shows the MDC1200 number a radio sends with PTT. Known from the RT-880 and UV-K5 firmwares. Receive only.</p>
+<h2 id="morse">MORSE</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.17</td><td>1.0.22</td></tr></tbody></table></div>
+<figure><img src="img/apps/morseapp.png" alt="MORSE screen"><figcaption>MORSE screen</figcaption></figure>
+<p>Opens in QSK. A paddle or side PTT can transmit. Five lines show sent and received CW in different colours. Press 2 for local practice, 3 for receive only and 5 for controls.</p>
+<h2 id="rns-tnc">RNS TNC</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>0.5</td><td>1.0.22</td></tr></tbody></table></div>
+<figure><img src="img/apps/rns_tnc.png" alt="RNS TNC screen"><figcaption>RNS TNC screen</figcaption></figure>
+<p>A KISS modem for Reticulum: a PC or phone runs RNS (Sideband) and this app moves its packets over Bell 202 AFSK (1200/2200) on the current channel. Use the programming cable or the app's Bluetooth LE serial link (key 4). The 1200/2200 receive uses the app's own 2x-sampling decoder with FX.25 repair. See host/ for the RNS interface module and BLE bridge.</p>
+<p><strong>Warning:</strong> Experimental. Tested on NRFB 1.0.26; RX 1200/2200 uses 2x sampling + FX.25; no firmware change.</p>
+<h2 id="sub-ghz">SUB-GHZ</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><img src="img/apps/subghz.png" alt="SUB-GHZ screen"><figcaption>SUB-GHZ screen</figcaption></figure>
+<p>Listens for 315 and 433 MHz remotes and reads their codes. Receive only.</p>
+<p><strong>Warning:</strong> Experimental.</p>
+<h2 id="text">TEXT</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.9</td><td>1.0.24</td></tr></tbody></table></div>
+<figure><img src="img/apps/text.png" alt="TEXT screen"><figcaption>TEXT screen</figcaption></figure>
+<p>Text messages to other radios with this app, to UV-5R Minis with jakegarrett13-afk's mod, or to a UV-K5 with the UV_K5_playground messenger. Not tried on a radio yet.</p>
+<p><strong>Warning:</strong> Experimental.</p>
+<nav class="pager"><a class="prev" href="apps-tools.html"><span>Previous</span>Utility apps</a><a class="next" href="apps-games.html"><span>Next</span>Games</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
+     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
+  <p>No build is known to be safe to flash. Read <a href="../../../flash.html">the flasher page</a> and back up your radio first.</p>
+</footer>
+<script src="wiki.js"></script>
+</body>
+</html>

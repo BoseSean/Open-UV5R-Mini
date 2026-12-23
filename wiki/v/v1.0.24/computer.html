@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web tools and cable | Open UV-5R Mini wiki</title>
+<meta name="description" content="The web page: building and flashing, installing apps, settings and the remote control.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
+  <select id="ver" aria-label="Version of the wiki"><option value="../../computer.html">main</option><option value="../v1.0.26/computer.html">v1.0.26</option><option value="../v1.0.25/computer.html">v1.0.25</option><option value="computer.html" selected>v1.0.24</option><option value="../v1.0.23/computer.html">v1.0.23</option><option value="../v1.0.22/computer.html">v1.0.22</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../../../index.html">About</a>
+    <a href="../../../flash.html">Build and flash</a>
+    <a href="../../../remote.html#apps">Apps</a>
+    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="screen.html">Main screen</a></li>
+<li><a href="keys.html">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html">Menu reference</a></li>
+<li><a href="hidden.html">Hidden menu</a></li>
+<li><a href="features.html">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html">Utility apps</a></li>
+<li><a href="apps-digital.html">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
+<li><a href="bluetooth.html">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html" class="on">Web tools and cable</a></li>
+<li><a href="updates.html">Firmware and app updates</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+<li><a href="app-api.html">App API reference</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html">Troubleshooting</a></li>
+<li><a href="contribute.html">Contributing</a></li>
+</ul>
+    </nav>
+    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Computer and cable</p>
+    <h1>Web tools and cable</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#flashing">Flashing</a></li><li><a href="#the-apps-page">The Apps page</a></li><li><a href="#the-cps-channels-and-zones">The CPS: channels and zones</a></li><li><a href="#chirp">CHIRP</a></li><li><a href="#remote-control">Remote control</a></li><li><a href="#settings-from-the-page">Settings from the page</a></li><li><a href="#debug-builds">Debug builds</a></li></ul></nav>
+<p>Most things that do not fit on a 128 by 128 screen happen in a browser. The page at <a href="../../../index.html">the project site</a> is the same source as the radio, built to run in the browser.</p>
+<div class="tw"><table><thead><tr><th>Tab</th><th>What it is for</th></tr></thead><tbody><tr><td>Build and flash</td><td>Pick the version, the apps and the features, build the firmware, and flash it over the K1 cable</td></tr><tr><td>Apps</td><td>See what the radio has, install, update and delete apps, with or without a radio connected</td></tr><tr><td>Make</td><td>Write an app in C, build it in the browser, put it in the radio</td></tr><tr><td>Tools</td><td>The radio's settings and its power-on picture, by cable or Bluetooth</td></tr><tr><td>Remote</td><td>The radio's screen on the computer, and its keys</td></tr></tbody></table></div>
+<h2 id="flashing">Flashing</h2>
+<p><a href="install.html">Installing the firmware</a> has the steps. The page keeps the rules of the Python tools: the stock file must be the kind of the radio you picked, the app must carry a working cable update mode, and nothing outside the app area and the loader slot may be written.</p>
+<h2 id="the-apps-page">The Apps page</h2>
+<p>Connect the radio over the cable, or over Bluetooth with BT SERIAL, and the page says which apps the radio has and which of them have a newer version. Apps install without flashing: see <a href="updates.html">Updates</a>.</p>
+<h2 id="the-cps-channels-and-zones">The CPS: channels and zones</h2>
+<p>The Tools tab has a codeplug programmer for channels, zones, settings, DTMF and the VFOs. Read takes them from the radio, by cable or Bluetooth. Write sends back only what differs, shows it first and reads it back. The radio's calibration is never written. It reads and writes CHIRP's CSV and a backup file of its own.</p>
+<h2 id="chirp">CHIRP</h2>
+<p>CHIRP's own UV-5R Mini driver works against our firmware, over the cable at 115200 baud from any screen, or over Bluetooth with BT CPS. Channels, names and tones are the stock layout, so a codeplug made for the stock firmware works.</p>
+<h2 id="remote-control">Remote control</h2>
+<p>The Remote tab shows the radio's screen and presses its keys from a computer or a phone, over the cable or Bluetooth. From a program, the radio answers text commands on the cable while it runs:</p>
+<pre><code>python tools/radiomon.py serve --port COM7
+python tools/radiomon.py send &quot;state&quot;
+python tools/radiomon.py send &quot;screen&quot;
+python tools/radiomon.py send &quot;key MENU&quot;</code></pre>
+<p><code>tools/radio_mcp.py</code> offers the same as MCP tools, for an AI agent. The monitor owns the serial port, so stop it before CHIRP or the flasher uses that port.</p>
+<p>Two more tools help when the radio is somewhere else:</p>
+<div class="tw"><table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td><code>tools/ble_serial.py</code></td><td>The Bluetooth serial link as a TCP port, for CHIRP and for the page</td></tr><tr><td><code>tools/cable_bridge.py</code></td><td>The cable on another computer, over the network</td></tr></tbody></table></div>
+<h2 id="settings-from-the-page">Settings from the page</h2>
+<p>The Tools tab changes the menu settings and the power-on picture without touching the keypad. It writes the same bytes the radio's own menu writes, so a setting changed there shows up in the menu at once.</p>
+<h2 id="debug-builds">Debug builds</h2>
+<p>Builds with <code>ENABLE_DEBUGGING=1</code> add memory and register writes to the monitor, the FM radio's trace lines, and the crash readout on the cable. Normal builds keep the remote control to reads, key presses, settings and the picture.</p>
+<nav class="pager"><a class="prev" href="bluetooth.html"><span>Previous</span>Bluetooth</a><a class="next" href="updates.html"><span>Next</span>Firmware and app updates</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
+     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
+  <p>No build is known to be safe to flash. Read <a href="../../../flash.html">the flasher page</a> and back up your radio first.</p>
+</footer>
+<script src="wiki.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluetooth | Open UV-5R Mini wiki</title>
+<meta name="description" content="Bluetooth on the UV-5R Mini: the menu, pairing, and the serial link.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
+  <select id="ver" aria-label="Version of the wiki"><option value="../../bluetooth.html">main</option><option value="../v1.0.26/bluetooth.html">v1.0.26</option><option value="bluetooth.html" selected>v1.0.25</option><option value="../v1.0.24/bluetooth.html">v1.0.24</option><option value="../v1.0.23/bluetooth.html">v1.0.23</option><option value="../v1.0.22/bluetooth.html">v1.0.22</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../../../index.html">About</a>
+    <a href="../../../flash.html">Build and flash</a>
+    <a href="../../../remote.html#apps">Apps</a>
+    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="screen.html">Main screen</a></li>
+<li><a href="keys.html">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html">Menu reference</a></li>
+<li><a href="hidden.html">Hidden menu</a></li>
+<li><a href="features.html">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html">Utility apps</a></li>
+<li><a href="apps-digital.html">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
+<li><a href="bluetooth.html" class="on">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html">Web tools and cable</a></li>
+<li><a href="updates.html">Firmware and app updates</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+<li><a href="app-api.html">App API reference</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html">Troubleshooting</a></li>
+<li><a href="contribute.html">Contributing</a></li>
+</ul>
+    </nav>
+    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Apps</p>
+    <h1>Bluetooth</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-bluetooth-section">The BLUETOOTH section</a></li><li><a href="#pairing">Pairing</a></li><li><a href="#while-transmitting">While transmitting</a></li><li><a href="#what-bluetooth-is-for">What Bluetooth is for</a></li></ul></nav>
+<p>The radio's processor is a Bluetooth chip. Our firmware uses its own controller library for Bluetooth LE, run from the main loop, so Bluetooth costs power only while an app uses it.</p>
+<figure><img src="img/menu.png" alt="The Bluetooth section of the menu"><figcaption>The Bluetooth section of the menu</figcaption></figure>
+<h2 id="the-bluetooth-section">The BLUETOOTH section</h2>
+<div class="tw"><table><thead><tr><th>Item</th><th>What it does</th></tr></thead><tbody><tr><td>BLUETOOTH</td><td>ON keeps a link for paired phones and PCs, and brings it up at every start</td></tr><tr><td>BLE SCAN</td><td>Devices around you, strongest first. <code>MENU</code> shows details, <code>1</code> switches active and passive, <code>0</code> clears</td></tr><tr><td>BT BEACON</td><td>Makes the radio a beacon: its name, an iBeacon or a web address. <code>MENU</code> turns it on and off, <code>UP</code> and <code>DOWN</code> set the interval</td></tr><tr><td>BT SERIAL</td><td>A terminal on the Bluetooth serial link. <code>MENU</code> types a line</td></tr><tr><td>BT CPS</td><td>Programming without the cable, from the web page's CPS or from CHIRP</td></tr><tr><td>BT INFO</td><td>The radio's Bluetooth address and what the chip can do</td></tr><tr><td>FIND HUB</td><td>A tracker signal Android phones nearby report. Off by default and experimental</td></tr></tbody></table></div>
+<p>Each of these apps is on <a href="apps-bluetooth.html">Bluetooth apps</a>.</p>
+<h2 id="pairing">Pairing</h2>
+<p>Switching BLUETOOTH on in the menu lets a phone or PC pair for two minutes. <code>5</code> in BT SERIAL or BT CPS also puts the radio in pairing mode, for 60 seconds. On the phone or PC, pick the radio from the list and type the six digits the radio shows. Once a phone or PC has paired, the BLUETOOTH setting keeps the link, and an unpaired device is refused.</p>
+<p>The radio has a name of its own, set in MENU then SYSTEM then RADIO NAME, and each radio has its own Bluetooth address.</p>
+<h2 id="while-transmitting">While transmitting</h2>
+<p>With no phone or PC connected, the radio stops announcing itself while it transmits, because the bursts could be heard in the transmitted audio. With a phone connected the link stays up, and some ticking can remain.</p>
+<h2 id="what-bluetooth-is-for">What Bluetooth is for</h2>
+<div class="tw"><table><thead><tr><th>Use</th><th>What you need</th></tr></thead><tbody><tr><td>Programming from the web page, without the cable</td><td>BLUETOOTH on, or BT CPS, then the Tools tab</td></tr><tr><td>Programming with CHIRP, without the cable</td><td>BT CPS on the radio and <code>tools/ble_serial.py</code> on the PC</td></tr><tr><td>The remote control and screen mirror</td><td>BT SERIAL, then the web page's Remote tab</td></tr><tr><td>Installing and updating apps</td><td>BT SERIAL, then the Apps page</td></tr><tr><td>BITCHAT</td><td>The app, and Bluetooth on</td></tr></tbody></table></div>
+<p>CHIRP over Bluetooth has been tested on a PC and in the emulator. The remote control, app installs and reconnecting have been used on a radio with a PC; a phone has not been tried.</p>
+<blockquote class="note"><p>Note: Bluetooth is off in the radio's menu until you turn it on, and an app that uses it turns it on while it runs. Paired-only is the default, so a new phone or PC has to pair first.</p></blockquote>
+<nav class="pager"><a class="prev" href="apps-bluetooth.html"><span>Previous</span>Bluetooth apps</a><a class="next" href="computer.html"><span>Next</span>Web tools and cable</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
+     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
+  <p>No build is known to be safe to flash. Read <a href="../../../flash.html">the flasher page</a> and back up your radio first.</p>
+</footer>
+<script src="wiki.js"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key bindings | Open UV-5R Mini wiki</title>
+<meta name="description" content="Every key of the UV-5R Mini, what it does, what it does when held, and how to type on the keypad.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
+  <select id="ver" aria-label="Version of the wiki"><option value="../../keys.html">main</option><option value="../v1.0.26/keys.html">v1.0.26</option><option value="keys.html" selected>v1.0.25</option><option value="../v1.0.24/keys.html">v1.0.24</option><option value="../v1.0.23/keys.html">v1.0.23</option><option value="../v1.0.22/keys.html">v1.0.22</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../../../index.html">About</a>
+    <a href="../../../flash.html">Build and flash</a>
+    <a href="../../../remote.html#apps">Apps</a>
+    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="screen.html">Main screen</a></li>
+<li><a href="keys.html" class="on">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html">Menu reference</a></li>
+<li><a href="hidden.html">Hidden menu</a></li>
+<li><a href="features.html">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html">Utility apps</a></li>
+<li><a href="apps-digital.html">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
+<li><a href="bluetooth.html">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html">Web tools and cable</a></li>
+<li><a href="updates.html">Firmware and app updates</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+<li><a href="app-api.html">App API reference</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html">Troubleshooting</a></li>
+<li><a href="contribute.html">Contributing</a></li>
+</ul>
+    </nav>
+    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Getting started</p>
+    <h1>Key bindings</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-keypad">The keypad</a></li><li><a href="#frequency-entry">Frequency entry</a></li><li><a href="#the-f-key">The F key</a></li><li><a href="#held-keys">Held keys</a></li><li><a href="#what-the-keys-do-while-scanning">What the keys do while scanning</a></li><li><a href="#the-key-help-page">The key help page</a></li><li><a href="#monitor-and-the-1750-hz-tone">Monitor and the 1750 Hz tone</a></li><li><a href="#key-lock">Key lock</a></li><li><a href="#typing-text">Typing text</a></li><li><a href="#at-power-on">At power-on</a></li><li><a href="#the-button-map">The button map</a></li></ul></nav>
+<p>Every key was checked on a radio when the firmware started, with KEY TEST then each key pressed. The codes are in <code>src/driver/keyboard.h</code> and the actions in <code>src/app/keys.h</code>.</p>
+<h2 id="the-keypad">The keypad</h2>
+<div class="tw"><table><thead><tr><th>Key</th><th>Pressed</th><th>Held (about half a second)</th></tr></thead><tbody><tr><td><code>MENU</code></td><td>open the menu; in the menu, edit and confirm; in frequency entry, accept</td><td>the action set in BUTTON MAP</td></tr><tr><td><code>UP</code> and <code>DOWN</code></td><td>step up and down; move in the menu</td><td>the action set in BUTTON MAP</td></tr><tr><td><code>EXIT</code></td><td>cancel an entry; leave the menu</td><td></td></tr><tr><td><code>*</code></td><td>wide and narrow</td><td>key lock</td></tr><tr><td><code>#</code></td><td>the F key: a tap turns it on and off</td><td>scan</td></tr><tr><td><code>A/B</code></td><td>side A or B</td><td>the action set in BUTTON MAP</td></tr><tr><td><code>V/M</code></td><td>VFO or channel mode</td><td>the action set in BUTTON MAP</td></tr><tr><td>Flashlight</td><td>lamp off, on, strobe</td><td>the key help page for where you are</td></tr><tr><td><code>0</code> to <code>9</code></td><td>frequency entry, or letters in a text field</td><td>the shortcuts below, or a character</td></tr><tr><td>PTT-A and PTT-B</td><td>transmit on A and on B</td><td></td></tr></tbody></table></div>
+<h2 id="frequency-entry">Frequency entry</h2>
+<p>Type six digits, MHz then kHz. <code>145520</code> is 145.520 MHz. <code>*</code> works as the point after one to four digits of MHz, so <code>1296*5</code> and <code>MENU</code> is 1296.500 MHz. <code>UP</code> and <code>DOWN</code> step by the step size, and MENU accepts.</p>
+<p>The receiver tunes 18 to 660 MHz and 840 to 1300 MHz, which is what the radio chip covers. UP and DOWN step over the gap. Above 660 MHz the 400 to 520 MHz front end is all there is, so only strong signals are heard, and the radio never transmits there. Frequencies from 1000 MHz cannot be saved: the channel and VFO records hold eight digits.</p>
+<h2 id="the-f-key">The F key</h2>
+<p><code>#</code> is the function key, as on the UV-K5's open firmware. A tap turns it on, shown as a yellow <code>F</code> at the left of the top bar, and the next key does its second job. F goes off after that key on every screen. In an app, F then <code>UP</code> or <code>DOWN</code> stands for the app's <code>#</code> and <code>*</code>.</p>
+<h2 id="held-keys">Held keys</h2>
+<p>These work on the main screen. A key with a held job acts when it is let go.</p>
+<div class="tw"><table><thead><tr><th>Hold</th><th>What happens</th></tr></thead><tbody><tr><td><code>1</code></td><td>next step size</td></tr><tr><td><code>2</code></td><td>switch side A and B</td></tr><tr><td><code>3</code></td><td>VFO and channel mode</td></tr><tr><td><code>4</code></td><td>signal meter</td></tr><tr><td><code>5</code></td><td>spectrum</td></tr><tr><td><code>6</code></td><td>transmit power</td></tr><tr><td><code>7</code></td><td>VOX on and off (F then <code>7</code> only)</td></tr><tr><td><code>8</code></td><td>watch mode: single VFO, single watch, dual watch</td></tr><tr><td><code>9</code></td><td>monitor</td></tr><tr><td><code>0</code></td><td>FM radio</td></tr><tr><td><code>*</code></td><td>key lock</td></tr><tr><td><code>#</code></td><td>scan</td></tr></tbody></table></div>
+<p>F then <code>UP</code> or <code>DOWN</code> changes the squelch of the selected side. F then <code>A/B</code> swaps the receive and transmit frequencies and tones, and again puts them back. F then <code>V/M</code> puts the channel into the VFO to tune it. F then <code>4</code> opens FREQ COPY when that app is installed. F then <code>*</code> starts the tone scan.</p>
+<h2 id="what-the-keys-do-while-scanning">What the keys do while scanning</h2>
+<p>Scanning stops on a signal. <code>0</code> skips that channel or frequency until the radio is switched off, and <code>1</code> takes all the skips back. <code>EXIT</code> stops the scan and goes back where it started. Any other key stops it on what it found. <code>UP</code> and <code>DOWN</code> turn the scan round.</p>
+<h2 id="the-key-help-page">The key help page</h2>
+<p>Hold the flashlight key for about half a second and the screen shows a table of the keys and what they do where you are. <code>UP</code> and <code>DOWN</code> scroll it and <code>EXIT</code> goes back. It works on the main screen, in the menu and ABOUT, in any app, and while the keys are locked.</p>
+<div class="tw"><table><thead><tr><th>Where you were</th><th>What the page lists</th></tr></thead><tbody><tr><td>Main screen</td><td>the shortcuts: the held digits, <code>F</code> and a key, <code>*</code> and <code>#</code>, and the scan keys</td></tr><tr><td>Menu and ABOUT</td><td><code>UP</code> and <code>DOWN</code>, item numbers, <code>MENU</code>, <code>EXIT</code>, <code>EXIT</code> held, <code>#</code> and the flashlight key itself</td></tr><tr><td>An app</td><td>the app's own lines, up to 21 characters a line, then <code># TAP F ON/OFF</code> and <code>LAMP LIGHT</code></td></tr></tbody></table></div>
+<p>The app's lines come with the app, so the ones built into the radio and the ones installed from the Apps page each say what their keys are (<a href="apps.html">Apps</a> repeats them for reading away from the radio). An app that supplies no lines shows only its name. A press of the flashlight key still works as the light.</p>
+<h2 id="monitor-and-the-1750-hz-tone">Monitor and the 1750 Hz tone</h2>
+<p><code>=</code> is the side key. Its press, double press and hold actions are set in MENU then SYSTEM then BUTTON MAP. The hold action is MONITOR by default: the squelch stays open while <code>=</code> is held, and on a key with MONITOR set to a press it stays open until pressed again. While transmitting, <code>=</code> held sends the 1750 Hz tone burst.</p>
+<h2 id="key-lock">Key lock</h2>
+<p>Hold <code>*</code> for a second, and again to unlock. MENU then SYSTEM then LOCK PTT makes the lock hold PTT as well. AUTO LOCK does it by itself after a while.</p>
+<h2 id="typing-text">Typing text</h2>
+<p>Every text field types the same way, as on an old phone: a channel name, the radio's name, an APRS call sign, a Bluetooth serial line. The typing service is <code>src/ui/textentry.c</code>.</p>
+<div class="tw"><table><thead><tr><th>Key</th><th>In a text field</th></tr></thead><tbody><tr><td><code>2</code> to <code>9</code></td><td>letters, as on a phone: <code>2</code> is A B C 2, <code>7</code> is P Q R S 7. Press again within a second for the next one</td></tr><tr><td><code>0</code></td><td>space, then 0</td></tr><tr><td><code>1</code></td><td>marks: <code>. - / , ? ! ' + # * ( )</code></td></tr><tr><td><code>#</code></td><td>letters and numbers switch. A field starts in letters (<code>ABC</code> shows)</td></tr><tr><td><code>*</code></td><td>delete the last character</td></tr><tr><td><code>UP</code> and <code>DOWN</code></td><td>change the last character through what the field allows</td></tr><tr><td><code>MENU</code></td><td>done: save or send</td></tr><tr><td><code>EXIT</code></td><td>cancel</td></tr></tbody></table></div>
+<p>A field offers only what it can hold. A call sign takes capitals, digits and <code>-</code>; a channel name also takes a space and <code>. / + # * ( )</code>. While typing, <code>#</code> is the field's own F key, not the radio's.</p>
+<figure><img src="img/menu_name.png" alt="Typing a channel name on the keypad"><figcaption>Typing a channel name on the keypad</figcaption></figure>
+<h2 id="at-power-on">At power-on</h2>
+<div class="tw"><table><thead><tr><th>Keys held</th><th>What happens</th></tr></thead><tbody><tr><td><code>=</code></td><td>the menu opens at the hidden items: REGION, TX LOCK and PC INSTALL (<a href="hidden.html">The hidden menu</a>)</td></tr><tr><td>PTT-A + <code>=</code></td><td>the cable update mode, for flashing</td></tr><tr><td><code>A/B</code>, <code>V/M</code> or the flashlight key</td><td>KEY TEST, in builds with <code>ENABLE_KEYTEST=1</code></td></tr></tbody></table></div>
+<h2 id="the-button-map">The button map</h2>
+<p>MENU then SYSTEM then BUTTON MAP sets what six key gestures do on the main screen: <code>=</code> pressed, <code>=</code> pressed twice, <code>=</code> held, the flashlight key pressed, and <code>A/B</code>, <code>V/M</code> and <code>MENU</code> held. The choices are the actions (MONITOR, SCAN, A/B, VFO/MR, W/N, POWER, LAMP, WATCH MODE, KEY LOCK, SQUELCH +, SQUELCH -, REVERSE, CH TO VFO) and every app in the radio. A key held with nothing set works as a press. An app that was deleted shows as NO SUCH APP.</p>
+<nav class="pager"><a class="prev" href="screen.html"><span>Previous</span>Main screen</a><a class="next" href="memory-map.html"><span>Next</span>Flash memory map</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
+     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
+  <p>No build is known to be safe to flash. Read <a href="../../../flash.html">the flasher page</a> and back up your radio first.</p>
+</footer>
+<script src="wiki.js"></script>
+</body>
+</html>

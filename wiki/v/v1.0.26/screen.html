@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Main screen | Open UV-5R Mini wiki</title>
+<meta name="description" content="What each part of the radio&#x27;s main screen shows.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
+  <select id="ver" aria-label="Version of the wiki"><option value="../../screen.html">main</option><option value="screen.html" selected>v1.0.26</option><option value="../v1.0.25/screen.html">v1.0.25</option><option value="../v1.0.24/screen.html">v1.0.24</option><option value="../v1.0.23/screen.html">v1.0.23</option><option value="../v1.0.22/screen.html">v1.0.22</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../../../index.html">About</a>
+    <a href="../../../flash.html">Build and flash</a>
+    <a href="../../../remote.html#apps">Apps</a>
+    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="screen.html" class="on">Main screen</a></li>
+<li><a href="keys.html">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html">Menu reference</a></li>
+<li><a href="hidden.html">Hidden menu</a></li>
+<li><a href="features.html">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html">Utility apps</a></li>
+<li><a href="apps-digital.html">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
+<li><a href="bluetooth.html">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html">Web tools and cable</a></li>
+<li><a href="updates.html">Firmware and app updates</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+<li><a href="app-api.html">App API reference</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html">Troubleshooting</a></li>
+<li><a href="contribute.html">Contributing</a></li>
+</ul>
+    </nav>
+    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Getting started</p>
+    <h1>Main screen</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#one-side">One side</a></li><li><a href="#the-leds">The LEDs</a></li><li><a href="#the-status-bar">The status bar</a></li><li><a href="#the-bottom-line">The bottom line</a></li><li><a href="#broadcast-fm-in-the-vfo">Broadcast FM in the VFO</a></li><li><a href="#the-menu-screens">The menu screens</a></li></ul></nav>
+<p>The radio always shows both sides at once, A and B, each with its own VFO or channel. Everything you need while listening is on this one screen.</p>
+<figure><img src="img/main_idle.png" alt="The main screen in VFO mode, with A on 146.520 MHz"><figcaption>The main screen in VFO mode, with A on 146.520 MHz</figcaption></figure>
+<h2 id="one-side">One side</h2>
+<p>Each side is drawn as a block. From the top:</p>
+<div class="tw"><table><thead><tr><th>Part</th><th>What it shows</th></tr></thead><tbody><tr><td>Badge</td><td><code>A</code> or <code>B</code>, and which one is selected</td></tr><tr><td>Channel label</td><td>the channel name if the channel has one, or the frequency</td></tr><tr><td>Frequency</td><td>the receive frequency, small under the name</td></tr><tr><td>Receive and transmit icon</td><td><code>RX</code> and <code>TX</code> while either is happening</td></tr><tr><td>S-meter</td><td>the signal strength as bars</td></tr><tr><td>Tags</td><td><code>FM</code> or <code>AM</code>, <code>W</code> or <code>N</code> or <code>WFM</code>, the power bars, the repeater shift, and <code>CTC</code> or <code>DCS</code> when a tone is set</td></tr></tbody></table></div>
+<p>A channel name too long for one line goes on two.</p>
+<figure><img src="img/main_names_rx.png" alt="A long channel name on B"><figcaption>A long channel name on B</figcaption></figure>
+<h2 id="the-leds">The LEDs</h2>
+<p>The green LED is on while a signal is open and the red one while the radio transmits. A sleeping radio flashes the red LED every 5 s. With AWAKE LED on, an awake radio flashes the green one every 5 s.</p>
+<h2 id="the-status-bar">The status bar</h2>
+<p>The bar across the top holds the state of the radio: volume, squelch, dual watch, scan, the lamp, a warning triangle when the external flash does not answer, and the battery. The battery can be an icon, a percentage or volts; MENU then SYSTEM then BATTERY picks which. A running TIMER shows in the battery's place, three seconds of battery, five seconds of timer.</p>
+<p>The Bluetooth sign appears there while a Bluetooth link is up, and a yellow <code>F</code> marks the F key as switched on. A padlock marks the key lock, also in an app's top bar.</p>
+<h2 id="the-bottom-line">The bottom line</h2>
+<p>The bottom line is where the radio talks to you. It shows the RX and TX timers (<code>TX 0:42</code>, <code>RX 0:05</code>), DTMF digits heard above the key help, Morse read live during receive (<code>CW CQ CQ</code>), and the reason when PTT is refused (<code>NO TX: NOT HAM BAND</code>, <code>RX ONLY CHANNEL</code>, <code>TX TIME OUT</code> and so on).</p>
+<p>While you transmit, a level bar for the microphone sits to the right of the TX timer. It follows MIC GAIN. MIC METER in the TRANSMIT section turns it off.</p>
+<p>A side with nothing on it shows how long ago it was last heard: <code>42S</code> in green, then minutes and hours. The radio keeps the last 48 channels and frequencies heard until it is switched off, and the HEARD app lists them.</p>
+<h2 id="broadcast-fm-in-the-vfo">Broadcast FM in the VFO</h2>
+<p>Tune a VFO into 87.5 to 108 MHz and the radio plays the station through its own FM receiver, with no app to open. The side shows <code>WFM</code>, the FM level and the RDS station name once it is heard. Tune out of the range and the receiver is back on the radio chip. Transmit is refused there.</p>
+<figure><img src="img/main_wfm.png" alt="Broadcast FM playing on A"><figcaption>Broadcast FM playing on A</figcaption></figure>
+<h2 id="the-menu-screens">The menu screens</h2>
+<p>MENU opens a list of sections, with ABOUT at the bottom. A section holds its items with the current value on the right and the item's number in the corner, <code>NN/MM</code>. Numbers run on from one section to the next, so a number typed on any page goes straight to its item.</p>
+<figure><img src="img/menu.png" alt="The menu's sections"><figcaption>The menu's sections</figcaption></figure>
+<figure><img src="img/menu_channel.png" alt="A section, numbered on from the previous one"><figcaption>A section, numbered on from the previous one</figcaption></figure>
+<blockquote class="note"><p>Note: the pictures on this page are drawn by the firmware's own screen code, on a PC, with <code>python tests/ui_preview.py</code>. They are what the radio draws, minus the glare.</p></blockquote>
+<nav class="pager"><a class="prev" href="install.html"><span>Previous</span>Installation</a><a class="next" href="keys.html"><span>Next</span>Key bindings</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
+     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
+  <p>No build is known to be safe to flash. Read <a href="../../../flash.html">the flasher page</a> and back up your radio first.</p>
+</footer>
+<script src="wiki.js"></script>
+</body>
+</html>

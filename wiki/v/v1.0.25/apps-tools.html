@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utility apps | Open UV-5R Mini wiki</title>
+<meta name="description" content="The measurement and lookup apps: spectrum, waterfall, signal meter, channels, frequency list and the rest.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
+  <select id="ver" aria-label="Version of the wiki"><option value="../../apps-tools.html">main</option><option value="../v1.0.26/apps-tools.html">v1.0.26</option><option value="apps-tools.html" selected>v1.0.25</option><option value="../v1.0.24/apps-tools.html">v1.0.24</option><option value="../v1.0.23/apps-tools.html">v1.0.23</option><option value="../v1.0.22/apps-tools.html">v1.0.22</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../../../index.html">About</a>
+    <a href="../../../flash.html">Build and flash</a>
+    <a href="../../../remote.html#apps">Apps</a>
+    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="screen.html">Main screen</a></li>
+<li><a href="keys.html">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html">Menu reference</a></li>
+<li><a href="hidden.html">Hidden menu</a></li>
+<li><a href="features.html">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html" class="on">Utility apps</a></li>
+<li><a href="apps-digital.html">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
+<li><a href="bluetooth.html">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html">Web tools and cable</a></li>
+<li><a href="updates.html">Firmware and app updates</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+<li><a href="app-api.html">App API reference</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html">Troubleshooting</a></li>
+<li><a href="contribute.html">Contributing</a></li>
+</ul>
+    </nav>
+    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Apps</p>
+    <h1>Utility apps</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#antenna">ANTENNA</a></li><li><a href="#beep-reply">BEEP REPLY</a></li><li><a href="#calc">CALC</a></li><li><a href="#channels">CHANNELS</a></li><li><a href="#enh-spectrum">ENH SPECTRUM</a></li><li><a href="#flashmap">FLASHMAP</a></li><li><a href="#freq-copy">FREQ COPY</a></li><li><a href="#freq-list">FREQ LIST</a></li><li><a href="#ham-ref">HAM REF</a></li><li><a href="#level">LEVEL</a></li><li><a href="#lockee">LOCKEE</a></li><li><a href="#matrix-dsp">MATRIX DSP</a></li><li><a href="#metronome">METRONOME</a></li><li><a href="#ok-freqs">OK FREQS</a></li><li><a href="#radio-id">RADIO ID</a></li><li><a href="#rickroll">RICKROLL</a></li><li><a href="#signal-meter">SIGNAL METER</a></li><li><a href="#simple-home">SIMPLE HOME</a></li><li><a href="#spectrum">SPECTRUM</a></li><li><a href="#theme">THEME</a></li><li><a href="#timer">TIMER</a></li><li><a href="#tonecall">TONECALL</a></li><li><a href="#waterfall">WATERFALL</a></li><li><a href="#zones">ZONES</a></li></ul></nav>
+<p>From <a href="https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps" rel="noopener">UV-5R-Mini-Apps</a>. An app's keys are on the radio: hold the flashlight key with the app open.</p>
+<h2 id="antenna">ANTENNA</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>not built for a release yet</td></tr></tbody></table></div>
+<figure><img src="img/apps/antenna.png" alt="ANTENNA screen"><figcaption>ANTENNA screen</figcaption></figure>
+<p>How long an antenna for a frequency is, in wire, coax or free space.</p>
+<h2 id="beep-reply">BEEP REPLY</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.7</td><td>1.0.12</td></tr></tbody></table></div>
+<figure><img src="img/apps/beep_reply.png" alt="BEEP REPLY screen"><figcaption>BEEP REPLY screen</figcaption></figure>
+<p>Responds with a tone after a TX.</p>
+<p><strong>Warning:</strong> Experimental. Not tried on a radio. It transmits a tone on the current frequency after any signal it receives.</p>
+<h2 id="calc">CALC</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>not built for a release yet</td></tr></tbody></table></div>
+<figure><img src="img/apps/calc.png" alt="CALC screen"><figcaption>CALC screen</figcaption></figure>
+<p>A calculator with eight digits. As on the PortaPack and the Flipper.</p>
+<h2 id="channels">CHANNELS</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><img src="img/apps/chbook.png" alt="CHANNELS screen"><figcaption>CHANNELS screen</figcaption></figure>
+<p>Your channel list with names. Scroll, pick, talk.</p>
+<h2 id="enh-spectrum">ENH SPECTRUM</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>0.6</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><img src="img/apps/spectrum2.png" alt="ENH SPECTRUM screen"><figcaption>ENH SPECTRUM screen</figcaption></figure>
+<p>The UV-K5 spectrum: 16 to 128 columns, the squelch level yours, the peak kept and heard.</p>
+<h2 id="flashmap">FLASHMAP</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><img src="img/apps/flashmap.png" alt="FLASHMAP screen"><figcaption>FLASHMAP screen</figcaption></figure>
+<p>A read-only map of the radio's 2 MB external flash: every area with its address range, size and how much of it is blank, the apps on the shelf, and a hex or text dump of any of it.</p>
+<p><strong>Warning:</strong> Experimental, read only.</p>
+<h2 id="freq-copy">FREQ COPY</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><img src="img/apps/fcopy.png" alt="FREQ COPY screen"><figcaption>FREQ COPY screen</figcaption></figure>
+<p>Hold a transmitting radio nearby and it finds the frequency and tone, then saves both.</p>
+<h2 id="freq-list">FREQ LIST</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><img src="img/apps/freqlist.png" alt="FREQ LIST screen"><figcaption>FREQ LIST screen</figcaption></figure>
+<p>Calling frequencies, APRS, the ISS, marine, air and licence-free channels. Pick one and the VFO goes there.</p>
+<h2 id="ham-ref">HAM REF</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.2</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><img src="img/apps/hamref.png" alt="HAM REF screen"><figcaption>HAM REF screen</figcaption></figure>
+<p>Phonetic alphabet, Q codes, RST and Morse to look up.</p>
+<h2 id="level">LEVEL</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>not built for a release yet</td></tr></tbody></table></div>
+<figure><img src="img/apps/level.png" alt="LEVEL screen"><figcaption>LEVEL screen</figcaption></figure>
+<p>The signal's lowest, average and highest, and four readings kept to compare antennas or places. After Level on the PortaPack.</p>
+<h2 id="lockee">LOCKEE</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>1.0.26</td></tr></tbody></table></div>
+<figure><img src="img/apps/lockee.png" alt="LOCKEE screen"><figcaption>LOCKEE screen</figcaption></figure>
+<p>A radio locked to a range of channels, for children, a company or an event: UP/DOWN steps through the channels, PTT transmits, the knob sets the volume. No VFO, no A/B, no dual watch, no menu. The owner's PIN (MENU) opens the settings: the first and the last channel, a new PIN, ABOUT and the radio's menu. Set it as HOME APP so it opens at power-on.</p>
+<p><strong>Warning:</strong> Guards against fingers only: EXIT held at power-on starts the normal screen. Keep the PIN.</p>
+<h2 id="matrix-dsp">MATRIX DSP</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.0</td><td>not built for a release yet</td></tr></tbody></table></div>
+<figure><img src="img/apps/matrix.png" alt="MATRIX DSP screen"><figcaption>MATRIX DSP screen</figcaption></figure>
+<p>A full-screen Matrix-style digital rain animation with adjustable speed.</p>
+<h2 id="metronome">METRONOME</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>not built for a release yet</td></tr></tbody></table></div>
+<figure><img src="img/apps/metronome.png" alt="METRONOME screen"><figcaption>METRONOME screen</figcaption></figure>
+<p>30 to 240 beats a minute, with a stress on the first of each bar. As on the PortaPack and the Flipper.</p>
+<h2 id="ok-freqs">OK FREQS</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.7</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><img src="img/apps/okfreq.png" alt="OK FREQS screen"><figcaption>OK FREQS screen</figcaption></figure>
+<p>Czech frequencies in groups: amateur calling and simplex, the OK0 repeaters on 2 m and 70 cm, the shared channels of VO-R/16, PMR446, and air to listen to. The selected row is heard and PTT transmits there, a repeater with its shift and CTCSS tone; MENU puts it into the first empty memory or the VFO.</p>
+<p><strong>Warning:</strong> Tuning does not make transmitting legal. Amateur bands need a licence.</p>
+<h2 id="radio-id">RADIO ID</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.0</td><td>not built for a release yet</td></tr></tbody></table></div>
+<figure><img src="img/apps/radioid.png" alt="RADIO ID screen"><figcaption>RADIO ID screen</figcaption></figure>
+<p>Shows the 32-byte per-radio record the factory wrote at the end of the stock data area, for both radio kinds, read only. The stock firmware's hardware version is text inside the stock app, which Open replaces, so this record is what is left to compare radios by.</p>
+<p><strong>Warning:</strong> Read only.</p>
+<h2 id="rickroll">RICKROLL</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.4</td><td>1.0.25</td></tr></tbody></table></div>
+<figure><img src="img/apps/rickroll.png" alt="RICKROLL screen"><figcaption>RICKROLL screen</figcaption></figure>
+<p>The chorus of Never Gonna Give You Up as tones on the selected channel, with a second voice. MENU sends, UP/DOWN and # * set the tempo, 4/6 transpose. A part ends before the 60-second limit and the next one follows.</p>
+<h2 id="signal-meter">SIGNAL METER</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.3</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><img src="img/apps/meter.png" alt="SIGNAL METER screen"><figcaption>SIGNAL METER screen</figcaption></figure>
+<p>Level, S-units, peak and history for fox hunting, with a tick that speeds up.</p>
+<h2 id="simple-home">SIMPLE HOME</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.0</td><td>1.0.26</td></tr></tbody></table></div>
+<p>The channel name in large letters, with a short menu you choose. Can be the home screen (system 1.0.26).</p>
+<h2 id="spectrum">SPECTRUM</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.5</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><img src="img/apps/spectrum.png" alt="SPECTRUM screen"><figcaption>SPECTRUM screen</figcaption></figure>
+<p>The band around your frequency as bars, with the peak marked.</p>
+<h2 id="theme">THEME</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.3</td><td>1.0.25</td></tr></tbody></table></div>
+<figure><img src="img/apps/theme.png" alt="THEME screen"><figcaption>THEME screen</figcaption></figure>
+<p>Sets the colors of the radio's own screens, the font of the channel name, and the font the menus and settings are drawn in, from the fonts on the Tools page. The built-in apps and apps from the Apps page keep their own colors.</p>
+<p><strong>Warning:</strong> Hold EXIT while switching on to get the default colors back.</p>
+<h2 id="timer">TIMER</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.4</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><img src="img/apps/timer.png" alt="TIMER screen"><figcaption>TIMER screen</figcaption></figure>
+<p>Stopwatch and countdown. The countdown can repeat, handy for the ten-minute ID.</p>
+<h2 id="tonecall">TONECALL</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.1</td><td>not built for a release yet</td></tr></tbody></table></div>
+<figure><img src="img/apps/tonecall.png" alt="TONECALL screen"><figcaption>TONECALL screen</figcaption></figure>
+<p>Opens repeaters with a tone burst, 1000, 1450, 1750 or 2100 Hz. After the tone keys of RT-890 and UV-K5 firmwares.</p>
+<h2 id="waterfall">WATERFALL</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>1.4</td><td>1.0.18</td></tr></tbody></table></div>
+<figure><img src="img/apps/waterfall.png" alt="WATERFALL screen"><figcaption>WATERFALL screen</figcaption></figure>
+<p>The band over time as colours, so you can see what was sent a moment ago. Put the marker on it and tune there.</p>
+<h2 id="zones">ZONES</h2>
+<div class="tw"><table><thead><tr><th>Version</th><th>Minimum firmware</th></tr></thead><tbody><tr><td>2.1</td><td>not built for a release yet</td></tr></tbody></table></div>
+<figure><img src="img/apps/zones.png" alt="ZONES screen"><figcaption>ZONES screen</figcaption></figure>
+<p>Lists the zones on the selected side, and the channels in one of them. MENU puts that side in the zone.</p>
+<nav class="pager"><a class="prev" href="apps-listen.html"><span>Previous</span>Receiver apps</a><a class="next" href="apps-digital.html"><span>Next</span>Digital mode apps</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
+     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
+  <p>No build is known to be safe to flash. Read <a href="../../../flash.html">the flasher page</a> and back up your radio first.</p>
+</footer>
+<script src="wiki.js"></script>
+</body>
+</html>

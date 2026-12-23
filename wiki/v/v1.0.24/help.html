@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting | Open UV-5R Mini wiki</title>
+<meta name="description" content="If something goes wrong: crashes, a radio that will not start, recovery and the messages the radio shows.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
+  <select id="ver" aria-label="Version of the wiki"><option value="../../help.html">main</option><option value="../v1.0.26/help.html">v1.0.26</option><option value="../v1.0.25/help.html">v1.0.25</option><option value="help.html" selected>v1.0.24</option><option value="../v1.0.23/help.html">v1.0.23</option><option value="../v1.0.22/help.html">v1.0.22</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../../../index.html">About</a>
+    <a href="../../../flash.html">Build and flash</a>
+    <a href="../../../remote.html#apps">Apps</a>
+    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="screen.html">Main screen</a></li>
+<li><a href="keys.html">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html">Menu reference</a></li>
+<li><a href="hidden.html">Hidden menu</a></li>
+<li><a href="features.html">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html">Utility apps</a></li>
+<li><a href="apps-digital.html">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
+<li><a href="bluetooth.html">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html">Web tools and cable</a></li>
+<li><a href="updates.html">Firmware and app updates</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+<li><a href="app-api.html">App API reference</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html" class="on">Troubleshooting</a></li>
+<li><a href="contribute.html">Contributing</a></li>
+</ul>
+    </nav>
+    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Support</p>
+    <h1>Troubleshooting</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-radio-restarted-by-itself">The radio restarted by itself</a></li><li><a href="#the-radio-does-not-start-and-the-cable-cannot-reach-it">The radio does not start, and the cable cannot reach it</a></li><li><a href="#the-flash-stopped-part-way">The flash stopped part-way</a></li><li><a href="#the-page-refuses-the-radio-or-the-file">The page refuses the radio or the file</a></li><li><a href="#the-radio-says-it-will-not-transmit">The radio says it will not transmit</a></li><li><a href="#a-station-is-quiet-or-the-squelch-will-not-open">A station is quiet or the squelch will not open</a></li><li><a href="#a-warning-triangle-on-the-status-bar">A warning triangle on the status bar</a></li><li><a href="#the-battery-is-empty">The battery is empty</a></li><li><a href="#an-app-will-not-open">An app will not open</a></li><li><a href="#getting-back-to-stock">Getting back to stock</a></li></ul></nav>
+<p>The firmware is young, and the worst failures cost a case opening. Read this page before you flash, not after. The long version, with the recovery steps in order, is <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/TESTING.html" rel="noopener">TESTING.md</a>.</p>
+<h2 id="the-radio-restarted-by-itself">The radio restarted by itself</h2>
+<p>The watchdog restarts the radio when the app stops answering, and the screen says what crashed before it does. If the radio restarts twice early in a row, it makes a safe start: the next start leaves the apps alone so you can reach the menu and delete the one that caused it.</p>
+<p>If an app is the cause, hold <code>EXIT</code> on it in the APPS menu until <code>DELETE?</code> shows, then press <code>MENU</code>. A built-in app can be deleted the same way and comes back with a full cable update.</p>
+<h2 id="the-radio-does-not-start-and-the-cable-cannot-reach-it">The radio does not start, and the cable cannot reach it</h2>
+<p>The cable update mode is part of the app, so an app that crashes before its update check cannot be replaced over the cable. Two routes are left, both in TESTING.md:</p>
+<ul><li><strong>The processor's ROM USB mode from the keys.</strong> MENU then ABOUT, <code>*</code> restarts into it. It needs the three pads inside the radio: the K1 plug carries only one of the two data lines.</li><li><strong>Opening the case.</strong> The <code>G M P</code> pads reach the same ROM mode. In the repository, <code>tools/jl_usbkey</code> builds a small ESP32 key that sends what the ROM asks for. A full read, an erase, a test sector write and a full restore have all been done this way on one radio.</li></ul>
+<h2 id="the-flash-stopped-part-way">The flash stopped part-way</h2>
+<p>Switch the radio off, switch it on again with no keys held, and start the flash again. The loader carries on. Nothing is lost: the file is checked before it is written.</p>
+<h2 id="the-page-refuses-the-radio-or-the-file">The page refuses the radio or the file</h2>
+<p>The web builder refuses a stock file, a loader patch or a whole file made for the other kind of radio. That is the point: the two kinds keep their calibration and settings in different places. Check the kind with <code>8</code> at power-on, and pick that one.</p>
+<h2 id="the-radio-says-it-will-not-transmit">The radio says it will not transmit</h2>
+<p>The bottom line gives the reason. These are the ones that come from the band lock and the calibration:</p>
+<div class="tw"><table><thead><tr><th>Message</th><th>What it means</th></tr></thead><tbody><tr><td><code>NO TX: NOT HAM BAND</code></td><td>The frequency is outside the bands TX LOCK allows. A 145 MHz station on 145.900 is fine in the US; 155 MHz is not</td></tr><tr><td><code>RX ONLY CHANNEL</code></td><td>The channel is marked receive only</td></tr><tr><td><code>NO TX IN AM</code></td><td>Transmit is not allowed in AM</td></tr><tr><td><code>NO TX: NOT GMRS CH</code>, <code>NO TX: NOT PMR446</code>, <code>NO TX: NOT UHF CB</code></td><td>The region's service is on, and this is not one of its channels</td></tr><tr><td><code>NO TX PATH HERE</code></td><td>Airband and 200 to 300 MHz have no transmit path</td></tr><tr><td><code>NO TX: NO CALIB</code>, <code>NO TX: CALIB 0</code></td><td>The radio has no power calibration for this frequency</td></tr><tr><td><code>NO TX: BUSY</code></td><td>BUSY LOCK is on and the frequency is in use</td></tr><tr><td><code>TX TIME OUT</code></td><td>The transmit timeout cut in. Let go of PTT</td></tr><tr><td><code>TX OFF IN BUILD</code>, <code>TX LOCKED</code></td><td>Transmit is off in this build, or the keys are locked</td></tr></tbody></table></div>
+<p>Only transmit where you are licensed to. Transmit stays inside the amateur bands by default.</p>
+<h2 id="a-station-is-quiet-or-the-squelch-will-not-open">A station is quiet or the squelch will not open</h2>
+<p>Each side has its own squelch: MENU then SQUELCH changes the selected side's. The squelch thresholds come from your radio's own calibration, and the firmware falls back to a fixed curve when that table is unusable. Hold <code>=</code> to open the squelch and check the signal is there. On broadcast FM in the VFO the receiver is the processor's own, not the radio chip's.</p>
+<h2 id="a-warning-triangle-on-the-status-bar">A warning triangle on the status bar</h2>
+<p>The external flash did not answer, so the radio is in VFO mode and your channels are not there. The radio's channels, settings, power-on picture and installed apps all sit in that flash. A restart usually clears it; if it does not, do not flash over it, read <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/RE-NOTES.html" rel="noopener">RE-NOTES</a> and ask in an issue first.</p>
+<h2 id="the-battery-is-empty">The battery is empty</h2>
+<p>The radio says <code>EMPTY: KEY = 5 MIN</code> and beeps every five seconds. A key or PTT gives five minutes more, as often as you like. After 30 seconds without one it goes off. Back at 6.4 V for ten seconds on the charger, it starts again.</p>
+<h2 id="an-app-will-not-open">An app will not open</h2>
+<p>An app that was deleted, or that does not fit this system version, shows as NO SUCH APP in BUTTON MAP, or is missing from the menu. Install it again from the Apps page; the page knows which apps your radio's system can run.</p>
+<h2 id="getting-back-to-stock">Getting back to stock</h2>
+<p>Flash the stock file for your radio with the loader patch, from the page or with <code>tools/uv5r_flasher.py</code>. It has been done on one radio, both ways. Read TESTING.md first: a radio of the other kind, or an NRFB V0.05 radio given the V0.04 file, will not start.</p>
+<nav class="pager"><a class="prev" href="app-api.html"><span>Previous</span>App API reference</a><a class="next" href="contribute.html"><span>Next</span>Contributing</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
+     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
+  <p>No build is known to be safe to flash. Read <a href="../../../flash.html">the flasher page</a> and back up your radio first.</p>
+</footer>
+<script src="wiki.js"></script>
+</body>
+</html>

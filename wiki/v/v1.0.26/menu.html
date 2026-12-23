@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu reference | Open UV-5R Mini wiki</title>
+<meta name="description" content="The radio&#x27;s menu, section by section: CHANNEL, SCAN, TRANSMIT, APPS, BLUETOOTH, SYSTEM, BUTTON MAP and ABOUT.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
+  <select id="ver" aria-label="Version of the wiki"><option value="../../menu.html">main</option><option value="menu.html" selected>v1.0.26</option><option value="../v1.0.25/menu.html">v1.0.25</option><option value="../v1.0.24/menu.html">v1.0.24</option><option value="../v1.0.23/menu.html">v1.0.23</option><option value="../v1.0.22/menu.html">v1.0.22</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../../../index.html">About</a>
+    <a href="../../../flash.html">Build and flash</a>
+    <a href="../../../remote.html#apps">Apps</a>
+    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="screen.html">Main screen</a></li>
+<li><a href="keys.html">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html" class="on">Menu reference</a></li>
+<li><a href="hidden.html">Hidden menu</a></li>
+<li><a href="features.html">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html">Utility apps</a></li>
+<li><a href="apps-digital.html">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
+<li><a href="bluetooth.html">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html">Web tools and cable</a></li>
+<li><a href="updates.html">Firmware and app updates</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+<li><a href="app-api.html">App API reference</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html">Troubleshooting</a></li>
+<li><a href="contribute.html">Contributing</a></li>
+</ul>
+    </nav>
+    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Radio reference</p>
+    <h1>Menu reference</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#channel">CHANNEL</a></li><li><a href="#scan">SCAN</a></li><li><a href="#transmit">TRANSMIT</a></li><li><a href="#apps">APPS</a></li><li><a href="#bluetooth">BLUETOOTH</a></li><li><a href="#system">SYSTEM</a></li><li><a href="#button-map">BUTTON MAP</a></li><li><a href="#about">ABOUT</a></li></ul></nav>
+<p><code>MENU</code> opens the menu. The first page lists the sections, with ABOUT at the bottom. Each section holds its items, the current value is shown on the right, and the item's number sits in the corner as <code>NN/MM</code>. Items are numbered on from one section to the next, so a number typed on any page goes straight to that item: two digits, or one digit then <code>MENU</code>.</p>
+<blockquote class="note"><p>Note: CHANNEL is items 1 to 14, SCAN is 15 to 25 and TRANSMIT is 26 to 37. Everything after them moves as apps are installed, because the APPS and BLUETOOTH sections have one row per app.</p></blockquote>
+<p>A menu left alone closes after the time set in MENU EXIT. Hold the flashlight key on any page to see what the menu's keys do; <code>EXIT</code> goes back. <a href="keys.html">Keys and shortcuts</a> has that page for every screen.</p>
+<h2 id="channel">CHANNEL</h2>
+<p>What a channel keeps. SAVE CH writes the current VFO settings into the memory channel.</p>
+<div class="tw"><table><thead><tr><th>Item</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr><td>FREQUENCY</td><td>a frequency</td><td><code>UP</code> and <code>DOWN</code> step, or type six digits. <code>MENU</code> accepts</td></tr><tr><td>CH NAME</td><td>text</td><td>The channel's name, typed on the keypad. <code>MENU</code> saves it to the channel</td></tr><tr><td>RX TONE</td><td>OFF, a CTCSS or DCS tone</td><td>The tone the receiver opens on</td></tr><tr><td>TX TONE</td><td>OFF, a CTCSS or DCS tone</td><td>The tone sent while transmitting</td></tr><tr><td>SHIFT</td><td>OFF, +, -</td><td>Repeater shift. A receive-only channel shows RX ONLY</td></tr><tr><td>OFFSET</td><td>0 to 99.9 MHz</td><td>The shift amount, 100 kHz a step</td></tr><tr><td>TX POWER</td><td>HIGH, LOW, OFF</td><td>The radio's calibration holds the levels for each band</td></tr><tr><td>BANDWIDTH</td><td>WIDE, NARROW, BROADCAST</td><td>BROADCAST appears between 64 and 108 MHz only</td></tr><tr><td>MODULATION</td><td>AUTO, FM, AM, USB, and modes from apps</td><td>AUTO is AM on airband and FM everywhere else. USB is receive only</td></tr><tr><td>STEP</td><td>2.5 to 100 kHz</td><td>In USB the steps are a 25th of that, 0.1 to 4 kHz</td></tr><tr><td>SQUELCH</td><td>0 to 9</td><td>Each side has its own, kept with that side</td></tr><tr><td>SCAN ADD</td><td>on, off</td><td>Marks the channel for the channel scan</td></tr><tr><td>SAVE CH</td><td></td><td>Writes the VFO's settings to the channel</td></tr><tr><td>DEL CH</td><td></td><td>Deletes the channel</td></tr></tbody></table></div>
+<p>An app can add a mode to MODULATION. With the P25 and NXDN apps installed the list gains RX-P25 and NXDN48, and the main screen then decodes that voice on its frequency. APRS can be a mode too, and the main screen then shows the stations it hears.</p>
+<h2 id="scan">SCAN</h2>
+<div class="tw"><table><thead><tr><th>Item</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr><td>A/B</td><td>A, B</td><td>Which side is selected, and which side the next keys act on</td></tr><tr><td>MEMORY</td><td>VFO, MEMORY</td><td>Switches between the radio's own VFO and its memory channels</td></tr><tr><td>WATCH MODE</td><td>SINGLE VFO, SINGLE WATCH, DUAL WATCH</td><td>SINGLE VFO shows only the selected side. DUAL WATCH also checks the other side while the selected one is quiet</td></tr><tr><td>SCAN</td><td></td><td>Starts scanning: the VFO over everything it receives, or the channels marked for it</td></tr><tr><td>SCAN MODE</td><td>TIME, CARRIER, SEARCH</td><td>How the scan resumes: 5 seconds after a signal, 2 seconds after it goes, or not at all</td></tr><tr><td>TONE SCAN</td><td></td><td>Finds the CTCSS or DCS tone a signal carries</td></tr><tr><td>TSCAN SAVE</td><td>RX+TX, RX, TX</td><td>Where the tone found goes</td></tr><tr><td>ZONE</td><td>ALL, or a zone's name</td><td>UP, DOWN and the channel scan stay in the zone. Each side has its own</td></tr><tr><td>SKIP TIME</td><td>SESSION, 5 MIN, 10 MIN, 15 MIN</td><td>Duration for new temporary skips; SESSION lasts until power-off or clearing skips</td></tr></tbody></table></div>
+<p>Zones are groups of channels, set up in the web page's <a href="computer.html">CPS</a>. A channel typed by number still works from outside the zone. The line under the channel shows its number and the zone's name.</p>
+<p>A VFO scan goes through everything the radio receives, 18 to 660 MHz and 840 to 1300 MHz, and round again.</p>
+<h2 id="transmit">TRANSMIT</h2>
+<div class="tw"><table><thead><tr><th>Item</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr><td>TX TIMEOUT</td><td>OFF, 15 to 180 s</td><td>Cuts the transmitter after this long. The last ten seconds say <code>TX ENDS IN 9S</code> and the red LED blinks</td></tr><tr><td>BUSY LOCK</td><td>ON, OFF</td><td>Refuses to transmit on a busy VFO frequency</td></tr><tr><td>ROGER</td><td>ON, OFF</td><td>The roger beep at the end of a transmission</td></tr><tr><td>TAIL ELIM</td><td>ON, OFF</td><td>The tone that closes the other radio's squelch</td></tr><tr><td>RPT TAIL</td><td>0 to 1000 ms</td><td>How long the transmitter stays on after the tail</td></tr><tr><td>PTT ID</td><td>OFF, BOT, EOT, BOTH</td><td>Sends the DTMF ID at the start, the end or both</td></tr><tr><td>SIDETONE</td><td>OFF, KEYS, ID, BOTH</td><td>Plays the DTMF tones you send on the speaker</td></tr><tr><td>VOX</td><td>ON, OFF</td><td>Transmits when the microphone hears you</td></tr><tr><td>VOX LEVEL</td><td>1 to 9</td><td>How loud that has to be</td></tr><tr><td>VOX DELAY</td><td>500 to 2000 ms</td><td>How long it waits after you stop</td></tr><tr><td>DTMF HOLD</td><td>3 to 10 s</td><td>How long received DTMF digits stay on the screen</td></tr><tr><td>MIC METER</td><td>ON, OFF</td><td>A level bar for the microphone on the bottom line while you transmit</td></tr></tbody></table></div>
+<p>Transmit is also guarded by the radio's calibration and by the band lock. When PTT is refused, the bottom line says why: <code>NO TX: NOT HAM BAND</code>, <code>RX ONLY CHANNEL</code>, <code>NO TX IN AM</code>, <code>NO TX: BUSY</code>, <code>TX TIME OUT</code>, <code>TX LOCKED</code>, <code>NO TX PATH HERE</code> or <code>NO TX: NO CALIB</code>.</p>
+<h2 id="apps">APPS</h2>
+<p>One row per app in the radio, the radio's own apps first. <code>MENU</code> opens the selected one. <code>EXIT</code> held on an app that came from the external flash asks whether to delete it, and <code>MENU</code> does it. <a href="apps.html">Apps</a> describes them.</p>
+<h2 id="bluetooth">BLUETOOTH</h2>
+<p>BLUETOOTH (ON or OFF) comes first: it keeps a link for paired phones and PCs and brings it up at every start. Then the Bluetooth apps. <a href="bluetooth.html">Bluetooth</a> has the detail.</p>
+<h2 id="system">SYSTEM</h2>
+<div class="tw"><table><thead><tr><th>Item</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr><td>VOLUME</td><td>0 to 15</td><td>The receiver's audio level</td></tr><tr><td>MIC GAIN</td><td>-15 to +15</td><td>How loud your voice is sent. 0 is the radio's calibrated level, and a step is about 0.5 dB</td></tr><tr><td>BEEP</td><td>ON, OFF</td><td>The key beep</td></tr><tr><td>BACKLIGHT</td><td>ALWAYS, 5S, 10S, 15S, 20S</td><td>The first key press only lights the screen. When the time is up, and at switch-off, the light dims out over 3/4 s</td></tr><tr><td>BRIGHTNESS</td><td>100 %, 50 %, 25 %, 10 %</td><td>How bright the screen's light is. Apps can set their own while they are open</td></tr><tr><td>SHOW A AS</td><td>NAME, FREQ, NUMBER</td><td>What side A shows for a channel</td></tr><tr><td>SHOW B AS</td><td>NAME, FREQ, NUMBER</td><td>The same for side B</td></tr><tr><td>BATTERY</td><td>ICON, PERCENT, VOLTS</td><td>What the status bar shows</td></tr><tr><td>BAT SAVE</td><td>OFF, 1:1, 1:2, 1:4</td><td>After ten seconds idle the receiver listens 100 ms, then rests for n times that</td></tr><tr><td>SLEEP</td><td>OFF, 1 to 30 min, 1 and 2 hours</td><td>Turns the screen and the receiver off when nothing happens</td></tr><tr><td>CHG SLEEP</td><td>ON, OFF</td><td>OFF: the radio does not sleep by itself while it charges</td></tr><tr><td>AWAKE LED</td><td>ON, OFF</td><td>The green LED flashes every 5 s while the radio is awake. Off by default</td></tr><tr><td>SLEEP NOW</td><td></td><td>Sleeps once the keys are let go. The backlight blinks for ten seconds first</td></tr><tr><td>AUTO LOCK</td><td>ON, OFF</td><td>Locks the keys by itself after a while</td></tr><tr><td>LOCK PTT</td><td>ON, OFF</td><td>The key lock holds PTT too</td></tr><tr><td>AM FIX</td><td>ON, OFF</td><td>Holds the gain where AM does not distort, as airband does</td></tr><tr><td>MENU EXIT</td><td>5 to 60 s</td><td>How long the menu waits for a key</td></tr><tr><td>RADIO NAME</td><td>text</td><td>The name other radios and phones see</td></tr><tr><td>BUTTON MAP</td><td></td><td>The page that sets what six key gestures do</td></tr><tr><td>TASK MANAGER</td><td></td><td>Memory, flash, what is running and the apps</td></tr><tr><td>HOME APP</td><td>NORMAL or an app</td><td>An app that takes the main screen's place, such as SIMPLE HOME. <code>EXIT</code> held at power-on starts the normal screen</td></tr></tbody></table></div>
+<p>A sleeping radio flashes the red LED every 5 s.</p>
+<p>A radio woken from sleep shows nothing until a key is pressed; the key that wakes it does nothing else. A signal that opens the squelch, PTT and the charger being plugged in also wake it.</p>
+<h3 id="the-hidden-items">The hidden items</h3>
+<p>Switch the radio on with <code>=</code> held and the menu opens at three more items at the end of SYSTEM: REGION, TX LOCK and PC INSTALL. They go again when the menu is left. <a href="hidden.html">The hidden menu</a> has the values and what each one does.</p>
+<h2 id="button-map">BUTTON MAP</h2>
+<p>A page of its own under SYSTEM. It sets what these do on the main screen: <code>=</code> pressed, <code>=</code> pressed twice, <code>=</code> held, the flashlight key pressed, and <code>A/B</code>, <code>V/M</code> and <code>MENU</code> held. The choices are the actions, including TEMP SKIP, and every app in the radio. <a href="keys.html">Keys and shortcuts</a> lists them.</p>
+<h2 id="about">ABOUT</h2>
+<p>The first page has ABOUT at the bottom. It shows the name, the version, the build it came from, and the kind of radio the build is for.</p>
+<div class="tw"><table><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody><tr><td><code>1</code></td><td>SYSTEM INFO: battery, calibration, flash, channels, TX lock, uptime, build</td></tr><tr><td><code>*</code></td><td>Restarts into the processor's ROM USB mode, for a flash backup or recovery</td></tr></tbody></table></div>
+<p>The ROM mode needs the three pads inside the radio; the K1 plug carries only one of the two data lines.</p>
+<nav class="pager"><a class="prev" href="memory-map.html"><span>Previous</span>Flash memory map</a><a class="next" href="hidden.html"><span>Next</span>Hidden menu</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
+     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
+  <p>No build is known to be safe to flash. Read <a href="../../../flash.html">the flasher page</a> and back up your radio first.</p>
+</footer>
+<script src="wiki.js"></script>
+</body>
+</html>

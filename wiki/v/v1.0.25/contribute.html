@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contributing | Open UV-5R Mini wiki</title>
+<meta name="description" content="Working on the firmware and on this wiki.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
+  <select id="ver" aria-label="Version of the wiki"><option value="../../contribute.html">main</option><option value="../v1.0.26/contribute.html">v1.0.26</option><option value="contribute.html" selected>v1.0.25</option><option value="../v1.0.24/contribute.html">v1.0.24</option><option value="../v1.0.23/contribute.html">v1.0.23</option><option value="../v1.0.22/contribute.html">v1.0.22</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../../../index.html">About</a>
+    <a href="../../../flash.html">Build and flash</a>
+    <a href="../../../remote.html#apps">Apps</a>
+    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="screen.html">Main screen</a></li>
+<li><a href="keys.html">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html">Menu reference</a></li>
+<li><a href="hidden.html">Hidden menu</a></li>
+<li><a href="features.html">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html">Utility apps</a></li>
+<li><a href="apps-digital.html">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
+<li><a href="bluetooth.html">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html">Web tools and cable</a></li>
+<li><a href="updates.html">Firmware and app updates</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+<li><a href="app-api.html">App API reference</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html">Troubleshooting</a></li>
+<li><a href="contribute.html" class="on">Contributing</a></li>
+</ul>
+    </nav>
+    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Support</p>
+    <h1>Contributing</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#building-it">Building it</a></li><li><a href="#writing-an-app">Writing an app</a></li><li><a href="#the-documentation">The documentation</a></li><li><a href="#this-wiki">This wiki</a></li><li><a href="#sending-a-change">Sending a change</a></li></ul></nav>
+<p>Everything is in one repository: <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini" rel="noopener">github.com/MegaTheLEGEND/Open-UV5R-Mini</a>. Read <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/AGENTS.html" rel="noopener">AGENTS.md</a> before changing anything: it has the rules, the addresses and the checks each kind of change needs.</p>
+<h2 id="building-it">Building it</h2>
+<p>You need Python 3.10 or newer, git, MSYS2 <code>make</code> and a host <code>gcc</code> for the tests, and for target builds the <a href="https://github.com/jvitkauskas/pi32v2-llvm" rel="noopener">pi32v2-llvm</a> toolchain plus <a href="https://github.com/jvitkauskas/pi32v2-isa" rel="noopener">pi32v2-isa</a> cloned next to the repository.</p>
+<pre><code>make check                     # host tests
+make TOOLCHAIN=&lt;path&gt;/pi32v2-llvm/bin
+make ufw TOOLCHAIN=...         # a .ufw, with your own stock file</code></pre>
+<p>The stock file is not in the repository and is never committed: it is Baofeng's code. <code>python tools/setup.py</code> checks and unpacks your own copy. Features are switched in <code>features.mk</code>. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/BUILDING.html" rel="noopener">BUILDING.md</a> has every step.</p>
+<h2 id="writing-an-app">Writing an app</h2>
+<p>Apps are C files with a small interface; the loader finds them, the menu lists them, and the page can build and install one without a toolchain on your machine. Start with <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/MAKE-APPS.html" rel="noopener">MAKE-APPS.md</a>, then read an app of <a href="https://github.com/MegaTheLEGEND/UV-5R-Mini-Apps" rel="noopener">UV-5R-Mini-Apps</a>.</p>
+<p>An app that uses a system function for the first time adds it to the end of its list in <code>src/module/modules.def</code>, and <code>python tools/mkapi.py</code> regenerates the interface. Its version goes up in the same file, and the new version says what changed on the Apps page.</p>
+<h2 id="the-documentation">The documentation</h2>
+<div class="tw"><table><thead><tr><th>Document</th><th>What it answers</th></tr></thead><tbody><tr><td><a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/ROADMAP.html" rel="noopener">ROADMAP</a></td><td>What works, what was tried on a radio, what is next</td></tr><tr><td><a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/RADIO.html" rel="noopener">RADIO</a></td><td>The firmware's behaviour, part by part</td></tr><tr><td><a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/RE-NOTES.html" rel="noopener">RE-NOTES</a></td><td>Pins, chips and what the hardware needs</td></tr><tr><td><a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/TESTING.html" rel="noopener">TESTING</a></td><td>Flashing safely, crashes, recovery</td></tr><tr><td><a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/BUILDING.html" rel="noopener">BUILDING</a></td><td>The toolchain to a file on the radio</td></tr><tr><td><a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/K5-FEATURES.html" rel="noopener">K5-FEATURES</a></td><td>The UV-K5 firmwares' features and ours</td></tr></tbody></table></div>
+<h2 id="this-wiki">This wiki</h2>
+<p>The wiki is plain Markdown in <code>wiki/</code>, one file per page, built into the site by <code>web/tools/mkwiki.py</code>. It is not the repository's built-in wiki: the pages live in the repository and are published with the rest of the site.</p>
+<p>To add a page:</p>
+<ol><li>Write <code>wiki/&lt;name&gt;.md</code>, starting with a <code># Title</code> line.</li><li>Add <code>&lt;name&gt;</code> to the right group in <code>wiki/nav.json</code>.</li><li>Put pictures in <code>wiki/img/</code>. An image line on its own becomes a figure, with its alt text as the caption.</li><li>Build it and look: <code>python web/tools/mkwiki.py -o build/wiki</code>, then open <code>build/wiki/index.html</code>.</li></ol>
+<p><code>wiki/README.md</code> has the Markdown the builder understands: headings, lists, tables, code, links, <code>{{KEY}}</code> for a key cap, and the status badges.</p>
+<h2 id="sending-a-change">Sending a change</h2>
+<p>Small commits, one subject each, on a branch, with a pull request. The message looks like <code>area: what changed</code>. Say what was tested and how: on the PC, in the emulator, or on a radio. Never say a build works on a radio unless a person tried it on one.</p>
+<nav class="pager"><a class="prev" href="help.html"><span>Previous</span>Troubleshooting</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
+     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
+  <p>No build is known to be safe to flash. Read <a href="../../../flash.html">the flasher page</a> and back up your radio first.</p>
+</footer>
+<script src="wiki.js"></script>
+</body>
+</html>

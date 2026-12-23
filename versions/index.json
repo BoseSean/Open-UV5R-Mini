@@ -1,0 +1,1263 @@
+{
+ "repo": "BoseSean/Open-UV5R-Mini",
+ "head": "fdb82a0c8d11f328466d9580bd17423ed3f061d7",
+ "built": "v1.0.26-62-gfdb82a0",
+ "toolchain": "9269a36c",
+ "toolchains": [
+  "9269a36c"
+ ],
+ "releases": [
+  {
+   "tag": "v1.0.26",
+   "sha": "963775362930e43c36f070701e8ef6d66576660b",
+   "date": "2026-12-17",
+   "time": 1797537375,
+   "subject": "release 1.0.26: version, README, ROADMAP, the API baseline and testing.md"
+  },
+  {
+   "tag": "v1.0.25",
+   "sha": "b0f95b543434d31e04a11fdf6066faa61e55f77b",
+   "date": "2026-12-12",
+   "time": 1797063249,
+   "subject": "Merge pull request #69 from MegaTheLEGEND/release-1.0.25"
+  },
+  {
+   "tag": "v1.0.24",
+   "sha": "7c817a9fefd95ebf7bb3061f4b35c845b76f99f7",
+   "date": "2026-12-09",
+   "time": 1796860896,
+   "subject": "version 1.0.24: release notes, news, and the wiki for zones, the CPS, the mic and the LEDs"
+  },
+  {
+   "tag": "v1.0.23",
+   "sha": "aac9c6547ec8c3c7929604359c37d0117ce5d047",
+   "date": "2026-12-08",
+   "time": 1796722372,
+   "subject": "Merge pull request #17 from MegaTheLEGEND/app-api"
+  },
+  {
+   "tag": "v1.0.22",
+   "sha": "89a21f5b7816cf4d92f0042a5b7b6fd12ee13353",
+   "date": "2026-12-07",
+   "time": 1796677913,
+   "subject": "Merge pull request #9 from MegaTheLEGEND/release/1.0.22"
+  },
+  {
+   "tag": "v1.0.21",
+   "sha": "ca62dccc2a34f9cc6b4a9ef5d67abec861456152",
+   "date": "2026-12-03",
+   "time": 1796338052,
+   "subject": "version 1.0.21: DTMF from the keypad, smoother audio, channel mode keeps the channel, WEATHER 1.1, version from the tag"
+  },
+  {
+   "tag": "v1.0.20",
+   "sha": "d41e6ade7a43193e936e9c0ddcfe7a7d73946063",
+   "date": "2026-12-03",
+   "time": 1796294888,
+   "subject": "version: FW_VERSION 1.0.20 (1.0.19 and 1.0.20 were tagged without raising it)"
+  },
+  {
+   "tag": "v1.0.19",
+   "sha": "0628ae24efa46b0ddaadd9ed5cac08ddfaf983c7",
+   "date": "2026-12-03",
+   "time": 1796291803,
+   "subject": "version 1.0.19: AUDIO LINK, installed apps run from a cache of the main flash"
+  },
+  {
+   "tag": "v1.0.18",
+   "sha": "0617353d3d9df61d40cfcc3c1b666305a5bcde4f",
+   "date": "2026-12-03",
+   "time": 1796288028,
+   "subject": "version 1.0.18: apps installed, not built in; 64 of them; any app on BUTTON MAP"
+  },
+  {
+   "tag": "v1.0.17",
+   "sha": "481b9e25871e76cf347fe333e15266c7251b1b2b",
+   "date": "2026-12-03",
+   "time": 1796259873,
+   "subject": "version 1.0.17: squelch, step and modulation follow the channel"
+  },
+  {
+   "tag": "v1.0.16",
+   "sha": "8aa38d7378993af3643f76374eb4331b3aa2eca3",
+   "date": "2026-12-03",
+   "time": 1796259359,
+   "subject": "version 1.0.16: one app, several modes; NXDN and P25"
+  },
+  {
+   "tag": "v1.0.15",
+   "sha": "885e6fde90e80666637fc0ad8a3f1ac9cd58efa9",
+   "date": "2026-12-02",
+   "time": 1796253944,
+   "subject": "version 1.0.15: each radio its own Bluetooth address; modes with Bluetooth on"
+  },
+  {
+   "tag": "v1.0.14",
+   "sha": "36a3d2ad7ebef36335bc13042485694308d1c08b",
+   "date": "2026-12-02",
+   "time": 1796252400,
+   "subject": "version 1.0.14: each channel keeps its own modulation, mode, step, squelch"
+  },
+  {
+   "tag": "v1.0.13",
+   "sha": "6acdb2270fedfb65d3710ce68b73f24ae55edfa4",
+   "date": "2026-12-02",
+   "time": 1796247373,
+   "subject": "version 1.0.13: POWER OFF, 10 Hz typing, VFO/MR fix, modes over dual watch"
+  },
+  {
+   "tag": "v1.0.12",
+   "sha": "ac4cf0831b3aeb857a687fb050747d8c8a8deeb1",
+   "date": "2026-12-02",
+   "time": 1796236532,
+   "subject": "version 1.0.12: APRS as a mode, modes say who talks"
+  },
+  {
+   "tag": "v1.0.11",
+   "sha": "93175e019d1bc4278de0af49fb0d2e8376a475b4",
+   "date": "2026-12-02",
+   "time": 1796208518,
+   "subject": "version 1.0.11: modes from apps (RX-P25, NXDN48), whole app cards"
+  },
+  {
+   "tag": "v1.0.10",
+   "sha": "6366eca51f26d3b20afd580918de8e3f1c1a4962",
+   "date": "2026-12-02",
+   "time": 1796199586,
+   "subject": "version 1.0.10: apps play sound, apps up to 48 KB, P25 and NXDN voice"
+  },
+  {
+   "tag": "v1.0.9",
+   "sha": "8722ffa4901062189b3c2e20068e29b97f5d116e",
+   "date": "2026-12-01",
+   "time": 1796084156,
+   "subject": "version 1.0.9: faster Bluetooth, the update page gets over a lost link"
+  },
+  {
+   "tag": "v1.0.8",
+   "sha": "d76c2283de61fdce3487e0fe78c4a7de138c686c",
+   "date": "2026-11-30",
+   "time": 1796078613,
+   "subject": "version 1.0.8: apps in the external flash, one list on the Apps page; the docs gone through"
+  },
+  {
+   "tag": "v1.0.7",
+   "sha": "d44463e9e12072d3a98a8743b57d1db6313ea136",
+   "date": "2026-11-30",
+   "time": 1796070909,
+   "subject": "version 1.0.7: the charger seen: a bolt, waking from sleep, CHG SLEEP; BITCHAT 3.0 with private chats"
+  },
+  {
+   "tag": "v1.0.6",
+   "sha": "2b474de0e3d0145fd43dab43c0a3854fdfa323cf",
+   "date": "2026-11-30",
+   "time": 1796035038,
+   "subject": "version 1.0.6: Bluetooth that stays: pair once, private addresses, BITCHAT in the background, the page as a phone app"
+  },
+  {
+   "tag": "v1.0.5",
+   "sha": "e085a1b0bb47642462ecd55db656ba35babf534b",
+   "date": "2026-11-30",
+   "time": 1796013924,
+   "subject": "version 1.0.5: SSB receive, AM FIX, BITCHAT 2.0; the key test out of the default build"
+  },
+  {
+   "tag": "v1.0.4",
+   "sha": "34db386d4a2b959fef84879d841504dac9d2edec",
+   "date": "2026-11-30",
+   "time": 1796011280,
+   "subject": "version 1.0.4: a name for the radio, the extra apps, BITCHAT, AES TEXT 2.0"
+  },
+  {
+   "tag": "v1.0.3",
+   "sha": "808864af0cee74b392880e434f5f4e86161ff544",
+   "date": "2026-11-29",
+   "time": 1795993148,
+   "subject": "release notes: one line a paragraph, as GitHub shows line ends"
+  },
+  {
+   "tag": "v1.0.2",
+   "sha": "bcc8bbc2363ebafb8a8212c37bdd3791733af333",
+   "date": "2026-11-29",
+   "time": 1795944455,
+   "subject": "version 1.0.2: apps and system updates write the right flash, updates in parts, remote control, APRS messages, the menu fix; FM transmit works on a radio (off by default)"
+  },
+  {
+   "tag": "v1.0.1",
+   "sha": "72aa2f762d3096decbe604dfb137ff9c1922d130",
+   "date": "2026-11-27",
+   "time": 1795848587,
+   "subject": "version 1.0.1: 1.0.0 plus the Bluetooth connect fixes, rescue mode in every build, Wireless CPS (SDK edition)"
+  }
+ ],
+ "branches": [
+  "gh-pages",
+  "i18n",
+  "main",
+  "theme-fonts",
+  "update-timing"
+ ],
+ "commits": [
+  {
+   "sha": "fdb82a0c8d11f328466d9580bd17423ed3f061d7",
+   "date": "2026-12-23",
+   "time": 1798032245,
+   "subject": "web: add Simplified Chinese (zh-CN) UI localization and language switcher",
+   "branches": [
+    "i18n"
+   ],
+   "tips": [
+    "i18n"
+   ],
+   "switches": 25,
+   "fw": "3c93684e3e6856f5"
+  },
+  {
+   "sha": "3cb3ffbe6c39f1839f7fd8edf8db363fcf49b69c",
+   "date": "2026-12-23",
+   "time": 1797989396,
+   "subject": "t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/OTc2Njc4MTg0ZjRkZTI5OTMyZDlmOTYzYWYzOTM5M2U/ordinal/11",
+   "same": "14693fe41bf1cf5001adc5e846a0707a9a117607",
+   "fw": "3c93684e3e6856f5",
+   "switches": 25
+  },
+  {
+   "sha": "29d1fafd35570c9e864935fdec0b60843c509958",
+   "date": "2026-12-23",
+   "time": 1797989316,
+   "subject": "pages: deploy site from i18n (68cbbfd)",
+   "branches": [
+    "gh-pages"
+   ],
+   "tips": [
+    "gh-pages"
+   ],
+   "switches": 0,
+   "fw": "44136fa355b3678a"
+  },
+  {
+   "sha": "6ce0b0358974e1dafc3e872df1241626ba82b4c4",
+   "date": "2026-12-23",
+   "time": 1797989242,
+   "subject": "t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/OTc2Njc4MTg0ZjRkZTI5OTMyZDlmOTYzYWYzOTM5M2U/ordinal/10",
+   "same": "14693fe41bf1cf5001adc5e846a0707a9a117607",
+   "fw": "3c93684e3e6856f5",
+   "switches": 25
+  },
+  {
+   "sha": "b45cd4f1e8a2c654106e822f9dcf590392a94407",
+   "date": "2026-12-23",
+   "time": 1797989201,
+   "subject": "t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/YWFmMWY5MGQ3YmJiODkzYzA3YWQ3NTJmNWU4ZDYzMDk/ordinal/1",
+   "same": "14693fe41bf1cf5001adc5e846a0707a9a117607",
+   "fw": "3c93684e3e6856f5",
+   "switches": 25
+  },
+  {
+   "sha": "d8a733dc3ec12164c0517ed093d5563a33877a52",
+   "date": "2026-12-23",
+   "time": 1797989052,
+   "subject": "t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/YWFmMWY5MGQ3YmJiODkzYzA3YWQ3NTJmNWU4ZDYzMDk/ordinal/0",
+   "same": "14693fe41bf1cf5001adc5e846a0707a9a117607",
+   "fw": "3c93684e3e6856f5",
+   "switches": 25
+  },
+  {
+   "sha": "1c2e4cd064f0ee4e08375393107d20ca6194bfc5",
+   "date": "2026-12-22",
+   "time": 1797933442,
+   "subject": "t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/OTc2Njc4MTg0ZjRkZTI5OTMyZDlmOTYzYWYzOTM5M2U/ordinal/9",
+   "same": "14693fe41bf1cf5001adc5e846a0707a9a117607",
+   "fw": "3c93684e3e6856f5",
+   "switches": 25
+  },
+  {
+   "sha": "e6fbe483e65ecfd50c4442df61c00ba2722b4337",
+   "date": "2026-12-22",
+   "time": 1797933347,
+   "subject": "t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/OTc2Njc4MTg0ZjRkZTI5OTMyZDlmOTYzYWYzOTM5M2U/ordinal/8",
+   "same": "14693fe41bf1cf5001adc5e846a0707a9a117607",
+   "fw": "3c93684e3e6856f5",
+   "switches": 25
+  },
+  {
+   "sha": "68cbbfd1cb29adc221797ad72a44f483e3eaed61",
+   "date": "2026-12-22",
+   "time": 1797933284,
+   "subject": "tests, docs: add i18n host tests, zh-CN UI preview and testing checklist",
+   "same": "14693fe41bf1cf5001adc5e846a0707a9a117607",
+   "fw": "3c93684e3e6856f5",
+   "switches": 25
+  },
+  {
+   "sha": "14693fe41bf1cf5001adc5e846a0707a9a117607",
+   "date": "2026-12-22",
+   "time": 1797933264,
+   "subject": "build, web: add UI_LANG switch and Web Flasher language selector",
+   "branches": [
+    "i18n"
+   ],
+   "switches": 25,
+   "fw": "3c93684e3e6856f5"
+  },
+  {
+   "sha": "c3832d2ce5b583bf0fe56c27b26165403eb68cb0",
+   "date": "2026-12-22",
+   "time": 1797933250,
+   "subject": "firmware: wire compile-time TR() strings across screens and apps",
+   "branches": [
+    "i18n"
+   ],
+   "switches": 24,
+   "fw": "35e1cef1720dd0b2"
+  },
+  {
+   "sha": "382c7de0260a220a897540d55c1038c0b89f0cfc",
+   "date": "2026-12-22",
+   "time": 1797933218,
+   "subject": "ui: add UTF-8 / CJK rendering and column-aware layouts",
+   "branches": [
+    "i18n"
+   ],
+   "switches": 24,
+   "fw": "7305d717989737d9"
+  },
+  {
+   "sha": "a54b39d9f500147c5933f8ac5853bf7de3bfd3fa",
+   "date": "2026-12-22",
+   "time": 1797933205,
+   "subject": "i18n: add translation catalogs, generator and subset CJK font",
+   "branches": [
+    "i18n"
+   ],
+   "switches": 24,
+   "fw": "b9afd851a399f5b0"
+  },
+  {
+   "sha": "11496e53e049ea1a24b5c3b28330678a16540dbc",
+   "date": "2026-12-22",
+   "time": 1797914855,
+   "subject": "t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/OTc2Njc4MTg0ZjRkZTI5OTMyZDlmOTYzYWYzOTM5M2U/ordinal/7",
+   "same": "3c0c90ef322ecb086172dcc94b9e48994c3bba19",
+   "fw": "22646722576481cf",
+   "switches": 24
+  },
+  {
+   "sha": "bb83aaedf9b55299a27e98dcbd16ad1a459453ad",
+   "date": "2026-12-22",
+   "time": 1797908229,
+   "subject": "t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/OTc2Njc4MTg0ZjRkZTI5OTMyZDlmOTYzYWYzOTM5M2U/ordinal/6",
+   "same": "3c0c90ef322ecb086172dcc94b9e48994c3bba19",
+   "fw": "22646722576481cf",
+   "switches": 24
+  },
+  {
+   "sha": "66aade58744e7b35c5bf09799dd537afd798bcf5",
+   "date": "2026-12-21",
+   "time": 1797881780,
+   "subject": "Merge pull request #179 from MegaTheLEGEND/apps-home-section",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "tips": [
+    "main"
+   ],
+   "switches": 24,
+   "fw": "6bfd854186cd86f5"
+  },
+  {
+   "sha": "f7a2e22fb001575b020615c00147b11f139c546e",
+   "date": "2026-12-21",
+   "time": 1797881659,
+   "subject": "web: a section for home screens on the Apps page",
+   "same": "c31854cbad3d27b2e8ca40fa90c6b88c082dd644",
+   "fw": "6bfd854186cd86f5",
+   "switches": 24
+  },
+  {
+   "sha": "c31854cbad3d27b2e8ca40fa90c6b88c082dd644",
+   "date": "2026-12-21",
+   "time": 1797880379,
+   "subject": "Merge pull request #177 from jnicola/scan-display-priority",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 24,
+   "fw": "6bfd854186cd86f5"
+  },
+  {
+   "sha": "b6d82572795de445f8beb30555ebd54ebe279656",
+   "date": "2026-12-21",
+   "time": 1797880375,
+   "subject": "Merge pull request #175 from jpontius/fskrx-2x",
+   "same": "11081a4afb2564e559a66db49b4c4d95d82c286d",
+   "fw": "6b1ae5263b28f746",
+   "switches": 24
+  },
+  {
+   "sha": "8c893b39a36b9b4755dd2879bd6cf0386838b487",
+   "date": "2026-12-21",
+   "time": 1797879772,
+   "subject": "ui: give scan heading and details more breathing room",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 24,
+   "fw": "9a22352b20ee98a9"
+  },
+  {
+   "sha": "085283ff80260a7cb9f3ace6c0fe0c5761e4483b",
+   "date": "2026-12-21",
+   "time": 1797879082,
+   "subject": "docs: add scan comparison and NRF visual validation",
+   "same": "52622ad8785f166adc6da958f2b2d2e9e929e5eb",
+   "fw": "29c798e487c6b2d1",
+   "switches": 24
+  },
+  {
+   "sha": "52622ad8785f166adc6da958f2b2d2e9e929e5eb",
+   "date": "2026-12-21",
+   "time": 1797877607,
+   "subject": "ui: refine scan display and display-mode priority ordering",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 24,
+   "fw": "29c798e487c6b2d1"
+  },
+  {
+   "sha": "4cbb6672d04696dcb135276312701e1df12cb0a3",
+   "date": "2026-12-21",
+   "time": 1797872577,
+   "subject": "t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/OTc2Njc4MTg0ZjRkZTI5OTMyZDlmOTYzYWYzOTM5M2U/ordinal/5",
+   "same": "3c0c90ef322ecb086172dcc94b9e48994c3bba19",
+   "fw": "22646722576481cf",
+   "switches": 24
+  },
+  {
+   "sha": "07bd9eb485528c72901ffe4ddf98d7a3696283b9",
+   "date": "2026-12-21",
+   "time": 1797872123,
+   "subject": "t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/OTc2Njc4MTg0ZjRkZTI5OTMyZDlmOTYzYWYzOTM5M2U/ordinal/4",
+   "same": "3c0c90ef322ecb086172dcc94b9e48994c3bba19",
+   "fw": "22646722576481cf",
+   "switches": 24
+  },
+  {
+   "sha": "ea4de22470244548a1e88e915b2eac2c7434952c",
+   "date": "2026-12-21",
+   "time": 1797871604,
+   "subject": "t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/OTc2Njc4MTg0ZjRkZTI5OTMyZDlmOTYzYWYzOTM5M2U/ordinal/3",
+   "same": "3c0c90ef322ecb086172dcc94b9e48994c3bba19",
+   "fw": "22646722576481cf",
+   "switches": 24
+  },
+  {
+   "sha": "3c0c90ef322ecb086172dcc94b9e48994c3bba19",
+   "date": "2026-12-21",
+   "time": 1797871590,
+   "subject": "build, web: add UI_LANG switch and Web Flasher language selector",
+   "switches": 24,
+   "fw": "22646722576481cf"
+  },
+  {
+   "sha": "a21a10cb872190e7b72819cca95a925225afc44e",
+   "date": "2026-12-21",
+   "time": 1797871590,
+   "subject": "firmware: wire compile-time TR() strings across screens and apps",
+   "switches": 23,
+   "fw": "da89ced7e9d3b14b"
+  },
+  {
+   "sha": "72930121841b2f176cdf14ab243d54f8767dcf5b",
+   "date": "2026-12-21",
+   "time": 1797871590,
+   "subject": "ui: add UTF-8 / CJK rendering and column-aware layouts",
+   "switches": 23,
+   "fw": "23f55623385d6be6"
+  },
+  {
+   "sha": "ad14cb89bc5e691cf7178a1c55eae374ba391d72",
+   "date": "2026-12-21",
+   "time": 1797871590,
+   "subject": "i18n: add translation catalogs, generator and subset CJK font",
+   "switches": 23,
+   "fw": "5058d4abc4517c4e"
+  },
+  {
+   "sha": "6c0f54da6ed8434daf72cafc29f4c684e9802765",
+   "date": "2026-12-21",
+   "time": 1797871590,
+   "subject": "tests, docs: add i18n host tests, zh-CN UI preview and testing checklist",
+   "same": "3c0c90ef322ecb086172dcc94b9e48994c3bba19",
+   "fw": "22646722576481cf",
+   "switches": 24
+  },
+  {
+   "sha": "11081a4afb2564e559a66db49b4c4d95d82c286d",
+   "date": "2026-12-21",
+   "time": 1797849266,
+   "subject": "fskrx: mode 2, Bell 202 1200/2200 at 2 samples a bit (issue 164)",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 24,
+   "fw": "6b1ae5263b28f746"
+  },
+  {
+   "sha": "2543288c7a38339007d0e5b437038674621550f3",
+   "date": "2026-12-21",
+   "time": 1797845092,
+   "subject": "Merge pull request #173 from MegaTheLEGEND/show-flash-id",
+   "same": "9d677656448a9f879492d349d08e9da63a658a23",
+   "fw": "7a4b55f4e31d27e3",
+   "switches": 24
+  },
+  {
+   "sha": "9d677656448a9f879492d349d08e9da63a658a23",
+   "date": "2026-12-21",
+   "time": 1797844742,
+   "subject": "start-up: show the chip id that came back when the external flash is not found",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 24,
+   "fw": "7a4b55f4e31d27e3"
+  },
+  {
+   "sha": "eb54e27110c5514cd93ae3688a1bdd74bf897303",
+   "date": "2026-12-21",
+   "time": 1797843425,
+   "subject": "Merge pull request #171 from MegaTheLEGEND/fix-patch-mark-warning",
+   "same": "759806428dc8893195925ba8dde3052a58171a6b",
+   "fw": "7d247a26ebedc14d",
+   "switches": 24
+  },
+  {
+   "sha": "aa16f351497fc1331c85c6bb10d6c0f22058bec0",
+   "date": "2026-12-21",
+   "time": 1797843078,
+   "subject": "Merge pull request #172 from MegaTheLEGEND/flasher-dtr-rts",
+   "same": "3627880f0393525469d48bd655d0500d049e4b8e",
+   "fw": "89f869f5246edf2b",
+   "switches": 24
+  },
+  {
+   "sha": "02b95c94823256dbf1e39a0c9d2210b24b9e6c5d",
+   "date": "2026-12-21",
+   "time": 1797842797,
+   "subject": "web flasher: try DTR and RTS on when the radio does not answer",
+   "same": "3627880f0393525469d48bd655d0500d049e4b8e",
+   "fw": "89f869f5246edf2b",
+   "switches": 24
+  },
+  {
+   "sha": "759806428dc8893195925ba8dde3052a58171a6b",
+   "date": "2026-12-21",
+   "time": 1797842248,
+   "subject": "updater: write the patch marker as 16 bytes, not a string",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 24,
+   "fw": "7d247a26ebedc14d"
+  },
+  {
+   "sha": "0ca62d0491983658aded8bc9103d3eef4f50c258",
+   "date": "2026-12-21",
+   "time": 1797841513,
+   "subject": "Merge pull request #157 from jnicola/optional-channel-names16",
+   "same": "3627880f0393525469d48bd655d0500d049e4b8e",
+   "fw": "89f869f5246edf2b",
+   "switches": 24
+  },
+  {
+   "sha": "3627880f0393525469d48bd655d0500d049e4b8e",
+   "date": "2026-12-20",
+   "time": 1797839128,
+   "subject": "ui: with 16-character names, draw a NAME font of any size",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 24,
+   "fw": "89f869f5246edf2b"
+  },
+  {
+   "sha": "c3749b1c3bfdb7fa4c583d4c89b688553a0976cf",
+   "date": "2026-12-21",
+   "time": 1797838251,
+   "subject": "t3 checkpoint ref=refs/t3/orchestration-v2/checkpoints/OTc2Njc4MTg0ZjRkZTI5OTMyZDlmOTYzYWYzOTM5M2U/ordinal/2",
+   "switches": 24,
+   "fw": "22646722576481cf"
+  },
+  {
+   "sha": "9ff2f421d989a5b04c9f3326d9097c7c4aa3661c",
+   "date": "2026-12-20",
+   "time": 1797826648,
+   "subject": "channels: integrate with core fonts and document scrolling preview",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 24,
+   "fw": "f21add968279b52c"
+  },
+  {
+   "sha": "8890c647fad52ebc20250ff2c82055616be1a3be",
+   "date": "2026-12-20",
+   "time": 1797826648,
+   "subject": "tests: validate stacked display and long-name options",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 24,
+   "fw": "bc77605dd2b1f0d4"
+  },
+  {
+   "sha": "1140292c37ed2c66f71641201cadc3c1e1105562",
+   "date": "2026-12-20",
+   "time": 1797826648,
+   "subject": "channels: clear stale suffixes during legacy uploads",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 24,
+   "fw": "7d43b2684ae160bf"
+  },
+  {
+   "sha": "c577bfd2f3fd7ec8f6052eeabc4c9c9aea75ee0b",
+   "date": "2026-12-20",
+   "time": 1797826648,
+   "subject": "build: include numeric feature names in settings codes",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 24,
+   "fw": "dfd5667ec2362990"
+  },
+  {
+   "sha": "0bfba9940c4c759cfa13f8b72c8a88dea61da452",
+   "date": "2026-12-20",
+   "time": 1797826648,
+   "subject": "web: expose numeric feature names in build options",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 24,
+   "fw": "e041a5ac9cf7fb73"
+  },
+  {
+   "sha": "7f38fcd4995454eb760c3c94d073ef801ae01190",
+   "date": "2026-12-20",
+   "time": 1797826648,
+   "subject": "channels: add optional 16-character names with single-line scrolling",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 24,
+   "fw": "51b5c9deb78eeca0"
+  },
+  {
+   "sha": "74ece560a341500199f83642f8c5c0bd7e9ba102",
+   "date": "2026-12-20",
+   "time": 1797826605,
+   "subject": "ui: keep NAME + FREQ outside stock display settings",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "ef9e90efe883cfc9"
+  },
+  {
+   "sha": "d50d02c41b4a8914cd4c1f166ca6fe8577905853",
+   "date": "2026-12-20",
+   "time": 1797826605,
+   "subject": "ui: make channel-name fonts built in and keep names on one line",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "b8cb45bb15a65098"
+  },
+  {
+   "sha": "b01138025d2610f27493404392de60ef1060757d",
+   "date": "2026-12-20",
+   "time": 1797826587,
+   "subject": "ui: add name and frequency display with optional compact fonts",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 24,
+   "fw": "8ba1973c30a037c2"
+  },
+  {
+   "sha": "5f71a1641918eca6f3035dcb6dbbdd5bcc4c0e21",
+   "date": "2026-12-19",
+   "time": 1797684183,
+   "subject": "BACKLIGHT: 30S, 1M, 2M and 5M after stock's times",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "270692c4d1a96dfd"
+  },
+  {
+   "sha": "5ba084f56eea69222c06a2dea4c599b3d4220734",
+   "date": "2026-12-18",
+   "time": 1797662749,
+   "subject": "Merge main into scan-range: keep both sides of testing.md",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "dce98d90ff60d748"
+  },
+  {
+   "sha": "5e48c24ebd67565bc90915bc104725f153462462",
+   "date": "2026-12-18",
+   "time": 1797661002,
+   "subject": "scan: SCAN FROM and SCAN TO are back, as optional limits of a VFO scan",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "8253d0a82ee2d082"
+  },
+  {
+   "sha": "d450b13ae71fcf9f9228a7f79ce6d37a5f25d83e",
+   "date": "2026-12-18",
+   "time": 1797658669,
+   "subject": "bluetooth: the pairing code stays 30 s when the phone drops the request",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "dbb3fc01b33b785e"
+  },
+  {
+   "sha": "81030d8ef0ef4b5a350f4f1241ee0658f6e5162b",
+   "date": "2026-12-18",
+   "time": 1797657439,
+   "subject": "Merge pull request #126 from kubbur/fix/nrfb-cw-pll-pulses",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "4cdcd00b523c046e"
+  },
+  {
+   "sha": "b1f787715ffa59f9f370dd30ca07c1d3f200fc14",
+   "date": "2026-12-18",
+   "time": 1797657001,
+   "subject": "Merge pull request #130 from cvhviz/fix/wfm-fm-meter",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "4f78da51d20d59e5"
+  },
+  {
+   "sha": "05be0b46ddbc2932ce84e63a781168cb7ed2a40d",
+   "date": "2026-12-18",
+   "time": 1797628652,
+   "subject": "radio: allow a fifth NRFB CW calibration pulse within 19 ms",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "3a9769fb9d2bee33"
+  },
+  {
+   "sha": "3f0de1e013caaf3807cbde4a946c73cd250203df",
+   "date": "2026-12-18",
+   "time": 1797628482,
+   "subject": "merge: bring 1.0.26 into the NRFB CW calibration branch",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "2107678c12aeadb2"
+  },
+  {
+   "sha": "963775362930e43c36f070701e8ef6d66576660b",
+   "date": "2026-12-17",
+   "time": 1797537375,
+   "subject": "release 1.0.26: version, README, ROADMAP, the API baseline and testing.md",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "c1fe7acc84217b1e"
+  },
+  {
+   "sha": "1f11c876ec2a993057130d18bbdfd51a3f7375a6",
+   "date": "2026-12-17",
+   "time": 1797537076,
+   "subject": "Merge main into fix/wfm-fm-meter",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "d01e780446fd7eee"
+  },
+  {
+   "sha": "133276498b45ee2f04e44abe661a52fdfc47b666",
+   "date": "2026-12-17",
+   "time": 1797536668,
+   "subject": "Merge main into app-storage-capacity: keep both sides of testing.md and news.js",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "583fca8a125051a7"
+  },
+  {
+   "sha": "8c1557ec8d29b0b96df8fe2cc515ef0681782278",
+   "date": "2026-12-17",
+   "time": 1797536317,
+   "subject": "Merge main",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "09b317690f4680cb"
+  },
+  {
+   "sha": "4ba59f971633284db7b82a9860f9083c862df484",
+   "date": "2026-12-17",
+   "time": 1797536278,
+   "subject": "Merge main into fix/wfm-fm-meter",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "cd620e97d12dd0f7"
+  },
+  {
+   "sha": "e9eebcbffe51163a09bef91e3955e96b72647585",
+   "date": "2026-12-17",
+   "time": 1797536153,
+   "subject": "Merge main into tones: keep both sides of AGENTS.md, testing.md and news.js; tick the boxes Sean tried",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "9681eb8103df29c5"
+  },
+  {
+   "sha": "6bee3862dd53524c37576e579bdc59276e762833",
+   "date": "2026-12-17",
+   "time": 1797532533,
+   "subject": "power switch: switched on again while the screen dims, the radio restarts at once",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "e2737ac026f76b15"
+  },
+  {
+   "sha": "b0f95b543434d31e04a11fdf6066faa61e55f77b",
+   "date": "2026-12-12",
+   "time": 1797063249,
+   "subject": "Merge pull request #69 from MegaTheLEGEND/release-1.0.25",
+   "branches": [
+    "i18n",
+    "main"
+   ],
+   "switches": 23,
+   "fw": "638d96c6b76c3d0a"
+  },
+  {
+   "sha": "43265a1bcf81d0c90d24121e914d5c6e75f97e64",
+   "date": "2026-12-11",
+   "time": 1797059140,
+   "subject": "tests: remove scratch files committed by mistake",
+   "branches": [
+    "theme-fonts"
+   ],
+   "tips": [
+    "theme-fonts"
+   ],
+   "switches": 22,
+   "fw": "410b644a047b5cb9"
+  },
+  {
+   "sha": "7c817a9fefd95ebf7bb3061f4b35c845b76f99f7",
+   "date": "2026-12-09",
+   "time": 1796860896,
+   "subject": "version 1.0.24: release notes, news, and the wiki for zones, the CPS, the mic and the LEDs",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts"
+   ],
+   "switches": 22,
+   "fw": "cd76536c132b2468"
+  },
+  {
+   "sha": "a940678f846a16784e7654081c58adede1b0bd37",
+   "date": "2026-12-08",
+   "time": 1796756766,
+   "subject": "update mode: fix the read time-out (issue 27)",
+   "branches": [
+    "update-timing"
+   ],
+   "tips": [
+    "update-timing"
+   ],
+   "switches": 22,
+   "fw": "a09b431c42682e2f"
+  },
+  {
+   "sha": "aac9c6547ec8c3c7929604359c37d0117ce5d047",
+   "date": "2026-12-08",
+   "time": 1796722372,
+   "subject": "Merge pull request #17 from MegaTheLEGEND/app-api",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 22,
+   "fw": "0b58e21c4fd18532"
+  },
+  {
+   "sha": "89a21f5b7816cf4d92f0042a5b7b6fd12ee13353",
+   "date": "2026-12-07",
+   "time": 1796677913,
+   "subject": "Merge pull request #9 from MegaTheLEGEND/release/1.0.22",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 22,
+   "fw": "b97182517294afef"
+  },
+  {
+   "sha": "ca62dccc2a34f9cc6b4a9ef5d67abec861456152",
+   "date": "2026-12-03",
+   "time": 1796338052,
+   "subject": "version 1.0.21: DTMF from the keypad, smoother audio, channel mode keeps the channel, WEATHER 1.1, version from the tag",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 21,
+   "fw": "1dbbe19a94ee343a"
+  },
+  {
+   "sha": "d41e6ade7a43193e936e9c0ddcfe7a7d73946063",
+   "date": "2026-12-03",
+   "time": 1796294888,
+   "subject": "version: FW_VERSION 1.0.20 (1.0.19 and 1.0.20 were tagged without raising it)",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 21,
+   "fw": "f5e688e80e49d5e9"
+  },
+  {
+   "sha": "0628ae24efa46b0ddaadd9ed5cac08ddfaf983c7",
+   "date": "2026-12-03",
+   "time": 1796291803,
+   "subject": "version 1.0.19: AUDIO LINK, installed apps run from a cache of the main flash",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 21,
+   "fw": "161651b80ba5813b"
+  },
+  {
+   "sha": "0617353d3d9df61d40cfcc3c1b666305a5bcde4f",
+   "date": "2026-12-03",
+   "time": 1796288028,
+   "subject": "version 1.0.18: apps installed, not built in; 64 of them; any app on BUTTON MAP",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 21,
+   "fw": "5626e8a915c35c31"
+  },
+  {
+   "sha": "481b9e25871e76cf347fe333e15266c7251b1b2b",
+   "date": "2026-12-03",
+   "time": 1796259873,
+   "subject": "version 1.0.17: squelch, step and modulation follow the channel",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 41,
+   "fw": "2676458662babf5d"
+  },
+  {
+   "sha": "8aa38d7378993af3643f76374eb4331b3aa2eca3",
+   "date": "2026-12-03",
+   "time": 1796259359,
+   "subject": "version 1.0.16: one app, several modes; NXDN and P25",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 41,
+   "fw": "bfbf15f3c18916e1"
+  },
+  {
+   "sha": "885e6fde90e80666637fc0ad8a3f1ac9cd58efa9",
+   "date": "2026-12-02",
+   "time": 1796253944,
+   "subject": "version 1.0.15: each radio its own Bluetooth address; modes with Bluetooth on",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 41,
+   "fw": "1345f5686ed82560"
+  },
+  {
+   "sha": "36a3d2ad7ebef36335bc13042485694308d1c08b",
+   "date": "2026-12-02",
+   "time": 1796252400,
+   "subject": "version 1.0.14: each channel keeps its own modulation, mode, step, squelch",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 41,
+   "fw": "deccc7584dd728ea"
+  },
+  {
+   "sha": "6acdb2270fedfb65d3710ce68b73f24ae55edfa4",
+   "date": "2026-12-02",
+   "time": 1796247373,
+   "subject": "version 1.0.13: POWER OFF, 10 Hz typing, VFO/MR fix, modes over dual watch",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 41,
+   "fw": "f570fb83dd8de177"
+  },
+  {
+   "sha": "ac4cf0831b3aeb857a687fb050747d8c8a8deeb1",
+   "date": "2026-12-02",
+   "time": 1796236532,
+   "subject": "version 1.0.12: APRS as a mode, modes say who talks",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 41,
+   "fw": "e37f38bf4b694cef"
+  },
+  {
+   "sha": "93175e019d1bc4278de0af49fb0d2e8376a475b4",
+   "date": "2026-12-02",
+   "time": 1796208518,
+   "subject": "version 1.0.11: modes from apps (RX-P25, NXDN48), whole app cards",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 41,
+   "fw": "2c4bb1de0b2d29ad"
+  },
+  {
+   "sha": "6366eca51f26d3b20afd580918de8e3f1c1a4962",
+   "date": "2026-12-02",
+   "time": 1796199586,
+   "subject": "version 1.0.10: apps play sound, apps up to 48 KB, P25 and NXDN voice",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 41,
+   "fw": "edfcdf0696704ae9"
+  },
+  {
+   "sha": "8722ffa4901062189b3c2e20068e29b97f5d116e",
+   "date": "2026-12-01",
+   "time": 1796084156,
+   "subject": "version 1.0.9: faster Bluetooth, the update page gets over a lost link",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 41,
+   "fw": "28d64dd614b1ea80"
+  },
+  {
+   "sha": "d76c2283de61fdce3487e0fe78c4a7de138c686c",
+   "date": "2026-11-30",
+   "time": 1796078613,
+   "subject": "version 1.0.8: apps in the external flash, one list on the Apps page; the docs gone through",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 41,
+   "fw": "5f27e152598efda3"
+  },
+  {
+   "sha": "d44463e9e12072d3a98a8743b57d1db6313ea136",
+   "date": "2026-11-30",
+   "time": 1796070909,
+   "subject": "version 1.0.7: the charger seen: a bolt, waking from sleep, CHG SLEEP; BITCHAT 3.0 with private chats",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 46,
+   "fw": "0ba72b605d4e055d"
+  },
+  {
+   "sha": "2b474de0e3d0145fd43dab43c0a3854fdfa323cf",
+   "date": "2026-11-30",
+   "time": 1796035038,
+   "subject": "version 1.0.6: Bluetooth that stays: pair once, private addresses, BITCHAT in the background, the page as a phone app",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 46,
+   "fw": "c5fc87c649c2168c"
+  },
+  {
+   "sha": "e085a1b0bb47642462ecd55db656ba35babf534b",
+   "date": "2026-11-30",
+   "time": 1796013924,
+   "subject": "version 1.0.5: SSB receive, AM FIX, BITCHAT 2.0; the key test out of the default build",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 46,
+   "fw": "a68d4fc43d08b30d"
+  },
+  {
+   "sha": "34db386d4a2b959fef84879d841504dac9d2edec",
+   "date": "2026-11-30",
+   "time": 1796011280,
+   "subject": "version 1.0.4: a name for the radio, the extra apps, BITCHAT, AES TEXT 2.0",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 46,
+   "fw": "632b2c15c49248bb"
+  },
+  {
+   "sha": "808864af0cee74b392880e434f5f4e86161ff544",
+   "date": "2026-11-29",
+   "time": 1795993148,
+   "subject": "release notes: one line a paragraph, as GitHub shows line ends",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 47,
+   "fw": "08c32e4dcb33ea86"
+  },
+  {
+   "sha": "bcc8bbc2363ebafb8a8212c37bdd3791733af333",
+   "date": "2026-11-29",
+   "time": 1795944455,
+   "subject": "version 1.0.2: apps and system updates write the right flash, updates in parts, remote control, APRS messages, the menu fix; FM transmit works on a radio (off by default)",
+   "branches": [
+    "i18n",
+    "main",
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 44,
+   "fw": "bc8019250d5c743b"
+  },
+  {
+   "sha": "72aa2f762d3096decbe604dfb137ff9c1922d130",
+   "date": "2026-11-27",
+   "time": 1795848587,
+   "subject": "version 1.0.1: 1.0.0 plus the Bluetooth connect fixes, rescue mode in every build, Wireless CPS (SDK edition)",
+   "branches": [
+    "theme-fonts",
+    "update-timing"
+   ],
+   "switches": 25,
+   "fw": "2ce0ffac9b43110c"
+  }
+ ]
+}

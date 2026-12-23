@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden menu | Open UV-5R Mini wiki</title>
+<meta name="description" content="The three settings behind a power-on key: REGION, TX LOCK and PC INSTALL, and what each value does.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="index.html"><span class="mark">UV-5R</span> Mini wiki</a>
+  <select id="ver" aria-label="Version of the wiki"><option value="hidden.html" selected>main</option><option value="v/v1.0.26/hidden.html">v1.0.26</option><option value="v/v1.0.25/hidden.html">v1.0.25</option><option value="v/v1.0.24/hidden.html">v1.0.24</option><option value="v/v1.0.23/hidden.html">v1.0.23</option><option value="v/v1.0.22/hidden.html">v1.0.22</option></select>
+  <nav class="site" aria-label="The project">
+    <a href="../index.html">About</a>
+    <a href="../flash.html">Build and flash</a>
+    <a href="../remote.html#apps">Apps</a>
+    <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="find"><label for="q">Find a page</label>
+      <input id="q" type="search" placeholder="keys, menu, apps" autocomplete="off" spellcheck="false"></div>
+    <nav class="nav" aria-label="Wiki pages">
+<p class="group">Getting started</p><ul>
+<li><a href="index.html">Open UV-5R Mini wiki</a></li>
+<li><a href="install.html">Installation</a></li>
+<li><a href="screen.html">Main screen</a></li>
+<li><a href="keys.html">Key bindings</a></li>
+<li><a href="memory-map.html">Flash memory map</a></li>
+</ul>
+<p class="group">Radio reference</p><ul>
+<li><a href="menu.html">Menu reference</a></li>
+<li><a href="hidden.html" class="on">Hidden menu</a></li>
+<li><a href="features.html">Feature status</a></li>
+</ul>
+<p class="group">Apps</p><ul>
+<li><a href="apps.html">Apps</a></li>
+<li><a href="apps-listen.html">Receiver apps</a></li>
+<li><a href="apps-tools.html">Utility apps</a></li>
+<li><a href="apps-digital.html">Digital mode apps</a></li>
+<li><a href="apps-games.html">Games</a></li>
+<li><a href="apps-bluetooth.html">Bluetooth apps</a></li>
+<li><a href="bluetooth.html">Bluetooth</a></li>
+</ul>
+<p class="group">Computer and cable</p><ul>
+<li><a href="computer.html">Web tools and cable</a></li>
+<li><a href="updates.html">Firmware and app updates</a></li>
+</ul>
+<p class="group">Development</p><ul>
+<li><a href="make-apps.html">App development</a></li>
+<li><a href="app-api.html">App API reference</a></li>
+</ul>
+<p class="group">Support</p><ul>
+<li><a href="help.html">Troubleshooting</a></li>
+<li><a href="contribute.html">Contributing</a></li>
+</ul>
+    </nav>
+    <p class="side-foot">This wiki is written by hand in <code>wiki/</code> and built into the site. <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/wiki/README.md">How to add a page</a>.</p>
+  </aside>
+  <main id="main">
+    <p class="crumb">Radio reference</p>
+    <h1>Hidden menu</h1>
+<nav class="page-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#opening-it">Opening it</a></li><li><a href="#region">REGION</a></li><li><a href="#tx-lock">TX LOCK</a></li><li><a href="#pc-install">PC INSTALL</a></li><li><a href="#from-the-web-page">From the web page</a></li><li><a href="#what-has-been-tested">What has been tested</a></li></ul></nav>
+<p>Three settings are not in the ordinary menu: REGION, TX LOCK and PC INSTALL. They appear only when the radio is switched on with <code>=</code> held. The first two decide where the radio may transmit; PC INSTALL decides whether an app can go in over the cable without anyone touching the radio. They are kept out of the normal menu because a change to the first two can take the radio outside the bands it was built for, and the third lets a computer put code on it.</p>
+<h2 id="opening-it">Opening it</h2>
+<ol><li>Switch the radio off.</li><li>Hold the side key <code>=</code> and switch the radio on. Keep it held until the menu appears.</li><li>The menu opens on SYSTEM with REGION selected. The three items are at the end of SYSTEM, after the ordinary items.</li><li>Let go of <code>=</code>. That press does not act on the menu.</li></ol>
+<figure><img src="img/menu_hidden.png" alt="SYSTEM with the hidden items, REGION selected and its number in yellow"><figcaption>SYSTEM with the hidden items, REGION selected and its number in yellow</figcaption></figure>
+<p>The numbers of the three items, and the item number in the corner, are yellow. That is how they are told apart from the ordinary menu. The menu does not close by itself while they are open, so MENU EXIT does not apply here: leave with <code>EXIT</code>.</p>
+<p>They stay until the menu is left for the main screen. Open the menu again and they are gone.</p>
+<p>Hold PTT-A as well and the radio starts the cable update mode instead (PTT-A + <code>=</code>), not this menu. On a hardware V1.0 radio that button is PTT-B (<a href="install.html">Installing</a>).</p>
+<blockquote class="note"><p>Note: a radio switched on with <code>=</code> held also transmits with the battery under 5 % until the next start. Normally it refuses below 5 %. The hidden menu and that exception come from the same key.</p></blockquote>
+<h2 id="region">REGION</h2>
+<p>REGION sets the amateur band edges and the personal radio service that TX LOCK offers.</p>
+<div class="tw"><table><thead><tr><th>REGION</th><th>Amateur bands</th><th>Local service</th></tr></thead><tbody><tr><td>ITU</td><td>144 to 146 MHz, 430 to 440 MHz</td><td>none</td></tr><tr><td>US</td><td>144 to 148 MHz, 420 to 450 MHz</td><td>GMRS</td></tr><tr><td>EU/UK</td><td>144 to 146 MHz, 430 to 440 MHz</td><td>PMR446</td></tr><tr><td>AU</td><td>144 to 148 MHz, 420 to 450 MHz</td><td>UHF CB</td></tr></tbody></table></div>
+<p>ITU is the part common to the three ITU regions. It has no local service, so TX LOCK there offers only LOCKED, HAM and UNLOCKED, and a build without UNLOCKED leaves LOCKED and HAM.</p>
+<p>Changing the region keeps the TX LOCK mode if the new region has it. Otherwise the radio falls back to HAM, so a radio left in GMRS that is changed to EU/UK does not stay on GMRS.</p>
+<p>A build can decide the region itself. With <code>REGION=1</code>, <code>2</code> or <code>3</code> the item beeps and will not change. With <code>ENABLE_REGIONS=0</code> there is no region choice and the radio uses ITU.</p>
+<h2 id="tx-lock">TX LOCK</h2>
+<p>TX LOCK says what the transmitter may do. HAM is the default.</p>
+<div class="tw"><table><thead><tr><th>Value</th><th>What it allows</th></tr></thead><tbody><tr><td>LOCKED</td><td>Nothing. PTT is refused with <code>TX LOCKED</code></td></tr><tr><td>HAM</td><td>The region's two amateur bands</td></tr><tr><td>GMRS, PMR446 or UHF CB</td><td>Only the region's local service channels, with their power and width rules</td></tr><tr><td>HAM plus that service</td><td>Both of the above</td></tr><tr><td>UNLOCKED</td><td>Any frequency the radio has a transmit path and calibration for</td></tr></tbody></table></div>
+<p>The list follows the region: ITU has LOCKED, HAM and UNLOCKED; US has GMRS and HAM+GMRS in place of the ITU service; EU/UK has PMR446 and HAM+PMR446; AU has UHF CB and HAM+UHF CB. The choice is written with the settings when the key is let go and is kept across a power-off.</p>
+<p>HAM checks the band, not a licence. In the US, 145.900 MHz is inside 144 to 148 and transmits; in Europe the same frequency is outside 144 to 146 and is refused with <code>NO TX: NOT HAM BAND</code>. Nothing outside the two bands is allowed in this mode, whatever the radio can tune.</p>
+<p>The local services have their own channel, power and width rules:</p>
+<div class="tw"><table><thead><tr><th>Service</th><th>Channels</th><th>Rules</th></tr></thead><tbody><tr><td>GMRS (US)</td><td>1 to 7 at 462.5625 to 462.7125 MHz, 15 to 22 at 462.5500 to 462.7250, repeater inputs at 467.5500 to 467.7250</td><td>Channels 8 to 14 at 467.5625 to 467.7125 need LOW power and NARROW</td></tr><tr><td>PMR446 (EU/UK)</td><td>16 channels of 12.5 kHz from 446.00625 to 446.19375 MHz</td><td>LOW power and NARROW</td></tr><tr><td>UHF CB (AU)</td><td>80 channels of 12.5 kHz from 476.425 to 477.4125 MHz</td><td>NARROW. Channels 22 and 23 are data only, and 61 to 63 are reserved, so they are refused</td></tr></tbody></table></div>
+<p>A frequency off the channel grid is refused with <code>NO TX: NOT GMRS CH</code>, <code>NO TX: NOT PMR446</code> or <code>NO TX: NOT UHF CB</code>, or with the combined message when HAM plus the service is set. A channel that has the right frequency but the wrong power or width says so: <code>GMRS 8-14: LOW PWR</code>, <code>GMRS 8-14: NARROW</code>, <code>PMR446: LOW PWR</code>, <code>PMR446: NARROW</code>, <code>UHF CB: NARROW</code> or <code>UHF CB 22/23: DATA</code>.</p>
+<p>UNLOCKED removes the band lock, not the rest of the checks. The radio still refuses AM, airband and 200 to 300 MHz (there is no transmit path there), receive-only channels, and frequencies without calibration, with <code>NO TX IN AM</code>, <code>NO TX PATH HERE</code>, <code>RX ONLY CHANNEL</code>, <code>NO TX: NO CALIB</code> or <code>NO TX: CALIB 0</code>.</p>
+<p>The TX lock counts for apps too: an app that asks to transmit goes through the same check.</p>
+<p>A build can leave modes out. <code>ENABLE_REGIONS=0</code> gives LOCKED, HAM on the ITU bands, and UNLOCKED only. <code>ENABLE_TX_UNLOCK=0</code> removes UNLOCKED.</p>
+<blockquote class="note"><p>Note: the local services have licence, power, type approval and antenna rules of their own. The radio checks the channel, the power setting and the width; everything else is the operator's responsibility. This radio is not type approved for any of them.</p></blockquote>
+<h2 id="pc-install">PC INSTALL</h2>
+<p>PC INSTALL decides what an update may do over the cable without a key on the radio. Its value is ASK, APPS or APPS+SYS.</p>
+<div class="tw"><table><thead><tr><th>Value</th><th>What goes in without a key</th></tr></thead><tbody><tr><td>ASK</td><td>Nothing. Every update waits for MENU on the radio</td></tr><tr><td>APPS</td><td>An app for the external flash, over the cable</td></tr><tr><td>APPS+SYS</td><td>Also a system patch and apps in the chip's flash, when the update named them</td></tr></tbody></table></div>
+<p>The rest still asks. Deleting an app is always asked for, and every update over Bluetooth is asked for. The cable update mode, and the core it writes, are not reachable this way.</p>
+<p>Only the radio's own keys change PC INSTALL. A key sent over the cable or Bluetooth is ignored and the radio beeps. It is not in the web page's Tools tab either. The value is kept across a power-off.</p>
+<blockquote class="note"><p>Warning: with APPS, any program on a PC with the cable in can put an app on the radio, and an app runs with the firmware's access to the flash and the radio. Set it back to ASK when the install is done.</p></blockquote>
+<h2 id="from-the-web-page">From the web page</h2>
+<p>While the hidden menu is open, the web page's Tools tab lists REGION and TX LOCK and can change them over the cable or the Bluetooth serial link. PC INSTALL is never listed there. The menu on the radio does the same, and the setting is saved the same way.</p>
+<h2 id="what-has-been-tested">What has been tested</h2>
+<ul><li><code>tests/ui_preview.py</code> draws the SYSTEM page with the three hidden rows, their yellow numbers and REGION's value, on the PC.</li><li><code>tests/radio_host.py</code> builds the transmit lock with stand-in drivers and checks every mode at the band edges, and the local services' channel, power and width rules.</li><li><code>tests/pcinst_emu.mjs</code> runs a built image in the emulator: PC INSTALL starts at ASK, a key over the link does not change it, the radio's own key does, it is kept over a power-off, and with APPS an app over the cable is let in while the system is still asked for.</li></ul>
+<p>The hidden menu itself has not been tried on a radio. The repository's roadmap has it as PC-checked, from the build and the host tests, and not tried on hardware. Treat the menu, and transmit in GMRS, PMR446 or UHF CB, as untested until someone reports otherwise.</p>
+<p><a href="keys.html">Keys and shortcuts</a> has the menu keys, and <a href="menu.html">The menu</a> has the ordinary items.</p>
+<nav class="pager"><a class="prev" href="menu.html"><span>Previous</span>Menu reference</a><a class="next" href="features.html"><span>Next</span>Feature status</a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Open UV-5R Mini is an independent project. Baofeng did not make it and does not support it. The
+     firmware and this wiki are on <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>.</p>
+  <p>No build is known to be safe to flash. Read <a href="../flash.html">the flasher page</a> and back up your radio first.</p>
+</footer>
+<script src="wiki.js"></script>
+</body>
+</html>
