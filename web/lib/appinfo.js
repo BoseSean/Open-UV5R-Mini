@@ -4,6 +4,8 @@
 // flash's (lib/ours.js).
 // An app of a newer version that is missing here still shows, with its switch's help text. id: src/module/modules.def.
 
+import { isZh, t } from './i18n.js';
+
 export const APPS = [
   { id: 0, sw: 'ENABLE_APP_FM', name: 'FM RADIO', title: 'FM radio', cat: 'Listen', img: 'app_fm_rds',
     text: 'Broadcast radio from 64 to 108 MHz with presets and RDS. It needs a system built with FM, which the usual builds are.',
@@ -108,7 +110,7 @@ export function appAuthor(author) {
   if (!author) return [];
   const a = document.createElement('a');
   a.href = 'https://github.com/' + author.slice(1); a.textContent = author; a.target = '_blank'; a.rel = 'noopener noreferrer';
-  return [' · by ', a];
+  return [isZh() ? ' · 作者 ' : ' · by ', a];
 }
 
 // an app's picture, or a tile with its first letters (the radio's own screen colours)
@@ -147,14 +149,14 @@ export function appText(text) {
 export function leaving(href) {
   const make = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
   const d = make('dialog', 'leaving', ''), acts = make('div', 'leaving-acts', '');
-  const stay = make('button', '', 'Cancel'), go = make('button', 'primary', 'Continue');
+  const stay = make('button', '', t('Cancel')), go = make('button', 'primary', t('Continue'));
   stay.type = go.type = 'button';
   stay.onclick = () => d.close();
   go.onclick = () => { d.close(); window.open(href, '_blank', 'noopener,noreferrer'); };
   d.onclose = () => d.remove();
   acts.append(stay, go);
-  d.append(make('h2', '', "You're leaving Open UV-5R Mini"),
-    make('p', '', "This link goes to a site that isn't part of this project. We don't run it or check what's on it."),
+  d.append(make('h2', '', t("You're leaving Open UV-5R Mini")),
+    make('p', '', t("This link goes to a site that isn't part of this project. We don't run it or check what's on it.")),
     make('p', 'leaving-url', href), acts);
   document.body.append(d);
   d.showModal();

@@ -198,6 +198,12 @@ footer p { max-width: 70ch; }
 .site-nav a { color: var(--muted); text-decoration: none; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--ink); text-decoration: underline;
   text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.site-nav .lang-btn { padding: .1rem .5rem; font: 600 .78rem/1.4 var(--f-label); letter-spacing: .06em;
+  color: var(--ink); border-radius: 3px; min-height: 0; align-self: center; }
+.conn-bar .lang-btn-sm { flex: none; min-width: 3.1rem; min-height: 2.5rem; padding: 0 .5rem; font-size: .82rem; }
+.more-sheet .lang-btn-menu { display: flex; align-items: center; min-height: 3rem; padding: 0 .4rem;
+  border: 0; background: none; color: var(--ink); font-weight: 600; text-align: left; border-radius: 4px; }
+.more-sheet .lang-btn-menu:active { background: var(--paper); }
 .top-row .build-id { flex-basis: 100%; }
 
 /* links that look like buttons */
@@ -286,6 +292,8 @@ label.add input { margin: 0; }
   .status-table td { display: block; border: 0; padding: .1rem 0; }
   .status-table td:nth-child(2)::before { content: "On a radio: "; color: var(--ok); font-weight: 600; }
   .status-table td:nth-child(3)::before { content: "PC only: "; color: var(--muted); font-weight: 600; }
+  :root[lang="zh-CN"] .status-table td:nth-child(2)::before { content: "已实机验证："; }
+  :root[lang="zh-CN"] .status-table td:nth-child(3)::before { content: "仅电脑测试："; }
 }
 .pages { margin: 0; }
 .pages dt { font-weight: 600; margin-top: .8rem; }
@@ -331,6 +339,9 @@ label.add input { margin: 0; }
     grid-auto-columns: minmax(0, 1fr); gap: 0; height: var(--bar); padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--surface); border-top: 1px solid var(--rule); }
   .site-nav a { display: grid; place-items: center; font-size: .8rem; letter-spacing: .03em; border-top: 3px solid transparent; }
+  .site-nav .lang-btn { display: grid; place-items: center; border: 0; border-radius: 0; background: none;
+    padding: 0; min-height: 0; font-size: .8rem; letter-spacing: .03em; color: var(--muted);
+    border-top: 3px solid transparent; align-self: stretch; }
   .site-nav a[aria-current="page"], .site-nav a:hover { text-decoration: none; }
   .site-nav a[aria-current="page"] { color: var(--accent); border-top-color: var(--accent); }
   .top-row { padding-block: .8rem .6rem; gap: .2rem; }

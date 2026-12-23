@@ -338,12 +338,91 @@ def check_build_and_web():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def check_web_i18n():
+    js_files = [
+        'web/lib/i18n.js', 'web/lib/i18n-zh.js', 'web/lib/appinfo.js', 'web/lib/working.js',
+        'web/lib/pwa.js', 'web/app.js', 'web/remote.js', 'web/apps.js', 'web/tools.js',
+        'web/cps.js', 'web/make.js', 'web/sources.js', 'web/sw.js',
+    ]
+    for rel in js_files:
+        subprocess.run(['node', '--check', os.path.join(ROOT, rel)], check=True)
+    script = r'''
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { getLang, isZh, setLang, t, tr, trCat, trApp, trSettingHelp } from './web/lib/i18n.js';
+import { ZH } from './web/lib/i18n-zh.js';
+import { APPS } from './web/lib/appinfo.js';
+import { CATS } from './web/lib/ours.js';
+import * as Cps from './web/lib/cps.js';
+
+assert.equal(getLang(), 'en');
+assert.equal(isZh(), false);
+assert.equal(t('Connect'), 'Connect');
+
+setLang('zh-CN');
+assert.equal(getLang(), 'zh-CN');
+assert.equal(isZh(), true);
+assert.equal(t('Connect'), '连接');
+assert.equal(t('Hello {name}', { name: 'A' }), 'Hello A');
+assert.equal(tr('ufw file flash.bin'), 'UFW 文件 flash.bin');
+assert.equal(tr('Receive: below 18 MHz.'), '接收：below 18 MHz。');
+assert.ok(trSettingHelp('BACKLIGHT', 'fallback').length > 0);
+assert.equal(trSettingHelp('背光时间', 'fallback'), trSettingHelp('BACKLIGHT', 'fallback'));
+assert.equal(trCat('Tools'), '实用工具');
+assert.ok(trApp(APPS[0]).title !== APPS[0].title);
+
+setLang('en');
+assert.equal(isZh(), false);
+assert.equal(trSettingHelp('BACKLIGHT', 'fallback'), 'fallback');
+
+for (const page of ['web/index.html', 'web/flash.html', 'web/remote.html']) {
+  const html = fs.readFileSync(page, 'utf8');
+  for (const m of html.matchAll(/data-i18n="([^"]+)"/g)) {
+    assert.ok(ZH.dom[m[1]]?.length, `${page}: missing ZH.dom[${m[1]}]`);
+  }
+  for (const m of html.matchAll(/<([a-z0-9]+)\b[^>]*data-i18n-html="([^"]+)"[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    const [, tag, key, inner] = m;
+    assert.ok(ZH.domHtml[key]?.length, `${page}: missing ZH.domHtml[${key}]`);
+    assert.ok(!/<(input|select|textarea|button|canvas)\b/i.test(inner),
+      `${page}: <${tag} data-i18n-html="${key}"> wraps interactive control`);
+  }
+  for (const m of html.matchAll(/data-i18n-html="([^"]+)"/g)) {
+    assert.ok(ZH.domHtml[m[1]]?.length, `${page}: missing ZH.domHtml[${m[1]}]`);
+  }
+  for (const attr of ['placeholder', 'aria', 'title']) {
+    const re = new RegExp(`data-i18n-${attr}="([^"]+)"`, 'g');
+    for (const m of html.matchAll(re)) {
+      assert.ok((ZH.dom[m[1]] || ZH.text[m[1]])?.length, `${page}: missing ZH.dom/text[${m[1]}]`);
+    }
+  }
+}
+
+for (const a of APPS) {
+  const k = a.sw || a.name;
+  assert.ok(ZH.apps[k]?.title && ZH.apps[k]?.text, `missing ZH.apps[${k}]`);
+}
+for (const c of CATS) {
+  assert.ok(ZH.cats[c]?.length, `missing ZH.cats[${c}]`);
+}
+for (const s of Cps.SETTINGS) {
+  assert.ok(ZH.cpsSettings[s.name]?.length, `missing ZH.cpsSettings[${s.name}]`);
+}
+for (const p of Cps.PRESETS) {
+  assert.ok(ZH.cpsPresets[p.id]?.name && ZH.cpsPresets[p.id]?.note, `missing ZH.cpsPresets[${p.id}]`);
+}
+console.log('i18n_web_ui: ok (%d js checked, %d apps, %d cps settings)',
+  13, APPS.length, Cps.SETTINGS.length);
+'''
+    subprocess.run(['node', '--input-type=module', '-e', script], cwd=ROOT, check=True)
+
+
 def main():
     check_catalog()
     check_runtime_c()
     check_core_isolation()
     check_font_size()
     check_build_and_web()
+    check_web_i18n()
     print('i18n_host: all passed')
 
 

@@ -16,88 +16,88 @@
   <div class="wrap top-row">
     <div>
       <p class="brand">Open UV-5R Mini</p>
-      <h1>Build and flash</h1>
+      <h1 data-i18n="flash.h1">Build and flash</h1>
     </div>
-    <nav class="site-nav" aria-label="Pages">
-      <a href="index.html">About</a>
-      <a href="flash.html" aria-current="page"><span class="long">Build and flash</span><span class="short">Flash</span></a>
-      <a href="remote.html#remote"><span class="long">Remote control</span><span class="short">Remote</span></a>
-      <a href="remote.html#apps">Apps</a>
-      <a href="remote.html#tools">Tools</a>
-      <a href="wiki/index.html">Wiki</a>
-      <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini">GitHub</a>
+    <nav class="site-nav" aria-label="Pages" data-i18n-aria="nav.pages">
+      <a href="index.html" data-i18n="nav.about">About</a>
+      <a href="flash.html" aria-current="page"><span class="long" data-i18n="nav.flashLong">Build and flash</span><span class="short" data-i18n="nav.flashShort">Flash</span></a>
+      <a href="remote.html#remote"><span class="long" data-i18n="nav.remoteLong">Remote control</span><span class="short" data-i18n="nav.remoteShort">Remote</span></a>
+      <a href="remote.html#apps" data-i18n="nav.apps">Apps</a>
+      <a href="remote.html#tools" data-i18n="nav.tools">Tools</a>
+      <a href="wiki/index.html" data-i18n="nav.wiki">Wiki</a>
+      <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini" data-i18n="nav.github">GitHub</a>
     </nav>
-    <p class="build-id">site <code id="build-id">…</code></p>
+    <p class="build-id"><span data-i18n="flash.site">site</span> <code id="build-id">…</code></p>
   </div>
 </header>
 
-<nav class="status" aria-label="Progress">
+<nav class="status" aria-label="Progress" data-i18n-aria="flash.progressAria">
   <div class="wrap status-row">
-    <div class="cell"><span class="k">Radio</span><span class="v" id="st-radio">not chosen</span></div>
-    <div class="cell"><span class="k">Stock file</span><span class="v" id="st-stock">not loaded</span></div>
-    <div class="cell"><span class="k">Loader patch</span><span class="v" id="st-patch">not loaded</span></div>
-    <div class="cell"><span class="k">Version</span><span class="v" id="st-ver">loading</span></div>
-    <div class="cell"><span class="k">Firmware</span><span class="v" id="st-fw">not built</span></div>
-    <div class="cell"><span class="k">Checks</span><span class="v" id="st-checks">–</span></div>
+    <div class="cell"><span class="k" data-i18n="flash.stRadio">Radio</span><span class="v" id="st-radio" data-i18n="flash.notChosen">not chosen</span></div>
+    <div class="cell"><span class="k" data-i18n="flash.stStock">Stock file</span><span class="v" id="st-stock" data-i18n="flash.notLoaded">not loaded</span></div>
+    <div class="cell"><span class="k" data-i18n="flash.stPatch">Loader patch</span><span class="v" id="st-patch" data-i18n="flash.notLoaded">not loaded</span></div>
+    <div class="cell"><span class="k" data-i18n="flash.stVer">Version</span><span class="v" id="st-ver" data-i18n="flash.loading">loading</span></div>
+    <div class="cell"><span class="k" data-i18n="flash.stFw">Firmware</span><span class="v" id="st-fw" data-i18n="flash.notBuilt">not built</span></div>
+    <div class="cell"><span class="k" data-i18n="flash.stChecks">Checks</span><span class="v" id="st-checks">–</span></div>
   </div>
 </nav>
 
 <main class="wrap">
-  <p class="intro">Pick your radio, the apps and the features you want, build the firmware right here in the browser, and flash it to the radio
+  <p class="intro" data-i18n-html="flash.intro">Pick your radio, the apps and the features you want, build the firmware right here in the browser, and flash it to the radio
     over a K1 programming cable. The compiler runs on this page, so nothing is uploaded anywhere and your stock file
     stays on your computer. New here? The <a href="index.html">about page</a> explains what this is.</p>
 
-  <p class="note"><strong>Updating from version 1.0.22 or older?</strong> Newer versions need one full update over the cable. The Apps
+  <p class="note" data-i18n-html="flash.note1022"><strong>Updating from version 1.0.22 or older?</strong> Newer versions need one full update over the cable. The Apps
     page can't do it. After that one time, updates work from the Apps page again.</p>
 
-  <p id="phone-note" class="note" hidden>You're on a device that can't flash a radio. That takes a computer with Chrome or Edge
+  <p id="phone-note" class="note" hidden data-i18n-html="flash.phoneNote">You're on a device that can't flash a radio. That takes a computer with Chrome or Edge
     and the cable. You can look around, and build and download a file. The <a href="remote.html#apps">Apps</a> and
     <a href="remote.html#remote">Remote</a> pages work over Bluetooth from an Android phone.</p>
 
   <section class="step risk" aria-labelledby="h-risk">
-    <h2 id="h-risk" class="label">Before you start</h2>
+    <h2 id="h-risk" class="label" data-i18n="flash.riskH">Before you start</h2>
     <div class="body">
-      <p><b>No build is known to be safe to flash.</b> This firmware is still being written, and so far it has run on
+      <p data-i18n-html="flash.risk1"><b>No build is known to be safe to flash.</b> This firmware is still being written, and so far it has run on
         exactly one radio.</p>
-      <p>The cable update mode lives in the app: it's our code that looks for <span class="upd-key">PTT-A</span> + <kbd>=</kbd> at power-on, not a
+      <p data-i18n-html="flash.risk2">The cable update mode lives in the app: it's our code that looks for <span class="upd-key">PTT-A</span> + <kbd>=</kbd> at power-on, not a
         boot loader. So if a build crashes before it gets that far, you can't flash the radio over the cable any more.
         Getting it back then means opening the case and using the chip's ROM mode, with wires on the G, M and P pads,
         an ESP32 sending the keys, and a full flash backup you made beforehand
         (<a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini/blob/main/docs/TESTING.md">TESTING.md</a> walks
         through it).</p>
-      <p>Transmit stays inside the amateur bands unless you change TX LOCK. Only transmit where you're licensed to.</p>
+      <p data-i18n="flash.risk3">Transmit stays inside the amateur bands unless you change TX LOCK. Only transmit where you're licensed to.</p>
     </div>
   </section>
 
   <section class="step" aria-labelledby="h-radio">
-    <h2 id="h-radio" class="label"><span class="n">1</span> Radio</h2>
+    <h2 id="h-radio" class="label"><span class="n">1</span> <span data-i18n="flash.step1">Radio</span></h2>
     <div class="body">
-      <p><b>What does the Hardware line in MENU › Radio Info say?</b></p>
-      <div class="choice" role="radiogroup" aria-label="Hardware version">
+      <p><b data-i18n="flash.hwQ">What does the Hardware line in MENU › Radio Info say?</b></p>
+      <div class="choice" role="radiogroup" aria-label="Hardware version" data-i18n-aria="flash.hwAria">
         <label class="opt"><input type="radio" name="hw" value="17" autocomplete="off">
-          <span class="lcd">V1.7</span><span class="sub">supported</span></label>
+          <span class="lcd">V1.7</span><span class="sub" data-i18n="flash.hwSupported">supported</span></label>
         <label class="opt"><input type="radio" name="hw" value="other" autocomplete="off">
-          <span class="lcd">V1.0</span><span class="sub">experimental</span></label>
+          <span class="lcd">V1.0</span><span class="sub" data-i18n="flash.hwExperimental">experimental</span></label>
       </div>
-      <p class="small">Already running Open-UV5R-Mini? MENU › ABOUT shows the hardware version on newer builds. On an older
+      <p class="small" data-i18n="flash.hwHint">Already running Open-UV5R-Mini? MENU › ABOUT shows the hardware version on newer builds. On an older
         one, pick V1.0 if your radio needed Swap PTT-A and PTT-B.</p>
       <p id="hw-msg" class="msg"></p>
       <div id="q-fw" hidden>
-        <p><b id="q-fw-text">What firmware version does MENU › Radio Info show?</b></p>
-        <div class="choice" role="radiogroup" aria-label="Firmware version">
+        <p><b id="q-fw-text" data-i18n="flash.fwQ">What firmware version does MENU › Radio Info show?</b></p>
+        <div class="choice" role="radiogroup" aria-label="Firmware version" data-i18n-aria="flash.fwAria">
         <label class="opt" id="o-fw27"><input type="radio" name="fwv" value="27" autocomplete="off">
-          <span class="lcd">V0.27</span><span class="sub">NRF radios</span></label>
+          <span class="lcd">V0.27</span><span class="sub" data-i18n="flash.fwNrf">NRF radios</span></label>
         <label class="opt" id="o-fw26"><input type="radio" name="fwv" value="26" autocomplete="off">
-          <span class="lcd">V0.26</span><span class="sub">hardware V1.0</span></label>
+          <span class="lcd">V0.26</span><span class="sub" data-i18n="flash.fwHw10">hardware V1.0</span></label>
         <label class="opt" id="o-fw04"><input type="radio" name="fwv" value="04" autocomplete="off">
-          <span class="lcd">V0.04</span><span class="sub">NRFB radios</span></label>
+          <span class="lcd">V0.04</span><span class="sub" data-i18n="flash.fwNrfb">NRFB radios</span></label>
         <label class="opt" id="o-fw05"><input type="radio" name="fwv" value="05" autocomplete="off">
-          <span class="lcd">V0.05</span><span class="sub">NRFB radios</span></label>
+          <span class="lcd">V0.05</span><span class="sub" data-i18n="flash.fwNrfb">NRFB radios</span></label>
         </div>
       </div>
       <div id="q-kind" hidden>
-        <p><b>Is it NRF or NRFB?</b> Switch the radio off, hold <kbd>8</kbd> and switch it on. For a second the screen shows it.</p>
-        <div class="choice" role="radiogroup" aria-label="Radio kind">
+        <p data-i18n-html="flash.kindQ"><b>Is it NRF or NRFB?</b> Switch the radio off, hold <kbd>8</kbd> and switch it on. For a second the screen shows it.</p>
+        <div class="choice" role="radiogroup" aria-label="Radio kind" data-i18n-aria="flash.kindAria">
         <label class="opt"><input type="radio" name="rkind" value="nrf" autocomplete="off">
           <span class="lcd">5RMINI NRF</span></label>
         <label class="opt"><input type="radio" name="rkind" value="nrfb" autocomplete="off">
@@ -106,25 +106,25 @@
         <p id="variant-msg" class="msg"></p>
       </div>
       <div id="files" hidden>
-        <p>The firmware goes into the radio's own stock update file, so the page needs two outside files. This site
+        <p data-i18n-html="flash.filesIntro">The firmware goes into the radio's own stock update file, so the page needs two outside files. This site
           does not hold Baofeng's file: your browser downloads it from where the
           <a href="https://github.com/MegaTheLEGEND/Open-UV5R-Mini#which-radio">README</a> links it. The patch comes
           from this site (an unmodified copy, <a href="vendor/mm9pdy/LICENSE.md">MM9PDY's licence</a>). Each is
           checked against its pinned SHA-256.</p>
         <ul class="small">
-          <li><b>Stock file</b>: <span id="stock-text"></span></li>
-          <li><b>Loader patch</b>: from MM9PDY's Codeplug Studio project. The stock file lacks the small update
+          <li><b data-i18n="flash.stockLabel">Stock file</b>: <span id="stock-text"></span></li>
+          <li data-i18n-html="flash.patchBullet"><b>Loader patch</b>: from MM9PDY's Codeplug Studio project. The stock file lacks the small update
             loader that writes a new app into flash; the patch adds it back, so the radio can take the update.</li>
         </ul>
-        <div class="actions"><button id="b-fetch" type="button">Download both again</button></div>
-        <p class="small">Or load your own copies:</p>
+        <div class="actions"><button id="b-fetch" type="button" data-i18n="flash.btnFetchAgain">Download both again</button></div>
+        <p class="small" data-i18n="flash.ownCopies">Or load your own copies:</p>
         <div class="file-row">
-          <label for="f-stock">Stock file<span class="fname" id="n-stock"></span></label>
+          <label for="f-stock"><span data-i18n="flash.stockLabel">Stock file</span><span class="fname" id="n-stock"></span></label>
           <input type="file" id="f-stock" accept=".ufw">
           <span id="m-stock" class="msg"></span>
         </div>
         <div class="file-row">
-          <label for="f-patch">Loader patch<span class="fname" id="n-patch"></span></label>
+          <label for="f-patch"><span data-i18n="flash.patchLabel">Loader patch</span><span class="fname" id="n-patch"></span></label>
           <input type="file" id="f-patch" accept=".json">
           <span id="m-patch" class="msg"></span>
         </div>
@@ -133,54 +133,54 @@
   </section>
 
   <section class="step" aria-labelledby="h-features">
-    <h2 id="h-features" class="label"><span class="n">2</span> Version, apps and features</h2>
+    <h2 id="h-features" class="label"><span class="n">2</span> <span data-i18n="flash.step2">Version, apps and features</span></h2>
     <div class="body">
       <div class="version">
         <div class="ver-row">
-          <label for="ver">Version</label>
+          <label for="ver" data-i18n="flash.verLabel">Version</label>
           <select id="ver"></select>
         </div>
         <form class="ver-row" id="ver-form">
-          <label for="ver-ref">Or any commit</label>
-          <input id="ver-ref" type="text" spellcheck="false" autocomplete="off" placeholder="hash, branch or tag">
-          <button type="submit">Load</button>
+          <label for="ver-ref" data-i18n="flash.verRefLabel">Or any commit</label>
+          <input id="ver-ref" type="text" spellcheck="false" autocomplete="off" placeholder="hash, branch or tag" data-i18n-placeholder="flash.verRefPh">
+          <button type="submit" data-i18n="flash.verLoad">Load</button>
         </form>
         <p id="ver-msg" class="msg"></p>
       </div>
       <div id="apps-h">
-        <h3 class="sub-h">Apps</h3>
-        <p>Which apps go into this build. <button id="b-apps-all" type="button" class="link">All</button>,
-          <button id="b-apps-none" type="button" class="link">none</button> or
-          <button id="b-apps-def" type="button" class="link">the usual ones</button>.</p>
+        <h3 class="sub-h" data-i18n="flash.appsH">Apps</h3>
+        <p><button id="b-apps-all" type="button" class="link" data-i18n="flash.btnAppsAll">All</button>,
+          <button id="b-apps-none" type="button" class="link" data-i18n="flash.btnAppsNone">none</button> /
+          <button id="b-apps-def" type="button" class="link" data-i18n="flash.btnAppsDef">the usual ones</button></p>
         <p id="app-room" class="small"></p>
         <div id="app-picker"></div>
       </div>
-      <details class="fold" id="feat-fold" open><summary><h3 class="sub-h">Features</h3></summary>
-      <p>The switches from this version's <code>features.mk</code>. Ticked means built in.
-        <button id="b-defaults" type="button" class="link">Reset to the defaults</button></p>
-      <p class="small">Switches marked <span class="exp">experimental</span> (SUB-GHZ, APRS) don't work
+      <details class="fold" id="feat-fold" open><summary><h3 class="sub-h" data-i18n="flash.featuresH">Features</h3></summary>
+      <p><span data-i18n-html="flash.featuresHelp">The switches from this version's <code>features.mk</code>. Ticked means built in.</span>
+        <button id="b-defaults" type="button" class="link" data-i18n="flash.btnDefaults">Reset to the defaults</button></p>
+      <p class="small" data-i18n-html="flash.featuresExp">Switches marked <span class="exp">experimental</span> (SUB-GHZ, APRS) don't work
         reliably on a radio yet, so they start off here. Tick them if you want to try them anyway.</p>
       <div id="features"></div>
       </details>
-      <p class="small pc-cmd">The same build on a PC: <code id="make-cmd"></code></p>
+      <p class="small pc-cmd"><span data-i18n="flash.pcCmdPrefix">The same build on a PC:</span> <code id="make-cmd"></code></p>
     </div>
   </section>
 
   <section class="step" aria-labelledby="h-build">
-    <h2 id="h-build" class="label"><span class="n">3</span> Build</h2>
+    <h2 id="h-build" class="label"><span class="n">3</span> <span data-i18n="flash.step3">Build</span></h2>
     <div class="body">
-      <p>The first build downloads the compiler (21 MB, kept by the browser). After that a build takes a few seconds.</p>
+      <p data-i18n="flash.buildIntro">The first build downloads the compiler (21 MB, kept by the browser). After that a build takes a few seconds.</p>
       <div class="actions">
-        <button id="b-build" type="button" class="primary">Build firmware</button>
-        <button id="b-dl-bin" type="button" disabled>Download firmware.bin</button>
-        <button id="b-dl-ufw" type="button" disabled>Download .ufw</button>
+        <button id="b-build" type="button" class="primary" data-i18n="flash.btnBuild">Build firmware</button>
+        <button id="b-dl-bin" type="button" disabled data-i18n="flash.btnDlBin">Download firmware.bin</button>
+        <button id="b-dl-ufw" type="button" disabled data-i18n="flash.btnDlUfw">Download .ufw</button>
       </div>
       <div id="slot" class="slot" hidden>
         <div class="slot-bar"><span id="slot-fill"></span></div>
         <p class="small" id="slot-text"></p>
       </div>
       <details id="build-details">
-        <summary>Build log</summary>
+        <summary data-i18n="flash.buildLog">Build log</summary>
         <pre id="build-log" class="log"></pre>
       </details>
       <ul id="checks" class="checks"></ul>
@@ -188,18 +188,18 @@
   </section>
 
   <section class="step" aria-labelledby="h-flash">
-    <h2 id="h-flash" class="label"><span class="n">4</span> Flash</h2>
+    <h2 id="h-flash" class="label"><span class="n">4</span> <span data-i18n="flash.step4">Flash</span></h2>
     <div class="body">
-      <div class="choice src" role="radiogroup" aria-label="What to flash">
+      <div class="choice src" role="radiogroup" aria-label="What to flash" data-i18n-aria="flash.srcAria">
         <label class="opt"><input type="radio" name="source" value="build" checked autocomplete="off">
-          <span class="lcd">BUILD</span><span class="sub">the firmware built in step 3</span></label>
+          <span class="lcd">BUILD</span><span class="sub" data-i18n="flash.srcBuild">the firmware built in step 3</span></label>
         <label class="opt"><input type="radio" name="source" value="file" autocomplete="off">
-          <span class="lcd">MY FILE</span><span class="sub">your own .ufw or firmware.bin</span></label>
+          <span class="lcd">MY FILE</span><span class="sub" data-i18n="flash.srcFile">your own .ufw or firmware.bin</span></label>
         <label class="opt"><input type="radio" name="source" value="stock" autocomplete="off">
-          <span class="lcd">STOCK</span><span class="sub" id="stock-sub">back to Baofeng's firmware</span></label>
+          <span class="lcd">STOCK</span><span class="sub" id="stock-sub" data-i18n="flash.srcStock">back to Baofeng's firmware</span></label>
       </div>
       <div id="own" class="file-row" hidden>
-        <label for="f-own">Your file<span class="fname">open-uv5r-mini.ufw or build/fw/firmware.bin</span></label>
+        <label for="f-own"><span data-i18n="flash.ownFile">Your file</span><span class="fname" data-i18n="flash.ownFileHint">open-uv5r-mini.ufw or build/fw/firmware.bin</span></label>
         <input type="file" id="f-own" accept=".ufw,.bin">
         <span id="m-own" class="msg"></span>
       </div>
@@ -207,27 +207,27 @@
       <ul id="src-checks" class="checks"></ul>
       <p id="serial-msg" class="msg"></p>
       <ol class="howto">
-        <li>Plug the K1 cable into the radio and the computer.</li>
-        <li>Switch the radio off. Hold <b class="upd-key">PTT-A</b> and <kbd>=</kbd>, switch it on, and let go at <span class="lcd sm">UPDATE...</span></li>
-        <li>Press <b>Flash</b> and pick the cable's port.</li>
+        <li data-i18n="flash.howto1">Plug the K1 cable into the radio and the computer.</li>
+        <li data-i18n-html="flash.howto2">Switch the radio off. Hold <b class="upd-key">PTT-A</b> and <kbd>=</kbd>, switch it on, and let go at <span class="lcd sm">UPDATE...</span></li>
+        <li data-i18n-html="flash.howto3">Press <b>Flash</b> and pick the cable's port.</li>
       </ol>
       <div id="rescue" class="rescue" hidden>
         <p id="rescue-text"></p>
-        <label class="ack"><input type="checkbox" id="confirm" autocomplete="off"> I can open the case and recover this radio through
-          the ROM rescue mode, and I have a full flash backup of it.</label>
+        <label class="ack"><input type="checkbox" id="confirm" autocomplete="off"> <span data-i18n="flash.rescueAck">I can open the case and recover this radio through
+          the ROM rescue mode, and I have a full flash backup of it.</span></label>
       </div>
       <div id="nrfb-risk" class="rescue" hidden>
-        <p><b>NRFB has been tried by fewer people than NRF.</b> Several have flashed V0.04 and V0.05 radios successfully, but some V0.05 radios failed. We cannot guarantee it will work perfectly the first time. If it doesn't start on yours, or its update mode doesn't work there, the cable can't bring
+        <p data-i18n-html="flash.nrfbRiskBody"><b>NRFB has been tried by fewer people than NRF.</b> Several have flashed V0.04 and V0.05 radios successfully, but some V0.05 radios failed. We cannot guarantee it will work perfectly the first time. If it doesn't start on yours, or its update mode doesn't work there, the cable can't bring
           the radio back.</p>
-        <label class="ack"><input type="checkbox" id="ack-nrfb" autocomplete="off"> My radio shows <span class="lcd sm">5RMINI
-          NRFB</span> and I accept that fewer people have tried this.</label>
+        <label class="ack"><input type="checkbox" id="ack-nrfb" autocomplete="off"> <span data-i18n-html="flash.nrfbAck">My radio shows <span class="lcd sm">5RMINI
+          NRFB</span> and I accept that fewer people have tried this.</span></label>
       </div>
-      <label class="ack"><input type="checkbox" id="ack" autocomplete="off"> I have read the risks above. Many people have flashed this firmware, but it may not work perfectly the first time, and I
-        flash it at my own risk.</label>
+      <label class="ack"><input type="checkbox" id="ack" autocomplete="off"> <span data-i18n="flash.ackText">I have read the risks above. Many people have flashed this firmware, but it may not work perfectly the first time, and I
+        flash it at my own risk.</span></label>
       <div class="actions">
-        <button id="b-flash" type="button" class="primary" disabled>Flash</button>
-        <button id="b-cancel" type="button" disabled>Cancel</button>
-        <button id="b-dl-trace" type="button" disabled>Download byte log</button>
+        <button id="b-flash" type="button" class="primary" disabled data-i18n="flash.btnFlash">Flash</button>
+        <button id="b-cancel" type="button" disabled data-i18n="flash.btnCancel">Cancel</button>
+        <button id="b-dl-trace" type="button" disabled data-i18n="flash.btnTrace">Download byte log</button>
       </div>
       <progress id="progress" max="1" value="0"></progress>
       <pre id="flash-log" class="log"></pre>
@@ -235,42 +235,42 @@
   </section>
 
   <section class="step" aria-labelledby="h-tools">
-    <h2 id="h-tools" class="label"><span class="n">5</span> Radio tools</h2>
+    <h2 id="h-tools" class="label"><span class="n">5</span> <span data-i18n="flash.step5">Radio tools</span></h2>
     <div class="body">
-      <p>These are for a radio that already runs Open-UV5R-Mini. Switch it on normally (no keys held), leave it on the
+      <p data-i18n="flash.toolsIntro">These are for a radio that already runs Open-UV5R-Mini. Switch it on normally (no keys held), leave it on the
         main screen and plug in the cable. They talk to it the same way CHIRP does, at 115200 baud.</p>
-      <h3 class="sub-h">Power-on picture</h3>
-      <p class="small">Any picture you like, cropped to the 128 × 128 screen, shown for a moment each time the radio
+      <h3 class="sub-h" data-i18n="flash.picH">Power-on picture</h3>
+      <p class="small" data-i18n="flash.picDesc">Any picture you like, cropped to the 128 × 128 screen, shown for a moment each time the radio
         powers on. It's written to the external flash at 0x0C0000 and nothing else in there is touched. The build on
         the radio needs saving switched on.</p>
       <div class="pic-row">
-        <canvas id="pic" width="128" height="128" class="pic" aria-label="Picture preview"></canvas>
+        <canvas id="pic" width="128" height="128" class="pic" aria-label="Picture preview" data-i18n-aria="flash.picAria"></canvas>
         <div>
           <div class="file-row">
-            <label for="f-pic">Picture<span class="fname">PNG, JPEG, GIF, WebP…</span></label>
+            <label for="f-pic"><span data-i18n="flash.picFile">Picture</span><span class="fname" data-i18n="flash.picFormats">PNG, JPEG, GIF, WebP…</span></label>
             <input type="file" id="f-pic" accept="image/*">
           </div>
-          <label class="ack"><input type="checkbox" id="pic-fit" autocomplete="off"> Fit the whole picture (black bars)
-            instead of filling the screen</label>
+          <label class="ack"><input type="checkbox" id="pic-fit" autocomplete="off"> <span data-i18n="flash.picFit">Fit the whole picture (black bars)
+            instead of filling the screen</span></label>
           <div class="actions">
-            <button id="b-pic-up" type="button" class="primary" disabled>Upload picture</button>
-            <button id="b-pic-read" type="button">Read from radio</button>
-            <button id="b-pic-off" type="button">No picture</button>
-            <button id="b-pic-dl" type="button" disabled>Download .bin</button>
+            <button id="b-pic-up" type="button" class="primary" disabled data-i18n="flash.btnPicUp">Upload picture</button>
+            <button id="b-pic-read" type="button" data-i18n="flash.btnPicRead">Read from radio</button>
+            <button id="b-pic-off" type="button" data-i18n="flash.btnPicOff">No picture</button>
+            <button id="b-pic-dl" type="button" disabled data-i18n="flash.btnPicDl">Download .bin</button>
           </div>
           <progress id="pic-progress" max="1" value="0"></progress>
           <p id="pic-msg" class="msg"></p>
         </div>
       </div>
-      <h3 class="sub-h">Apps and remote control</h3>
-      <p class="small">Add, update and delete apps on the <a href="remote.html#apps">Apps page</a>, or watch the screen and
+      <h3 class="sub-h" data-i18n="flash.appsRemH">Apps and remote control</h3>
+      <p class="small" data-i18n-html="flash.appsRemDesc">Add, update and delete apps on the <a href="remote.html#apps">Apps page</a>, or watch the screen and
         press the keys with the <a href="remote.html#remote">remote control</a>, over the cable or Bluetooth.</p>
     </div>
   </section>
 </main>
 
 <footer class="wrap">
-  <p>Open UV-5R Mini is an independent project. Baofeng didn't make it and doesn't support it. The compiler is
+  <p data-i18n-html="flash.footer">Open UV-5R Mini is an independent project. Baofeng didn't make it and doesn't support it. The compiler is
     <a href="https://github.com/jvitkauskas/pi32v2-llvm">pi32v2-llvm</a> (Apache-2.0 with LLVM Exceptions) built
     for WebAssembly. The FM and Bluetooth parts link JieLi's libraries from their public SDK
     (<a href="sdk/LICENSE.jieli">Apache-2.0</a>). Source:

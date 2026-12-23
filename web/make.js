@@ -7,6 +7,7 @@ import { splitFiles, joinFiles, mainOf, checkNames, NAME_OK } from './lib/appfil
 import { applyManifest } from './lib/repos.js';
 import { verText } from './lib/patch.js';
 import { installOwn, radioApps, radioHave, ourNames, marketVersion } from './apps.js';
+import { isZh, t, tr, trExample, onLangChange } from './lib/i18n.js';
 
 const $ = id => document.getElementById(id);
 const STORE = 'uv5r-own-apps';                      // {draft, apps: {NAME: code}}
@@ -41,7 +42,12 @@ function tabs() {
   }));
   $('mk-drop').hidden = files.length < 2;
 }
-const fileName = (t, was) => { const n = prompt(t, was)?.trim(); if (!n) return null; if (!NAME_OK.test(n)) throw new Error(`${n}: letters, digits, _ and -, then .c, .cpp, .h or .hpp`); return n; };
+const fileName = (promptText, was) => {
+  const n = prompt(promptText, was)?.trim();
+  if (!n) return null;
+  if (!NAME_OK.test(n)) throw new Error(isZh() ? `${n}：仅支持字母、数字、_ 和 -，扩展名为 .c、.cpp、.h 或 .hpp` : `${n}: letters, digits, _ and -, then .c, .cpp, .h or .hpp`);
+  return n;
+};
 function lines() {
   const n = $('mk-code').value.split('\n').length;
   if ($('mk-nums').childElementCount === n) return;
@@ -53,7 +59,7 @@ function marks(list) {
   for (const s of $('mk-nums').children) s.className = '';
   for (const c of list) if (c.file === files[cur].name) $('mk-nums').children[c.line - 1]?.classList.add(c.kind);
   $('mk-errors').replaceChildren(...list.map(c => {
-    const li = el('li'), b = el('button', c.kind, `${files.length > 1 ? c.file + ', line' : 'Line'} ${c.line}: ${c.text}`);
+    const li = el('li'), b = el('button', c.kind, `${files.length > 1 ? c.file + (isZh() ? '，第 ' : ', line ') : (isZh() ? '第 ' : 'Line ')}${c.line}${isZh() ? ' 行：' : ': '}${c.text}`);
     b.type = 'button';
     b.onclick = () => goTo(c);
     li.append(b);
@@ -70,7 +76,7 @@ function goTo({ file, line }) {
   t.scrollTop = Math.max(0, (line - 6) * parseFloat(getComputedStyle(t).lineHeight));
 }
 const changed = () => code() !== loaded && code().trim() !== '';
-const sure = () => !changed() || confirm('Throw away what is in the editor? Build it once or save it as a file to keep it.');
+const sure = () => !changed() || confirm(t('Throw away what is in the editor? Build it once or save it as a file to keep it.'));
 
 async function example(n) {
   const get = async p => { const r = await fetch('examples/' + p); if (!r.ok) throw new Error(`${p}: ${r.status}`); return (await r.text()).replace(/\r/g, ''); };
@@ -80,16 +86,16 @@ async function example(n) {
 
 function list() {
   const s = load(), box = $('mk-open');
-  box.replaceChildren(new Option('Open…', ''));
+  box.replaceChildren(new Option(t('Open…'), ''));
   const group = (title, items) => {
     if (!items.length) return;
     const g = document.createElement('optgroup');
     g.label = title;
-    g.append(...items.map(([v, t]) => new Option(t, v)));
+    g.append(...items.map(([v, txt]) => new Option(txt, v)));
     box.append(g);
   };
-  group('Yours, kept in this browser', Object.keys(s.apps).sort().map(n => ['own:' + n, n]));
-  group('Examples', Object.entries(EXAMPLES).map(([k, t]) => ['ex:' + k, t]));
+  group(t('Yours, kept in this browser'), Object.keys(s.apps).sort().map(n => ['own:' + n, n]));
+  group(t('Examples'), Object.entries(EXAMPLES).map(([k, txt]) => ['ex:' + k, trExample(k, txt)]));
   $('mk-forget').hidden = !s.apps[nameOf(code())];
 }
 
@@ -98,7 +104,7 @@ async function build(have) {
   const text = code(), name = nameOf(text), out = [];
   $('mk-log').textContent = '';
   marks([]);
-  msg('Building. First time: 21 MB download.');
+  msg(t('Building. First time: 21 MB download.'));
   try {
     const m = await buildOwn(text, marketVersion(), have, log, l => out.push(l), [...APPS.filter(a => !a.moved).map(a => a.name), ...ourNames()]);
     const s = load();
@@ -106,8 +112,10 @@ async function build(have) {
     save(s);
     loaded = text;
     list();
-    log(`${m.name} ${verText(m.ver)}: ${m.size} bytes, ${m.ext ? 'for the external flash' : 'at ' + m.at.toString(16)}, number ${m.id}`);
-    if (m.over.length) log('It sits where an app of the site would go, which can\'t be installed until this one is deleted.');
+    log(isZh()
+      ? `${m.name} ${verText(m.ver)}：${m.size} 字节，${m.ext ? '外部闪存' : '地址 ' + m.at.toString(16)}，编号 ${m.id}`
+      : `${m.name} ${verText(m.ver)}: ${m.size} bytes, ${m.ext ? 'for the external flash' : 'at ' + m.at.toString(16)}, number ${m.id}`);
+    if (m.over.length) log(t('It sits where an app of the site would go, which can\'t be installed until this one is deleted.'));
     return m;
   } finally {
     const c = complaints(out);
@@ -119,25 +127,29 @@ async function build(have) {
 async function run(fn) {
   if (busy) return;
   busy = true; state();
-  try { await fn(); } catch (e) { msg('Not done: ' + e.message, 'bad'); log('Not done: ' + e.message); }
+  try { await fn(); } catch (e) { msg(tr('Not done: ' + e.message), 'bad'); log(tr('Not done: ' + e.message)); }
   busy = false; state();
 }
 function state() {
   $('mk-build').disabled = busy;
   $('mk-put').disabled = busy || !radioApps();
-  $('mk-put').title = radioApps() ? '' : 'Connect a radio first';
+  $('mk-put').title = radioApps() ? '' : t('Connect a radio first');
 }
 
 $('mk-build').addEventListener('click', () => run(async () => {
   const m = await build(radioHave());
-  msg(`${m.name} builds: ${m.size} bytes.${radioApps() ? '' : ' Connect a radio to install it.'}`, 'good');
+  msg(isZh()
+    ? `${m.name} 编译成功：${m.size} 字节。${radioApps() ? '' : '连接对讲机后即可安装。'}`
+    : `${m.name} builds: ${m.size} bytes.${radioApps() ? '' : ' Connect a radio to install it.'}`, 'good');
 }));
 $('mk-put').addEventListener('click', () => run(async () => {
-  if (!$('mk-ok').checked) { msg('Tick the box first.', 'bad'); return; }
+  if (!$('mk-ok').checked) { msg(t('Tick the box first.'), 'bad'); return; }
   const m = await build(radioHave());
   const back = radioApps()?.find(x => x.id === m.id);
-  msg(`Press MENU on the radio to ${back ? 'replace' : 'install'} ${m.name}.`);
-  await installOwn([m], (t, kind) => msg(t, kind), (a, b) => { $('mk-bar').hidden = false; $('mk-bar').max = b; $('mk-bar').value = a; });
+  msg(isZh()
+    ? `请在对讲机上按 MENU 以${back ? '替换' : '安装'} ${m.name}。`
+    : `Press MENU on the radio to ${back ? 'replace' : 'install'} ${m.name}.`);
+  await installOwn([m], (txt, kind) => msg(txt, kind), (a, b) => { $('mk-bar').hidden = false; $('mk-bar').max = b; $('mk-bar').value = a; });
   $('mk-bar').hidden = true;
 }));
 
@@ -162,14 +174,14 @@ $('mk-open').addEventListener('change', async e => {
 });
 $('mk-forget').addEventListener('click', () => {
   const s = load(), n = nameOf(code());
-  if (!s.apps[n] || !confirm(`Forget the kept copy of ${n}? What is in the editor stays.`)) return;
+  if (!s.apps[n] || !confirm(isZh() ? `确认移除浏览器中保存的 ${n} 吗？编辑器中的当前内容会保留。` : `Forget the kept copy of ${n}? What is in the editor stays.`)) return;
   delete s.apps[n];
   save(s);
   list();
 });
 $('mk-add').addEventListener('click', () => {
   try {
-    const n = fileName('The new file\'s name, such as draw.c, draw.cpp or draw.h', '');
+    const n = fileName(t("The new file's name, such as draw.c, draw.cpp or draw.h"), '');
     if (!n) return;
     checkNames([...files.map(f => f.name), n]);
     files[cur].text = $('mk-code').value;
@@ -180,7 +192,7 @@ $('mk-add').addEventListener('click', () => {
 });
 $('mk-name').addEventListener('click', () => {
   try {
-    const n = fileName('The file\'s new name', files[cur].name);
+    const n = fileName(t("The file's new name"), files[cur].name);
     if (!n) return;
     checkNames(files.map((f, i) => i === cur ? n : f.name));
     files[cur].name = n;
@@ -189,7 +201,7 @@ $('mk-name').addEventListener('click', () => {
 });
 $('mk-drop').addEventListener('click', () => {
   const rest = files.filter((f, i) => i !== cur);
-  if (!confirm(`Take ${files[cur].name} out of this app?`)) return;
+  if (!confirm(isZh() ? `确认从应用中移除 ${files[cur].name} 吗？` : `Take ${files[cur].name} out of this app?`)) return;
   try { checkNames(rest.map(f => f.name)); } catch (e) { msg(e.message, 'bad'); return; }
   files = rest;
   cur = 0;
@@ -204,7 +216,7 @@ $('mk-file').addEventListener('change', async e => {
   try {
     const texts = await Promise.all(got.map(async f => ({ name: f.name, text: (await f.text()).replace(/\r/g, '') })));
     const man = texts.find(f => /\.json$/i.test(f.name)), some = texts.filter(f => f !== man);
-    if (!some.length) throw new Error('choose the app\'s .c or .cpp files');
+    if (!some.length) throw new Error(t("choose the app's .c or .cpp files"));
     let t = some[0].text;
     if (some.length > 1 || /\.(cpp|h|hpp)$/.test(some[0].name)) { checkNames(some.map(f => f.name)); t = joinFiles(some); }
     setCode(man ? applyManifest(t, man.text) : t);
@@ -241,3 +253,4 @@ document.addEventListener('own-code', e => {
   location.hash = '#make';
 });
 export function linkChanged() { state(); }
+onLangChange(() => { list(); state(); marks(found); });

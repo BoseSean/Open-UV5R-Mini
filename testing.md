@@ -912,3 +912,4 @@ Default builds stay English (`UI_LANG=0`) with no CJK font linked. `UI_LANG=1` s
 - [ ] Overwriting Chinese text with shorter English/digits or spaces leaves no leftover top/bottom pixel rows (10px CJK height vs 8px ASCII height)
 - [ ] `UI_LANG=0` (default) still matches the previous English UI byte-for-byte with unchanged core image and no `font_cjk.c`
 - [ ] Remote screen monitor and `REMSET` commands still report ASCII English when running a `UI_LANG=1` build
+- [ ] Web UI (`index.html`, `flash.html`, `remote.html`): defaults to Simplified Chinese for `zh*` browsers and English otherwise; the `中文` / `EN` toggle switches all static text, app cards, feature labels/helps, tools, CPS tabs and dialogs live and persists in `localStorage` without losing form state or altering `make` commands / `CFG_HEX`

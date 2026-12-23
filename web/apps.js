@@ -14,6 +14,7 @@ import { APP_ROOM, RUN_KB, appPicture, appText, appAuthor } from './lib/appinfo.
 import { KINDS } from './lib/ufw.js';
 import { working } from './lib/working.js';
 import { GOOD_LAYOUT, radioInfo, askRadio, waitMenu, radioState, inSlot, bye, compare, install, commitOf } from './lib/updater.js';
+import { isZh, t, tr, trCat, trApp, onLangChange } from './lib/i18n.js';
 
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
@@ -40,9 +41,9 @@ export async function chooseNewer(fits) {
   const set = (ver, sys) => { version = ver; $('a-version').value = ver?.sha || ''; $('a-sysver').value = sys; render(); };
   set(v, v.sha);
   if (!pending().system) { set(...was); return ''; }     // it has that one, or the site doesn't know the radio's
-  msg(`Version ${v.name} is chosen: "Update all" puts it in.`);
+  msg(tr(`Version ${v.name} is chosen: "Update all" puts it in.`));
   $('a-all').scrollIntoView({ block: 'center' });
-  return v.name + (v.release ? '' : ', which is not released yet');
+  return v.name + (v.release ? '' : (isZh() ? '（尚未正式发布）' : ', which is not released yet'));
 }
 export const hasApp = id => !!have?.all.some(m => m.id === id);   // in the connected radio
 
@@ -77,7 +78,7 @@ async function getApps(list, gone = []) {
     const v = shelfVersion(market, have);
     let m = await fetchOurs(BASE, v, x, now);
     if (!m) {
-      msg(`Building ${x.name}, which is newer than this page. The first time downloads the compiler (21 MB).`);
+      msg(isZh() ? `正在编译 ${x.name}（比本页面更新），首次需下载约 21 MB 编译器。` : `Building ${x.name}, which is newer than this page. The first time downloads the compiler (21 MB).`);
       m = await buildOwn(x.code, v.sha, now, log, () => {}, []);
     }
     now = withApp(now, m);
@@ -110,7 +111,7 @@ function newsOf(p) {
 }
 function showNews(n) {
   $('a-news').textContent = '';
-  $('a-news').append(...n.map(t => el('li', null, t)));
+  $('a-news').append(...n.map(line => el('li', null, tr(line))));
   $('a-newsbox').hidden = !n.length;
 }
 const kindOf = () => Object.keys(KINDS).find(k => KINDS[k].kind === have?.kind);
@@ -119,38 +120,42 @@ const kindOf = () => Object.keys(KINDS).find(k => KINDS[k].kind === have?.kind);
 const BADGE = { installed: 'Installed', update: 'Update', available: '', old: 'Needs newer system', builtin: 'Part of the system', unknown: 'Installed' };
 
 function wanted(x) {
-  const t = search.trim().toLowerCase();
-  if (t && !`${x.title} ${x.name} ${x.cat} ${x.text}`.toLowerCase().includes(t)) return false;
+  const q = search.trim().toLowerCase();
+  if (q) {
+    const z = trApp(x);
+    if (!`${x.title} ${x.name} ${x.cat} ${x.text} ${z.title} ${z.catLabel || ''} ${z.text}`.toLowerCase().includes(q)) return false;
+  }
   return show === 'all' || (show === 'in' && x.mod) || (show === 'up' && (x.state === 'update' || (x.state === 'old' && x.mod && !x.ours))) || (show === 'out' && !x.mod && x.state !== 'builtin');
 }
 
 function card(x) {
+  const z = trApp(x);
   const c = el('article', 'app-card' + (picked.has(x.id) ? ' picked' : '')), b = el('div', 'app-body');
   const head = el('div', 'app-head');
-  head.append(el('h3', null, x.title));
+  head.append(el('h3', null, z.title));
   const badge = x.move && x.mod.ver >= x.app.ver ? 'Can move' : x.moves ? 'Must move' : x.ours && x.state === 'old' ? 'Needs newer system' : BADGE[x.state];
-  if (badge) head.append(el('span', 'badge ' + x.state, badge));
-  if (x.exp) head.append(el('span', 'exp', 'experimental'));
-  b.append(head, ...(x.warn ? [cardText('app-warn', x.warn)] : []), cardText('app-text', x.text));
-  const bits = [x.cat], now = verText(x.mod?.ver), then = verText(x.app.ver);
-  if (x.state === 'update' && then && x.app.ver > (x.mod?.ver || 0)) bits.push(now ? `${now} → ${then}` : 'new version ' + then);
-  else if (now || then) bits.push('version ' + (now || then));
+  if (badge) head.append(el('span', 'badge ' + x.state, t(badge)));
+  if (x.exp) head.append(el('span', 'exp', t('experimental')));
+  b.append(head, ...(z.warn ? [cardText('app-warn', z.warn)] : []), cardText('app-text', z.text));
+  const bits = [trCat(x.cat)], now = verText(x.mod?.ver), then = verText(x.app.ver);
+  if (x.state === 'update' && then && x.app.ver > (x.mod?.ver || 0)) bits.push(now ? `${now} → ${then}` : (isZh() ? '新版本 ' : 'new version ') + then);
+  else if (now || then) bits.push((isZh() ? '版本 ' : 'version ') + (now || then));
   if (x.app.size) bits.push(kb(x.app.size));
-  if (have?.shelf && x.mod) bits.push(x.mod.ext ? 'in the external flash' : 'in the main flash');
-  if (x.state === 'unknown') bits.push(x.app.id >= 30 ? 'not one of ours' : 'not in this version');
-  if (x.move) bits.push('moving it makes room in the main flash');
-  if (x.moves) bits.push('the apps of the external flash run in its place');
-  if (x.other) bits.push('built a little differently from the site\'s');
-  if (x.bt) bits.push('needs a system built with Bluetooth');
+  if (have?.shelf && x.mod) bits.push(t(x.mod.ext ? 'in the external flash' : 'in the main flash'));
+  if (x.state === 'unknown') bits.push(t(x.app.id >= 30 ? 'not one of ours' : 'not in this version'));
+  if (x.move) bits.push(t('moving it makes room in the main flash'));
+  if (x.moves) bits.push(t('the apps of the external flash run in its place'));
+  if (x.other) bits.push(t("built a little differently from the site's"));
+  if (x.bt) bits.push(t('needs a system built with Bluetooth'));
   const meta = el('p', 'app-meta', bits.join(' · '));
   meta.append(...appAuthor(x.author));
   b.append(meta);
   const acts = el('div', 'app-acts');
-  const btn = (text, what, primary) => {
-    const on = picked.get(x.id) === what, e = el('button', primary && !on ? 'primary' : '', on ? 'Undo' : text);
+  const btn = (lbl, what, primary) => {
+    const on = picked.get(x.id) === what, e = el('button', primary && !on ? 'primary' : '', on ? t('Undo') : t(lbl));
     e.type = 'button'; e.disabled = busy || !have;
-    if (!have) e.title = 'Connect a radio first';
-    e.setAttribute('aria-label', (on ? 'Undo: ' : '') + text + ' ' + x.title);
+    if (!have) e.title = t('Connect a radio first');
+    e.setAttribute('aria-label', (on ? (isZh() ? '撤销：' : 'Undo: ') : '') + t(lbl) + ' ' + z.title);
     e.onclick = () => { on ? picked.delete(x.id) : picked.set(x.id, what); render(); };
     acts.append(e);
   };
@@ -162,7 +167,7 @@ function card(x) {
   if (acts.childNodes.length) b.append(acts);
   if (x.state === 'update') {
     const n = x.move ? [] : newsLines(x);
-    if (n.length) head.after(el('p', 'app-new', 'New: ' + n.join('. ')));
+    if (n.length) head.after(el('p', 'app-new', (isZh() ? '更新：' : 'New: ') + n.map(tr).join(isZh() ? '；' : '. ')));
   }
   c.append(appPicture(x), b);
   return c;
@@ -180,15 +185,15 @@ function render() {
   for (const cat of CATS) {
     const r = rows.filter(x => x.cat === cat).sort((a, b) => a.title.localeCompare(b.title));
     if (!r.length) continue;
-    box.append(el('h3', 'sub-h', cat));
+    box.append(el('h3', 'sub-h', trCat(cat)));
     const g = el('div', 'app-grid');
     g.append(...r.map(card));
     box.append(g);
   }
-  if (!rows.length) box.append(el('p', 'small', !version && !have ? '' : show === 'up' ? 'Nothing to update.' : 'Nothing here.'));
-  for (const [id, t, n] of [['all', 'All', list.length], ['in', 'Installed', list.filter(x => x.mod).length], ['up', 'Updates', ups.length], ['out', 'Not installed', list.filter(x => !x.mod && x.state !== 'builtin').length]]) {
+  if (!rows.length) box.append(el('p', 'small', !version && !have ? '' : t(show === 'up' ? 'Nothing to update.' : 'Nothing here.')));
+  for (const [id, lbl, n] of [['all', 'All', list.length], ['in', 'Installed', list.filter(x => x.mod).length], ['up', 'Updates', ups.length], ['out', 'Not installed', list.filter(x => !x.mod && x.state !== 'builtin').length]]) {
     const b = $('f-' + id);
-    b.textContent = have || id === 'all' ? `${t} (${n})` : t;
+    b.textContent = have || id === 'all' ? `${t(lbl)} (${n})` : t(lbl);
     b.setAttribute('aria-pressed', show === id);
     b.disabled = !have && id !== 'all';
   }
@@ -204,26 +209,35 @@ function render() {
       if (!gone) x.ours ? ext += taken(x.app) : after += roomOf(x.app.size) / 1024;
     }
     $('a-fill').style.width = Math.min(100, 100 * after / room) + '%';
-    $('a-space').textContent = `Main flash: ${have.mods.length} apps, ${after} of ${room} KB.` + (have.shelf?.cache ? ' The rest holds copies of installed apps, so they open at once.' : '');
+    $('a-space').textContent = isZh()
+      ? `主闪存：${have.mods.length} 个应用，${after} / ${room} KB。${have.shelf?.cache ? '其余空间缓存已安装应用，以便秒开。' : ''}`
+      : `Main flash: ${have.mods.length} apps, ${after} of ${room} KB.` + (have.shelf?.cache ? ' The rest holds copies of installed apps, so they open at once.' : '');
     $('a-ext').hidden = !have.shelf;
     if (have.shelf) {
       $('a-xfill').style.width = Math.min(100, 100 * ext / have.shelf.of) + '%';
-      $('a-xspace').textContent = `External flash: ${have.ext.length} apps, ${ext * 4} of ${have.shelf.of * 4} KB.`;
+      $('a-xspace').textContent = isZh()
+        ? `外部闪存：${have.ext.length} 个应用，${ext * 4} / ${have.shelf.of * 4} KB。`
+        : `External flash: ${have.ext.length} apps, ${ext * 4} of ${have.shelf.of * 4} KB.`;
     }
-    $('a-sysnow').textContent = `System ${have.build} (${kindOf()?.toUpperCase() || 'unknown kind'})` + (have.batt >= 0 ? `, battery ${have.batt} %.` : '.');
+    $('a-sysnow').textContent = isZh()
+      ? `系统 ${have.build}（${kindOf()?.toUpperCase() || '未知机型'}）${have.batt >= 0 ? `，电量 ${have.batt}%。` : '。'}`
+      : `System ${have.build} (${kindOf()?.toUpperCase() || 'unknown kind'})` + (have.batt >= 0 ? `, battery ${have.batt} %.` : '.');
   }
   $('a-all').disabled = busy || (!ups.length && !p.system);
-  $('a-all').textContent = p.system ? `Update all (system${ups.length ? ` + ${ups.length}` : ''})`
-    : ups.length ? `Update all (${ups.length})` : 'Up to date';
+  $('a-all').textContent = isZh()
+    ? (p.system ? `全部更新（系统${ups.length ? ` + ${ups.length}` : ''}）` : ups.length ? `全部更新（${ups.length}）` : '已是最新')
+    : (p.system ? `Update all (system${ups.length ? ` + ${ups.length}` : ''})` : ups.length ? `Update all (${ups.length})` : 'Up to date');
   $('a-all').hidden = !have;
   $('a-every').hidden = !have || free.length < 2;
   $('a-every').disabled = busy;
-  $('a-every').textContent = `Install others (${free.length})`;
+  $('a-every').textContent = isZh() ? `安装其余应用（${free.length}）` : `Install others (${free.length})`;
   showNews(have ? newsOf(p) : []);
   // what waits
   const n = picked.size, adds = [...picked.values()].filter(v => v === 'add').length;
   $('a-cart').hidden = !n || !have;
-  $('a-cart-text').textContent = [adds && `${adds} to install or update`, n - adds && `${n - adds} to delete`].filter(Boolean).join(', ');
+  $('a-cart-text').textContent = isZh()
+    ? [adds && `${adds} 项安装或更新`, n - adds && `${n - adds} 项删除`].filter(Boolean).join('，')
+    : [adds && `${adds} to install or update`, n - adds && `${n - adds} to delete`].filter(Boolean).join(', ');
   $('a-apply').disabled = $('a-clear').disabled = busy;
   for (const id of ['a-sys', 'a-version', 'a-file', 'a-sysver']) $(id).disabled = busy || (id === 'a-sys' && !have);
   systemLine();
@@ -231,20 +245,20 @@ function render() {
 
 const canSystem = () => !!(have && version && commit(version.sha));
 function systemLine() {
-  if (!have) { $('a-sysline').textContent = 'Connect a radio to see its version.'; return; }
+  if (!have) { $('a-sysline').textContent = t('Connect a radio to see its version.'); return; }
   const h = here(), then = commit($('a-sysver').value);
-  $('a-sysline').textContent = own ? 'Your own firmware.bin is chosen.' : !then ? '' : h?.sha === then.sha ? 'The radio has this version.'
-    : h && h.time < then.time ? 'This version is newer than the radio\'s.' : h ? 'This version is older than the radio\'s.'
-      : 'This site does not know that build.';
+  $('a-sysline').textContent = own ? t('Your own firmware.bin is chosen.') : !then ? '' : h?.sha === then.sha ? t('The radio has this version.')
+    : h && h.time < then.time ? t("This version is newer than the radio's.") : h ? t("This version is older than the radio's.")
+      : t('This site does not know that build.');
 }
 
 // --- doing things: one at a time, buttons off, the page's other polling stopped
 async function run(fn) {
   if (busy || !link) return;
-  busy = true; render(); working.begin('Updating the radio', $('amsg').textContent);
+  busy = true; render(); working.begin(t('Updating the radio'), $('amsg').textContent);
   let awake = null;                      // a phone's screen going off would stop the transfer
   try { awake = await navigator.wakeLock?.request('screen'); } catch { /* not allowed now */ }
-  try { await fn(); } catch (e) { msg('Not done: ' + e.message, 'bad'); log('Not done: ' + e.message); }
+  try { await fn(); } catch (e) { msg(tr('Not done: ' + e.message), 'bad'); log(tr('Not done: ' + e.message)); }
   try { await awake?.release(); } catch { /* */ }
   working.end();
   busy = false; $('abar').hidden = true; render();
@@ -252,13 +266,13 @@ async function run(fn) {
 
 async function menu(system, n, label, notes = []) {
   await askRadio(link, system, n, label, notes);
-  msg('Press MENU on the radio to go ahead.');
+  msg(t('Press MENU on the radio to go ahead.'));
   const r = await waitMenu(link, () => !!link);
-  if (r !== 'go') { await bye(link); throw new Error(r === 'no' ? 'Later was chosen on the radio. Nothing changed.' : 'Nobody pressed MENU on the radio. Nothing changed.'); }
+  if (r !== 'go') { await bye(link); throw new Error(t(r === 'no' ? 'Later was chosen on the radio. Nothing changed.' : 'Nobody pressed MENU on the radio. Nothing changed.')); }
 }
 
 function sent(system) {
-  msg(system ? 'Done. The radio restarts and installs; do not switch it off.' : 'Done. The radio restarts.', 'good');
+  msg(t(system ? 'Done. The radio restarts and installs; do not switch it off.' : 'Done. The radio restarts.'), 'good');
   picked.clear();
   setTimeout(() => after(system), 1500);
 }
@@ -267,7 +281,7 @@ function sent(system) {
 const apply = () => run(async () => {
   const list = apps().filter(x => picked.has(x.id));
   const gone = list.filter(x => picked.get(x.id) === 'remove').map(x => x.mod), add = list.filter(x => picked.get(x.id) === 'add');
-  msg('Getting the apps…');
+  msg(t('Getting the apps…'));
   const mods = await getApps(add, gone);
   if (add.some(x => x.state === 'old')) {              // they need the newer system: it comes along
     const p = pending(), ups = p.ups.filter(x => picked.get(x.id) !== 'remove' && !add.includes(x));
@@ -277,7 +291,7 @@ const apply = () => run(async () => {
     return;
   }
   await menu(false, list.length, list.length === 1 ? (gone.length ? 'DELETE ' : '') + list[0].name : mods.length ? version.name : 'DELETE APPS', mods.length ? newsOf({ system: false, ups: add }) : gone.length > 1 ? gone.map(m => m.name) : []);
-  msg(mods.length ? 'Sending. Keep the radio on.' : 'Deleting.');
+  msg(t(mods.length ? 'Sending. Keep the radio on.' : 'Deleting.'));
   await install(link, have, null, { system: false, mods, removes: gone, log, progress: bar });
   remember1(add);
   sent(false);
@@ -285,8 +299,8 @@ const apply = () => run(async () => {
 
 // apps of people's own (make.js, sources.js): built for this radio already
 const ownRun = async fn => {
-  if (!link || !have) throw new Error('connect a radio first');
-  if (busy) throw new Error('something else is being sent');
+  if (!link || !have) throw new Error(t('connect a radio first'));
+  if (busy) throw new Error(t('something else is being sent'));
   let failed = null;
   await run(async () => { try { await fn(); } catch (e) { failed = e; throw e; } });
   if (failed) throw failed;
@@ -294,22 +308,22 @@ const ownRun = async fn => {
 const ownMenu = async (n, label, notes) => {
   await askRadio(link, false, n, label, notes);
   const r = await waitMenu(link, () => !!link);
-  if (r !== 'go') { await bye(link); throw new Error(r === 'no' ? 'Later was chosen on the radio. Nothing changed.' : 'Nobody pressed MENU on the radio. Nothing changed.'); }
+  if (r !== 'go') { await bye(link); throw new Error(t(r === 'no' ? 'Later was chosen on the radio. Nothing changed.' : 'Nobody pressed MENU on the radio. Nothing changed.')); }
 };
 export const installOwn = (mods, say0, progress0) => ownRun(async () => {
-  const say = (t, k) => { say0(t, k); working.say(t, k); }, progress = (a, b) => { progress0?.(a, b); working.progress(a, b); };
+  const say = (txt, k) => { say0(txt, k); working.say(txt, k); }, progress = (a, b) => { progress0?.(a, b); working.progress(a, b); };
   const one = mods.length === 1, same = have.all.some(x => x.id === mods[0].id);
   await ownMenu(mods.length, one ? mods[0].name : `${mods.length} OWN APPS`, [...(one ? [same ? 'YOUR OWN APP AGAIN' : 'YOUR OWN APP'] : mods.slice(0, 4).map(m => m.name)), 'NOT CHECKED BY US']);
-  say('Sending. Keep the radio on.');
+  say(t('Sending. Keep the radio on.'));
   await install(link, have, null, { system: false, mods, log, progress });
-  say(`${mods.map(m => m.name).join(', ')}: sent. Look in MENU, APPS after the restart.`, 'good');
+  say(isZh() ? `${mods.map(m => m.name).join('、')}：已发送。重启后请在 MENU › APPS 中查看。` : `${mods.map(m => m.name).join(', ')}: sent. Look in MENU, APPS after the restart.`, 'good');
   sent(false);
 });
 export const removeOwn = (mod, say0) => ownRun(async () => {
-  const say = (t, k) => { say0(t, k); working.say(t, k); };
+  const say = (txt, k) => { say0(txt, k); working.say(txt, k); };
   await ownMenu(1, 'DELETE ' + mod.name, []);
   await install(link, have, null, { system: false, mods: [], removes: [mod], log });
-  say(`${mod.name} is out. The radio is restarting.`, 'good');
+  say(isZh() ? `已删除 ${mod.name}，对讲机正在重启。` : `${mod.name} is out. The radio is restarting.`, 'good');
   sent(false);
 });
 
@@ -322,7 +336,7 @@ async function holding(fn, list) {
 async function buildSystem(sha = $('a-sysver').value) {
   if (own) return own;
   const v = await loadVersion(BASE, index, sha, log);
-  if (!split(v)) throw new Error('that version is from before updates in parts: it needs a full cable update');
+  if (!split(v)) throw new Error(t('that version is from before updates in parts: it needs a full cable update'));
   const old = await recall(have.sum);      // the switches this radio's system was built with, if this browser built it
   let sw = { ...(old?.switches || {}) };
   if (!old && here()) {                     // built elsewhere: its name carries what differs from that version's defaults
@@ -332,9 +346,9 @@ async function buildSystem(sha = $('a-sysver').value) {
   }
   for (const k of Object.keys(sw)) if (!v.features.some(f => f.name === k)) delete sw[k];
   const kind = kindOf();
-  if (!kind) throw new Error('unknown kind of radio');
+  if (!kind) throw new Error(t('unknown kind of radio'));
   const name = buildName(index, v, cfgCode(v.features, sw));
-  msg('Building ' + name + '. The first time downloads the compiler (21 MB).');
+  msg(tr('Building ' + name + '. The first time downloads the compiler (21 MB).'));
   const r = await buildFirmware(BASE, v, sw, name, log, KINDS[kind].goal);
   await remember(r.bin, sw, v.sha);
   return r.bin;
@@ -369,7 +383,7 @@ async function runningSystem() {
     const tc = (/-web-([0-9a-f]{6,16})(?:-c[0-9a-f]+)?$/.exec(have.build || '') || [])[1] || '';
     if (tc && tc !== (index.toolchain || '') && !(index.toolchains || []).includes(tc)) {
       say(`the radio's build says compiler ${tc}; this site has ${index.toolchain || 'another one'} only`);
-      log(`The radio was built by compiler ${tc}, which this site does not carry (it has ${index.toolchain || 'another one'}), so it cannot rebuild that image. Flash the newest build once with the cable, or give this page the firmware.bin the radio runs.`);
+      log(tr(`The radio was built by compiler ${tc}, which this site does not carry (it has ${index.toolchain || 'another one'}), so it cannot rebuild that image. Flash the newest build once with the cable, or give this page the firmware.bin the radio runs.`));
       return null;
     }
     // The name is in the image's system header (src/app/version.c: .syshead.build), so the rebuild has to carry the
@@ -381,7 +395,7 @@ async function runningSystem() {
     const rb = have.build || buildName(index, v, cfgCode(v.features, sw || {}));
     say('rebuilding it:', { version: v.sha, name: rb, compiler: tc || 'the site\'s', from: v.from || 'site',
       switches: sw || 'the version\'s own features.mk' });
-    msg('Rebuilding the system this radio runs, to send only what changed.');
+    msg(t('Rebuilding the system this radio runs, to send only what changed.'));
     const r = await buildFirmware(BASE, v, sw || {}, rb, log, KINDS[kind].goal, tc);
     const sys = systemOf(r.bin), sum = sys && sectorSum(sys);
     say('rebuilt:', { system: sys ? sys.length : 0, sum: sum ? hx(sum) : null, radio: hx(have.sum),
@@ -395,7 +409,7 @@ async function runningSystem() {
     return sys;
   } catch (e) {
     say('rebuilding it failed:', e);
-    log(`Could not rebuild the system this radio runs (${e.message}): sending the whole system instead.`);
+    log(tr(`Could not rebuild the system this radio runs (${e.message}): sending the whole system instead.`));
     return null;
   }
 }
@@ -403,7 +417,7 @@ async function runningSystem() {
 // mods: the site's own builds of the apps to send (null: what differs in the image)
 async function sendSystem(image, mods = null, removes = []) {
   const c = compare(have, image), old = c.system ? await runningSystem() : null;
-  msg('Sending. Keep the radio on.');
+  msg(t('Sending. Keep the radio on.'));
   await install(link, have, c, { system: c.system, mods: mods || c.changed, removes, old, log, progress: bar });
   sent(c.system);
 }
@@ -413,7 +427,7 @@ const updateSystem = () => run(async () => {
   const site = !own && version?.sha === p.sha;          // the apps come as the site has them, so nothing is left to update after
   const ups = site ? apps().filter(x => x.mod && (x.state === 'update' || (x.state === 'old' && !x.ours))) : [];
   const n = site ? ups.length : c.changed.length;
-  if (!c.system && !n) { msg('The radio has exactly this already.', 'good'); return; }
+  if (!c.system && !n) { msg(t('The radio has exactly this already.'), 'good'); return; }
   const mods = site ? await getApps(ups) : null;
   await menu(c.system, n, c.head.build.slice(0, 20), own ? [] : newsOf({ ...p, system: c.system, ups }));
   await sendSystem(image, mods);
@@ -427,7 +441,7 @@ async function installAll(p) {
     await holding(async () => sendSystem(await buildSystem(p.sha), mods), p.ups);
     return;
   }
-  msg('Sending. Keep the radio on.');
+  msg(t('Sending. Keep the radio on.'));
   await install(link, have, null, { system: false, mods, log, progress: bar });
   remember1(p.ups);
   sent(false);
@@ -443,28 +457,45 @@ const updateAll = () => run(async () => {
 const CABLE = 'Needs one full cable update: PTT-A and = at power-on, then Build and flash.';
 async function offer() {
   if (!index || !market) return;
-  if (have && market.versions.some(v => v.layout > have.layout)) { msg(CABLE, 'warn'); return; }
+  if (have && market.versions.some(v => v.layout > have.layout)) { msg(t(CABLE), 'warn'); return; }
   const p = pending(), { system: newer, ups, name } = p;
-  if (!newer && !ups.length) { msg(p.h ? 'The radio has the newest version.' : 'Connected.', 'good'); return; }
+  if (!newer && !ups.length) { msg(t(p.h ? 'The radio has the newest version.' : 'Connected.'), 'good'); return; }
   const before = sentBefore(), stuck = ups.filter(x => before.includes(sentKey(x)));
   if (!newer && stuck.length === ups.length) {         // sent already, and the radio still has the old one: don't nag
-    msg(`${stuck.map(x => x.title).join(', ')}: sent before, the radio still has the old one. Try again.`, 'bad');
+    msg(isZh()
+      ? `${stuck.map(x => x.title).join('、')}：此前已发送，但对讲机仍为旧版本，请重试。`
+      : `${stuck.map(x => x.title).join(', ')}: sent before, the radio still has the old one. Try again.`, 'bad');
     return;
   }
   let later = {};
   try { later = JSON.parse(localStorage.getItem('uv5r-later') || '{}'); } catch { /* */ }
-  const what = [newer && `Version ${name} is out`, ups.length && `${ups.length} app${ups.length > 1 ? 's have' : ' has'} an update`].filter(Boolean).join(', ');
-  if (later[name] && Date.now() - later[name] < DAY) { msg(`${what}. You chose later on the radio today.`); return; }
-  msg(`${what}. Press MENU on the radio to install.`);
+  const what = isZh()
+    ? [newer && `发现新版本 ${name}`, ups.length && `${ups.length} 个应用可更新`].filter(Boolean).join('，')
+    : [newer && `Version ${name} is out`, ups.length && `${ups.length} app${ups.length > 1 ? 's have' : ' has'} an update`].filter(Boolean).join(', ');
+  if (later[name] && Date.now() - later[name] < DAY) { msg(isZh() ? `${what}。您今天已在对讲机上选择稍后。` : `${what}. You chose later on the radio today.`); return; }
+  msg(isZh() ? `${what}。请在对讲机上按 MENU 安装。` : `${what}. Press MENU on the radio to install.`);
   await askRadio(link, newer, ups.length, name, newsOf(p));
   const l = link, r = await waitMenu(l, () => link === l && !busy, 90000);
-  if (r === 'no') { try { localStorage.setItem('uv5r-later', JSON.stringify({ [name]: Date.now() })); } catch { /* */ } msg('Later was chosen on the radio.'); }
+  if (r === 'no') { try { localStorage.setItem('uv5r-later', JSON.stringify({ [name]: Date.now() })); } catch { /* */ } msg(t('Later was chosen on the radio.')); }
   if (link !== l || busy) return;
   if (r !== 'go') { await bye(l); return; }
   await run(() => installAll(p));
 }
 
 // --- start, link up, link down
+function fillMarketVersions() {
+  const keep = version?.sha || '';
+  $('a-version').textContent = '';
+  for (const v of market?.versions || []) {
+    const text = `${v.name} (${v.date})${v.release ? '' : (isZh() ? '，最新，尚未发布' : ', newest, not released')}`;
+    $('a-version').append(new Option(text, v.sha));
+  }
+  $('a-version').value = keep;
+}
+onLangChange(() => {
+  if (market) fillMarketVersions();
+  render();
+});
 const ready = (async () => {
   try { index = await loadIndex(BASE); } catch { /* a bare copy of the site */ }
   try { market = await loadMarket(BASE); market.versions = market.versions.filter(v => v.layout >= GOOD_LAYOUT); } catch (e) { msg(e.message + '.'); }
@@ -482,11 +513,7 @@ const ready = (async () => {
   } catch { /* a bare copy of the site */ }
   const pick = market?.versions.find(v => v.release) || market?.versions[0] || null;
   version = pick;
-  for (const v of market?.versions || []) {
-    const text = `${v.name} (${v.date})${v.release ? '' : ', newest, not released'}`;
-    $('a-version').append(new Option(text, v.sha));
-  }
-  $('a-version').value = version?.sha || '';
+  fillMarketVersions();
   $('a-verrow').hidden = (market?.versions.length || 0) < 2;
   for (const c of index?.commits || []) {
     const rel = index.releases.find(r => r.sha === c.sha);
@@ -501,14 +528,14 @@ export async function connected(l, restarted) {
   await ready;
   try { have = await radioInfo(l); } catch {
     if (link !== l) return;
-    msg('This build cannot change apps yet. Flash a current build by cable once.');
+    msg(t('This build cannot change apps yet. Flash a current build by cable once.'));
     render();
     return;
   }
   if (link !== l) return;
   if (have.layout < GOOD_LAYOUT) {
     have = null;
-    msg('This build writes apps to the wrong place. Flash the newest build by cable once.', 'bad');
+    msg(t('This build writes apps to the wrong place. Flash the newest build by cable once.'), 'bad');
     render();
     return;
   }
@@ -535,7 +562,7 @@ $('a-file').addEventListener('change', async e => {
   if (have && sys && sectorSum(sys) === have.sum) {      // the image the radio runs: a base, not an install
     await remember(img, {}, null);
     say('base: the firmware.bin the user chose is the system the radio runs', hx(have.sum));
-    msg('That is the firmware.bin the radio runs: the update sends only what changed.', 'good');
+    msg(t('That is the firmware.bin the radio runs: the update sends only what changed.'), 'good');
     render();
     return;
   }
