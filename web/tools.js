@@ -7,11 +7,13 @@ import { packFont, parseFont, bpcOf } from './lib/fontpack.js';
 import { fontToGlyphs, drawPreview, drawMenuPreview, CELL_MIN, CELL_MAX, WIDTH_MIN, WIDTH_MAX, SHIFT_MAX,
          MENU_W_MIN, MENU_W_MAX, MENU_H_MIN, MENU_H_MAX } from './lib/fontconv.js';
 import { updating, hasApp } from './apps.js';
+import { isZh, t, tr, trSettingName, trSettingHelp, trSettingSection, onLangChange } from './lib/i18n.js';
 
 const $ = id => document.getElementById(id);
 let link = null, conf = null, visible = false, loading = false, pic = null, job = false;
-let ftData = null, ftFont = null, ftTimer = 0;   // the font file's bytes, and what came of drawing it
+let ftData = null, ftFont = null, ftTimer = 0, lastFontInfo = null;   // the font file's bytes, and what came of drawing it
 const opts = new Map();                  // a list's choices, by its name and how many there are
+const isOnOff = r => r.kind === 'list' && r.a === 2 && ((r.value === (r.b ? 'ON' : 'OFF')) || (r.value === (r.b ? '开' : '关')));
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function msg(t, kind = '') { $('smsg').textContent = t; $('smsg').className = 'msg ' + kind; }
@@ -44,11 +46,13 @@ function pretty(n) {                     // "TX TIMEOUT" -> "TX timeout"
 }
 
 function rowEl(sec, r) {
-  const d = el('div', 'set'), l = el('label', 'set-name', pretty(r.name)), id = 'set-' + r.id;
+  const disp = trSettingName(r.name, pretty(r.name));
+  const help = trSettingHelp(r.name, HELP[r.name]);
+  const d = el('div', 'set'), l = el('label', 'set-name', disp), id = 'set-' + r.id;
   l.htmlFor = id;
-  if (HELP[r.name]) l.append(el('span', 'set-help', HELP[r.name]));
+  if (help) l.append(el('span', 'set-help', help));
   const c = el('div', 'set-ctl');
-  if (r.kind === 'list' && r.a === 2 && r.value === (r.b ? 'ON' : 'OFF')) {
+  if (isOnOff(r)) {
     const i = el('input', 'toggle'); i.type = 'checkbox'; i.id = id; i.checked = !!r.b;
     i.addEventListener('change', () => put(sec, r, i.checked ? 1 : 0));
     c.append(i);
@@ -56,21 +60,21 @@ function rowEl(sec, r) {
     const s = el('select'); s.id = id;
     const known = opts.get(r.name + r.a);
     if (r.b < 0) s.append(new Option(r.value, -1));
-    if (known) known.forEach((t, i) => s.append(new Option(t, i))); else if (r.b >= 0) s.append(new Option(r.value, r.b));
+    if (known) known.forEach((txt, i) => s.append(new Option(txt, i))); else if (r.b >= 0) s.append(new Option(r.value, r.b));
     s.value = r.b;
     s.disabled = !known;
     s.addEventListener('change', () => +s.value >= 0 && put(sec, r, s.value));
     c.append(s);
   } else if (r.kind === 'step') {
-    const b = (t, v, label) => { const x = el('button', '', t); x.type = 'button'; x.setAttribute('aria-label', label + ' ' + pretty(r.name));
+    const b = (sym, v, label) => { const x = el('button', '', sym); x.type = 'button'; x.setAttribute('aria-label', label + ' ' + disp);
       x.addEventListener('click', () => put(sec, r, v)); return x; };
     const v = el('output', 'set-val', r.value); v.id = id;
-    c.append(b('−', '-', 'Previous'), v, b('+', '+', 'Next'));
+    c.append(b('−', '-', isZh() ? '上一项' : 'Previous'), v, b('+', '+', isZh() ? '下一项' : 'Next'));
   } else {                               // text, num, dec: sent when you leave the field or press Enter
     const i = el('input'), unit = r.kind === 'text' ? '' : r.value.replace(/^-?[\d.]*\s*/, '');
     i.type = 'text'; i.id = id; i.autocomplete = 'off'; i.spellcheck = false;
     i.value = r.kind === 'text' ? r.value : r.value.replace(/\s.*$/, '');
-    if (r.kind === 'text') { i.maxLength = r.a; i.autocapitalize = 'characters'; } else { i.inputMode = r.a < 0 ? 'text' : r.kind === 'num' ? 'numeric' : 'decimal'; i.title = `${r.a} to ${r.b}`; }
+    if (r.kind === 'text') { i.maxLength = r.a; i.autocapitalize = 'characters'; } else { i.inputMode = r.a < 0 ? 'text' : r.kind === 'num' ? 'numeric' : 'decimal'; i.title = `${r.a}${isZh() ? ' 至 ' : ' to '}${r.b}`; }
     const was = i.value;
     i.addEventListener('change', () => { if (i.value.trim() !== was) put(sec, r, r.kind === 'text' ? i.value : i.value.trim().replace(',', '.')); });
     c.append(i);
@@ -85,7 +89,7 @@ function renderSection(sec) {
   if (!g) { g = el('section', 'set-group'); g.id = 'sec-' + sec.id; $('s-rows').append(g); }
   const focus = document.activeElement?.id;
   g.textContent = '';
-  g.append(el('h3', 'sub-h', sec.name === 'APPS' ? 'Apps' : pretty(sec.name)));
+  g.append(el('h3', 'sub-h', trSettingSection(sec.name, sec.name === 'APPS' ? 'Apps' : pretty(sec.name))));
   for (const r of sec.rows) g.append(rowEl(sec, r));
   g.hidden = !sec.rows.length;
   if (focus?.startsWith('set-')) $(focus)?.focus({ preventScroll: true });
@@ -95,7 +99,7 @@ async function fillOptions(l) {
   for (const sec of conf?.sections || []) {
     let got = false;
     for (const r of sec.rows) {
-      if (r.kind !== 'list' || (r.a === 2 && r.value === (r.b ? 'ON' : 'OFF')) || opts.has(r.name + r.a)) continue;
+      if (r.kind !== 'list' || isOnOff(r) || opts.has(r.name + r.a)) continue;
       const o = await readOptions(l, r);
       if (link !== l || !conf) return;
       opts.set(r.name + r.a, o); got = true;
@@ -110,16 +114,16 @@ async function fillOptions(l) {
 
 async function load() {
   if (!link || loading || !visible) return;
-  if (updating()) return msg('Wait for the update.');
+  if (updating()) return msg(t('Wait for the update.'));
   const l = link;
   loading = true;
   $('s-again').disabled = true;
-  msg('Reading the settings…');
+  msg(t('Reading the settings…'));
   try {
     const c = await readConf(l);
     for (const s of c.sections) {
       s.rows = await readSection(l, s.id);
-      if (link !== l) throw new Error('the link was closed');
+      if (link !== l) throw new Error(t('the link was closed'));
     }
     conf = c;
     $('s-rows').textContent = '';
@@ -135,7 +139,7 @@ async function load() {
   } catch (e) {
     if (link === l) {
       $('s-old').hidden = !(e instanceof NoSettings);
-      msg(e instanceof NoSettings ? '' : 'Not read: ' + e.message, 'bad');
+      msg(e instanceof NoSettings ? '' : tr('Not read: ' + e.message), 'bad');
     }
   }
   loading = false;
@@ -158,16 +162,16 @@ async function reread(l, secs) {
 async function put(sec, r, value) {
   const l = link;
   if (!l || !conf) return;
-  if (updating() || job) { renderSection(sec); return msg('Wait for the transfer.', 'bad'); }
+  if (updating() || job) { renderSection(sec); return msg(t('Wait for the transfer.'), 'bad'); }
   try {
     const now = await putSetting(l, r.id, value);
-    msg(`${pretty(r.name)}: ${now?.value ?? 'changed'}`, 'good');
+    msg(`${trSettingName(r.name, pretty(r.name))}: ${now?.value ?? (isZh() ? '已修改' : 'changed')}`, 'good');
     // a change can move others: the frequency moves the bandwidth choices, A/B moves the whole channel section
     const at = conf.sections.indexOf(sec);
     await reread(l, at <= 1 ? conf.sections.slice(0, 2) : [sec]);
   } catch (e) {
     if (link !== l) return;
-    msg(`${pretty(r.name)} not changed: ${e.message}`, 'bad');
+    msg(isZh() ? `${trSettingName(r.name, pretty(r.name))} 修改失败：${e.message}` : `${pretty(r.name)} not changed: ${e.message}`, 'bad');
     renderSection(sec);
   }
 }
@@ -192,31 +196,31 @@ async function choose() {
   pmsg('');
   buttons();
 }
-$('bt-file').addEventListener('change', () => choose().catch(() => pmsg('That is not a picture this browser can open.', 'bad')));
+$('bt-file').addEventListener('change', () => choose().catch(() => pmsg(t('That is not a picture this browser can open.'), 'bad')));
 $('bt-fit').addEventListener('change', () => choose().catch(() => {}));
 async function picJob(what, fn) {
   if (!link || job) return;
-  if (updating()) return pmsg('Wait for the update.', 'bad');
+  if (updating()) return pmsg(t('Wait for the update.'), 'bad');
   job = true; buttons();
-  pmsg(what + '…'); $('bt-bar').hidden = false; $('bt-bar').value = 0;
-  try { await fn(link); } catch (e) { pmsg(e.message, 'bad'); }
+  pmsg(t(what) + '…'); $('bt-bar').hidden = false; $('bt-bar').value = 0;
+  try { await fn(link); } catch (e) { pmsg(tr(e.message), 'bad'); }
   job = false; $('bt-bar').hidden = true; buttons();
 }
 const progress = p => { $('bt-bar').value = p; };
 $('bt-up').addEventListener('click', () => picJob('Uploading', async l => {
   await writeBoot(l, pic, { progress });
-  pmsg('Saved. Restart the radio to see it.', 'good');
+  pmsg(t('Saved. Restart the radio to see it.'), 'good');
 }));
 $('bt-read').addEventListener('click', () => picJob('Reading', async l => {
   pic = await readBoot(l, { progress });
   drawRgb565($('bt-pic'), pic);
-  pmsg(pic.every(x => x === 0xFF) ? 'The radio has no picture.' : 'The radio\'s picture. Download it to keep it.', 'good');
+  pmsg(pic.every(x => x === 0xFF) ? t('The radio has no picture.') : t("The radio's picture. Download it to keep it."), 'good');
 }));
 $('bt-off').addEventListener('click', () => {
-  if (!confirm('Remove the power-on picture? Download it first to keep a copy.')) return;
+  if (!confirm(t('Remove the power-on picture? Download it first to keep a copy.'))) return;
   picJob('Removing the picture', async l => {
     await writeBoot(l, BLANK_PICTURE(), { progress });
-    pmsg('Removed. The radio starts on its main screen.', 'good');
+    pmsg(t('Removed. The radio starts on its main screen.'), 'good');
   });
 });
 $('bt-dl').addEventListener('click', () => {
@@ -237,15 +241,17 @@ function fillLimits() {
   const wmin = sys ? MENU_W_MIN : WIDTH_MIN, wmax = sys ? MENU_W_MAX : WIDTH_MAX;
   const hl = $('ft-h'), wl = $('ft-w'), h0 = +hl.value || 12, w0 = wl.value;
   hl.textContent = '';
-  for (let h = hmin; h <= hmax; h++) hl.append(new Option(h === CELL_MAX ? h + ' (the big line)' : h + ' pixels', h));
+  for (let h = hmin; h <= hmax; h++) hl.append(new Option(h === CELL_MAX ? (isZh() ? `${h}（大行）` : h + ' (the big line)') : (isZh() ? `${h} 像素` : h + ' pixels'), h));
   hl.value = Math.max(hmin, Math.min(hmax, h0));
   wl.textContent = '';
-  if (!sys) wl.append(new Option('Auto', 'auto'));
-  for (let w = wmin; w <= wmax; w++) wl.append(new Option(w + ' columns', w));
+  if (!sys) wl.append(new Option(t('Auto'), 'auto'));
+  for (let w = wmin; w <= wmax; w++) wl.append(new Option(isZh() ? `${w} 列` : w + ' columns', w));
   wl.value = w0 !== 'auto' ? String(Math.max(wmin, Math.min(wmax, +w0 || wmin))) : sys ? String(wmax) : 'auto';
   const why = $('ft-why');
   why.hidden = !sys;
-  why.textContent = sys ? `Menus and settings use the radio's 6 x 8 cell, so the font is ${wmin} to ${wmax} columns and ${hmin} to ${hmax} pixels high.` : '';
+  why.textContent = sys ? (isZh()
+    ? `菜单与设置使用 6 × 8 单元格，因此字体宽需为 ${wmin} 至 ${wmax} 列、高 ${hmin} 至 ${hmax} 像素。`
+    : `Menus and settings use the radio's 6 x 8 cell, so the font is ${wmin} to ${wmax} columns and ${hmin} to ${hmax} pixels high.`) : '';
 }
 for (let s = -SHIFT_MAX; s <= SHIFT_MAX; s++) $('ft-s').append(new Option(s > 0 ? '+' + s : String(s), s));
 $('ft-s').value = 0;
@@ -261,12 +267,12 @@ async function convert() {
     drawPreview($('ft-pic'), ftFont);
     $('ft-menu-pic').hidden = !wantsMenu();
     if (wantsMenu()) drawMenuPreview($('ft-menu-pic'), ftFont);
-    fontMsg(ftFont.preview.smear ? 'This font has no bold face: the letters are one pixel thicker.' : '');
+    fontMsg(ftFont.preview.smear ? t('This font has no bold face: the letters are one pixel thicker.') : '');
   } catch (e) {
     ftFont = null;
     $('ft-pic').getContext('2d').clearRect(0, 0, $('ft-pic').width, $('ft-pic').height);
     $('ft-menu-pic').hidden = true;
-    fontMsg('Not drawn: ' + e.message, 'bad');
+    fontMsg(tr('Not drawn: ' + e.message), 'bad');
   }
   buttons();
 }
@@ -283,26 +289,28 @@ $('ft-file').addEventListener('change', async () => {
   $('ft-forget').hidden = true;
   if (/\.fnt$/i.test(f.name) || f.size === 2048) {          // a font saved from a slot
     const p = parseFont(new Uint8Array(await f.arrayBuffer()));
-    if (!p.ok) return fontMsg('That is not a saved font: ' + p.why, 'bad');
-    return showSlotFont(p, 'Opened ' + f.name + '.');
+    if (!p.ok) return fontMsg(tr('That is not a saved font: ' + p.why), 'bad');
+    return showSlotFont(p, tr('Opened ' + f.name + '.'));
   }
   if (f.size > FT_MAX) {
     ftData = ftFont = null; buttons();
-    return fontMsg(`That file is ${(f.size / 1048576).toFixed(1)} MB. A font for the radio is 5 MB at most: try a lighter one.`, 'bad');
+    return fontMsg(isZh()
+      ? `该文件为 ${(f.size / 1048576).toFixed(1)} MB，对讲机字体文件最大 5 MB，请换用更精简的字体。`
+      : `That file is ${(f.size / 1048576).toFixed(1)} MB. A font for the radio is 5 MB at most: try a lighter one.`, 'bad');
   }
   ftData = await f.arrayBuffer();
   const base = f.name.replace(/\.[^.]+$/, '').replace(/[^\x20-\x7e]/g, ' ').trim().replace(/\s+/g, ' ').slice(0, 15);
   if (base) $('ft-name').value = base.toUpperCase();
-  fontMsg('Drawing the font…');
+  fontMsg(t('Drawing the font…'));
   await convert();
 });
 
 async function fontJob(what, fn) {
   if (!link || job) return;
-  if (updating()) return fontMsg('Wait for the update.', 'bad');
+  if (updating()) return fontMsg(t('Wait for the update.'), 'bad');
   job = true; buttons();
-  fontMsg(what + '…'); $('ft-bar').hidden = false; $('ft-bar').value = 0;
-  try { await fn(link); } catch (e) { fontMsg(e.message, 'bad'); }
+  fontMsg(t(what) + '…'); $('ft-bar').hidden = false; $('ft-bar').value = 0;
+  try { await fn(link); } catch (e) { fontMsg(tr(e.message), 'bad'); }
   job = false; $('ft-bar').hidden = true; buttons();
   if (link) readSlots();
 }
@@ -321,25 +329,32 @@ function setSysChoice(ok) {
   }
 }
 
+function renderFontSlots() {
+  if (!lastFontInfo) return;
+  const f = lastFontInfo;
+  const name = n => f.slots[n - 1]?.name || (isZh() ? '空' : 'empty');
+  const at = n => (n ? (isZh() ? `槽位 ${n} ${name(n)}` : `slot ${n} ${name(n)}`) : (isZh() ? '内置' : 'built-in'));
+  const one = (s, i) => s
+    ? (isZh() ? `槽位 ${i + 1}：${s.name}${s.width ? ` ${s.width}x${s.height}` : ''}，${menuFits(s) ? '可用于菜单' : '不可用于菜单'}`
+      : `Slot ${i + 1}: ${s.name}${s.width ? ` ${s.width}x${s.height}` : ''}, ${menuFits(s) ? 'menus yes' : 'menus no'}`)
+    : (isZh() ? `槽位 ${i + 1}：空` : `Slot ${i + 1}: empty`);
+  $('ft-slots').textContent = [
+    (isZh() ? '信道名字体：' : 'Name font: ') + at(f.active),
+    f.sys === null ? (isZh() ? '菜单字体：需更新系统' : 'Menu font: needs a newer system') : (isZh() ? '菜单字体：' : 'Menu font: ') + at(f.sys),
+    ...f.slots.map(one),
+  ].join(' · ');
+}
 async function readSlots() {
   if (!link || !conf?.font || job) return;
   const l = link;
   try {
     const f = await readFonts(l);
     if (link !== l) return;
+    lastFontInfo = f;
     setSysChoice(f.sys !== null);
-    const name = n => f.slots[n - 1]?.name || 'empty';
-    const at = n => (n ? `slot ${n} ${name(n)}` : 'built-in');
-    const one = (s, i) => s
-      ? `Slot ${i + 1}: ${s.name}${s.width ? ` ${s.width}x${s.height}` : ''}, ${menuFits(s) ? 'menus yes' : 'menus no'}`
-      : `Slot ${i + 1}: empty`;
-    $('ft-slots').textContent = [
-      `Name font: ${at(f.active)}`,
-      f.sys === null ? 'Menu font: needs a newer system' : `Menu font: ${at(f.sys)}`,
-      ...f.slots.map(one),
-    ].join(' · ');
+    renderFontSlots();
   } catch (e) {
-    if (link === l) $('ft-slots').textContent = 'The slots were not read: ' + e.message;
+    if (link === l) $('ft-slots').textContent = (isZh() ? '槽位读取失败：' : 'The slots were not read: ') + e.message;
   }
 }
 
@@ -366,10 +381,10 @@ function showSlotFont(p, text) {
   if (!$('ft-menu-pic').hidden) drawMenuPreview($('ft-menu-pic'), ftFont);
   const sel = $('ft-char');
   if (!sel.options.length)
-    for (let i = 0; i < 64; i++) sel.append(new Option(String.fromCharCode(0x20 + i) === ' ' ? 'space' : String.fromCharCode(0x20 + i), i));
+    for (let i = 0; i < 64; i++) sel.append(new Option(String.fromCharCode(0x20 + i) === ' ' ? t('space') : String.fromCharCode(0x20 + i), i));
   $('ft-editor').hidden = false;
   drawEditor();
-  fontMsg(text + ' Edit it below, or upload it to a slot.', 'good');
+  fontMsg(text + (isZh() ? ' 可在下方编辑，或直接上传到槽位。' : ' Edit it below, or upload it to a slot.'), 'good');
   buttons();
 }
 // The fonts to pick from: the repository's ready-made ones (fonts/, web/tools/mksite.py) and those uploaded from this
@@ -381,7 +396,7 @@ const b64 = bytes => btoa(String.fromCharCode(...bytes));
 function fillFontList(selected = '') {
   const sel = $('ft-list'), mine = Object.keys(myFonts()).sort();
   sel.textContent = '';
-  sel.append(new Option('Pick a font', ''));
+  sel.append(new Option(t('Pick a font'), ''));
   const group = (label, items) => {
     if (!items.length) return;
     const g = document.createElement('optgroup');
@@ -389,8 +404,8 @@ function fillFontList(selected = '') {
     g.append(...items.map(([text, value]) => new Option(text, value)));
     sel.append(g);
   };
-  group('Saved in this browser', mine.map(n => [n, 'mine:' + n]));
-  group('From the repository', [...repoFonts].map(([file, bytes]) => {
+  group(t('Saved in this browser'), mine.map(n => [n, 'mine:' + n]));
+  group(t('From the repository'), [...repoFonts].map(([file, bytes]) => {
     const p = parseFont(bytes);
     return [`${p.name} (${p.width}x${p.height})`, 'repo:' + file];
   }));
@@ -426,14 +441,14 @@ $('ft-list').addEventListener('change', () => {
   const bytes = v.startsWith('mine:') ? Uint8Array.from(atob(myFonts()[name] || ''), c => c.charCodeAt(0))
     : repoFonts.get(name);
   const p = bytes && parseFont(bytes);
-  if (!p?.ok) return fontMsg('That font could not be read.', 'bad');
+  if (!p?.ok) return fontMsg(t('That font could not be read.'), 'bad');
   $('ft-file').value = '';
   clearTimeout(ftTimer);
-  showSlotFont(p, v.startsWith('mine:') ? `Loaded ${name} from this browser.` : `Loaded ${name} from the repository.`);
+  showSlotFont(p, tr(v.startsWith('mine:') ? `Loaded ${name} from this browser.` : `Loaded ${name} from the repository.`));
 });
 $('ft-forget').addEventListener('click', () => {
   const name = $('ft-list').value.slice('mine:'.length), all = myFonts();
-  if (!confirm(`Forget ${name}? It is removed from this browser, not from the radio.`)) return;
+  if (!confirm(isZh() ? `确认移除“${name}”？只会从当前浏览器删除，不影响对讲机内已存字体。` : `Forget ${name}? It is removed from this browser, not from the radio.`)) return;
   delete all[name];
   localStorage.setItem(MINE, JSON.stringify(all));
   fillFontList();
@@ -466,8 +481,8 @@ $('ft-edit').addEventListener('pointerup', () => { painting = null; });
 $('ft-char').addEventListener('change', () => { edChar = +$('ft-char').value; drawEditor(); });
 $('ft-pull').addEventListener('click', () => fontJob('Reading the slot', async l => {
   const n = +$('ft-slot').value, p = parseFont(await readFontSlot(l, n));
-  if (!p.ok) throw new Error(`Slot ${n} has no font (${p.why}).`);
-  showSlotFont(p, `Read slot ${n}.`);
+  if (!p.ok) throw new Error(tr(`Slot ${n} has no font (${p.why}).`));
+  showSlotFont(p, tr(`Read slot ${n}.`));
   keepFont();                                               // and in the list, under its name
 }));
 $('ft-dl').addEventListener('click', () => {
@@ -486,45 +501,45 @@ $('ft-up').addEventListener('click', keepFont);
 $('ft-use').addEventListener('click', keepFont);
 $('ft-up').addEventListener('click', () => fontJob('Uploading', async l => {
   await writeFont(l, +$('ft-slot').value, pack(), { progress: fprogress });
-  fontMsg(`Saved in slot ${$('ft-slot').value}. Pick it in THEME on the radio, or press Upload and use.`, 'good');
+  fontMsg(tr(`Saved in slot ${$('ft-slot').value}. Pick it in THEME on the radio, or press Upload and use.`), 'good');
 }));
 $('ft-use').addEventListener('click', () => fontJob('Uploading', async l => {
   const slot = +$('ft-slot').value;
   await writeFont(l, slot, pack(), { progress: p => fprogress(p * 0.8) });
   const target = await applyFont(l, slot);
   fprogress(1);
-  fontMsg(target === 'name' ? 'Saved and in use: the main screen draws the channel name in it.'
+  fontMsg(t(target === 'name' ? 'Saved and in use: the main screen draws the channel name in it.'
     : target === 'sys' ? 'Saved and in use: every screen draws its text in it.'
-    : 'Saved and in use: the channel name and every screen draw it.', 'good');
+    : 'Saved and in use: the channel name and every screen draw it.'), 'good');
 }));
 $('ft-builtin').addEventListener('click', () => fontJob('Choosing the built-in font', async l => {
   const target = await applyFont(l, 0);
-  fontMsg(target === 'name' ? 'The built-in font is back on the main screen.'
+  fontMsg(t(target === 'name' ? 'The built-in font is back on the main screen.'
     : target === 'sys' ? 'The built-in font is back on every screen.'
-    : 'The built-in font is back everywhere.', 'good');
+    : 'The built-in font is back everywhere.'), 'good');
 }));
 $('ft-clear').addEventListener('click', () => {
   const slot = +$('ft-slot').value;
-  if (!confirm(`Remove the font in slot ${slot}?`)) return;
+  if (!confirm(isZh() ? `确认清空槽位 ${slot} 中的字体吗？` : `Remove the font in slot ${slot}?`)) return;
   fontJob('Removing the font', async l => {
     await l.cmd('font x ' + slot, 10000);
-    fontMsg(`Slot ${slot} is empty.`, 'good');
+    fontMsg(tr(`Slot ${slot} is empty.`), 'good');
   });
 });
 
 // --- FIND HUB's key (src/app/findhub.c takes it while it is open)
-function fmsg(t, kind = '') { $('fmsg').textContent = t; $('fmsg').className = 'msg ' + kind; }
+function fmsg(t_, kind = '') { $('fmsg').textContent = t_; $('fmsg').className = 'msg ' + kind; }
 $('fh-form').addEventListener('submit', async e => {
   e.preventDefault();
   const k = $('fh-key').value.replace(/[\s:]/g, ''), l = link;
   if (!l || job) return;
-  if (!/^[0-9a-f]{40}$/i.test(k)) return fmsg(`A key is 40 digits, 0-9 and A-F (this is ${k.length}).`, 'bad');
+  if (!/^[0-9a-f]{40}$/i.test(k)) return fmsg(isZh() ? `密钥需为 40 位十六进制字符（0-9、A-F），当前长度 ${k.length}。` : `A key is 40 digits, 0-9 and A-F (this is ${k.length}).`, 'bad');
   try {
-    if (!/\bapp FIND_HUB\b/.test((await l.cmd('state')).join(' '))) return fmsg('Open FIND HUB on the radio first.', 'bad');
+    if (!/\bapp FIND_HUB\b/.test((await l.cmd('state')).join(' '))) return fmsg(t('Open FIND HUB on the radio first.'), 'bad');
     await l.cmd('app key ' + k);
     $('fh-key').value = '';
-    fmsg('The radio has the key.', 'good');
-  } catch (err) { fmsg('The radio did not take it: ' + err.message, 'bad'); }
+    fmsg(t('The radio has the key.'), 'good');
+  } catch (err) { fmsg(tr('The radio did not take it: ' + err.message), 'bad'); }
 });
 
 $('s-again').addEventListener('click', load);
@@ -537,7 +552,7 @@ export function disconnected() {
   opts.clear();
   $('s-rows').textContent = '';
   $('boot').hidden = $('fonts').hidden = $('fh').hidden = $('s-old').hidden = $('s-nosave').hidden = true;
-  ftData = ftFont = null;
+  ftData = ftFont = lastFontInfo = null;
   $('ft-editor').hidden = true;
   $('ft-file').value = '';
   $('ftmsg').textContent = '';
@@ -557,3 +572,10 @@ export function shown(on) {
   $('fh').hidden = !link || !hasApp(27);
   if (on && link && !conf) load();
 }
+onLangChange(() => {
+  fillLimits();
+  fillFontList($('ft-list').value);
+  if ($('ft-char').options.length) $('ft-char').options[0].textContent = t('space');
+  if (conf) for (const s of conf.sections) renderSection(s);
+  if (lastFontInfo) renderFontSlots();
+});

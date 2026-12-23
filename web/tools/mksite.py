@@ -45,6 +45,8 @@ def parse_features(path):
             item = {'name': m.group(1), 'default': int(m.group(2)), 'help': help_}
             if item['name'] == 'REGION':
                 item['values'] = {'0': 'chosen in the menu', '1': 'US', '2': 'EU/UK', '3': 'AU'}
+            if item['name'] == 'UI_LANG':
+                item['values'] = {'0': 'English', '1': 'Chinese (Simplified) / 简体中文'}
             out.append(item)
             comment = []
         elif s.startswith('#'):

@@ -9,13 +9,14 @@
 #include "driver/io.h"
 #include "module/feature.h"
 #include "radio/radio.h"
+#include "ui/i18n.h"
 #include "ui/theme.h"
 
 TOT_TxState_t gTotTx;
 
 const char *TOT_Refusal(void)
 {
-	return gTotTx.tx_refused ? (gTotTx.tx_why ? gTotTx.tx_why : "NO TX HERE") : 0;
+	return gTotTx.tx_refused ? (gTotTx.tx_why ? gTotTx.tx_why : TR(S_NO_TX_HERE)) : 0;
 }
 
 /* The exported app-facing refusal read; its implementation lives here beside the state it publishes. */
@@ -82,7 +83,7 @@ bool TOT_AppTick(uint32_t *tx_ms, uint8_t *left_s, bool tx, uint8_t tot, uint32_
 void TOT_Response(void)
 {
 	gTotTx.tot_hit = gTotTx.tx_refused = true;
-	gTotTx.tx_why = "TX TIME OUT";
+	gTotTx.tx_why = TR(S_TX_TIMEOUT);
 	RADIO_Beep(400, 300);
 	RF_Tick();                       /* the keyed session closes; ownership stays with the app */
 #if INPUT_ENABLE

@@ -6,6 +6,7 @@
 #include "radio/radio.h"
 #include "store/settings.h"
 #include "app/keys.h"
+#include "ui/i18n.h"
 #include "ui/theme.h"
 #define APP_TICK_MS 10u
 #define EQ_DOUBLE_MS 300u

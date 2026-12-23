@@ -1,9 +1,9 @@
 // The build-settings code: which switch values an image was made with, short enough to sit in its build name
-// (docs/PATCH-UPDATE.md). One bit per switch of features.mk, in its order, two bits for REGION (0-3), as hex.
+// (docs/PATCH-UPDATE.md). One bit per switch of features.mk, in its order, two bits for REGION and UI_LANG (0-3), as hex.
 // The Makefile computes the same code for a build made with make (CFG_HEX; tests/web_make_host.py checks the two
 // agree), so a page can rebuild a radio's exact system in any browser, not only the one that flashed it.
 
-// switches that take more than 0 and 1: REGION (0 chosen in the menu, 1 US, 2 EU/UK, 3 AU)
+// switches that take more than 0 and 1: REGION (0 chosen in the menu, 1 US, 2 EU/UK, 3 AU), UI_LANG (0 en, 1 zh-CN)
 const width = f => (f.values ? 2 : 1);
 
 export function cfgBits(features) { return features.reduce((n, f) => n + width(f), 0); }

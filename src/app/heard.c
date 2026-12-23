@@ -8,6 +8,7 @@
 #include "app/keys.h"
 #include "driver/st7735s.h"
 #include "ui/helper.h"
+#include "ui/i18n.h"
 #include "ui/status.h"
 #include "ui/theme.h"
 
@@ -27,13 +28,13 @@ static void draw(bool full)
 
 	if (full) {
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
-		UI_TitleBar("HEARD", "");
-		UI_PrintString("MENU TUNE   0 CLEAR", 2, 118, COLOR_DIM, COLOR_BG, 1);
+		UI_TitleBar(TR(S_APP_HEARD), "");
+		UI_PrintString(TR(S_HEARD_HINT), 2, 118, COLOR_DIM, COLOR_BG, 1);
 	}
 	for (int i = 0; i < HEARD_MAX; i++) {
 		uint8_t y = (uint8_t)(15 + 12 * i);
 		if (!APP_Heard(i, &h)) {
-			UI_PrintPadded(i ? "" : "NOBODY YET", 2, y, COLOR_DIM, COLOR_BG, 21);
+			UI_PrintPadded(i ? "" : TR(S_HEARD_EMPTY), 2, y, COLOR_DIM, COLOR_BG, 21);
 			continue;
 		}
 		/* "A 462.563 12S   3M AGO"; channels "A CH-005" */
@@ -56,7 +57,7 @@ static void draw(bool full)
 		*o = 0;
 		UI_PrintPadded(b, 2, y, i == s_sel ? COLOR_WARN : COLOR_TEXT, COLOR_BG, 21);
 	}
-	UI_PrintPadded("WHERE, HOW LONG, AGO", 2, 106, COLOR_DIM, COLOR_BG, 21);
+	UI_PrintPadded(TR(S_HEARD_LEGEND), 2, 106, COLOR_DIM, COLOR_BG, 21);
 }
 
 static void enter(void)
@@ -101,7 +102,5 @@ static AppsResult_t tick(bool full)
 	return APPS_STAY;
 }
 
-const AppDef_t APP_HEARD = { "HEARD", enter, key, tick, leave, false, false,
-	"WHO WAS HEARD, NEWEST\nFIRST: HOW LONG, AND\nHOW LONG AGO\nUP/DN   CHOOSE\nMENU    TUNE THERE\n"
-	"0       CLEAR\nEXIT    LEAVE", 0 };
+const AppDef_t APP_HEARD = { TR(S_APP_HEARD), enter, key, tick, leave, false, false, TR(S_HEARD_HELP), 0 };
 #endif

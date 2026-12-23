@@ -12,6 +12,7 @@
 #include "driver/system.h"
 #include "radio/radio.h"
 #include "ui/helper.h"
+#include "ui/i18n.h"
 #include "ui/screen_main.h"
 #include "ui/status.h"
 #include "ui/theme.h"
@@ -29,9 +30,9 @@ static void draw(bool full)
 
 	if (full) {
 		ST7735S_FillRect(0, 0, LCD_WIDTH, LCD_HEIGHT, COLOR_BG);
-		UI_TitleBar("WEATHER", "RX ONLY");
-		UI_PrintString("1-7 UP DN   CHANNEL", 2, 104, COLOR_DIM, COLOR_BG, 1);
-		UI_PrintString("* STRONGEST  EXIT", 2, 116, COLOR_DIM, COLOR_BG, 1);
+		UI_TitleBar(TR(S_APP_WEATHER), TR(S_RX_ONLY));
+		UI_PrintString(TR(S_WX_HINT1), 2, 104, COLOR_DIM, COLOR_BG, 1);
+		UI_PrintString(TR(S_WX_HINT2), 2, 116, COLOR_DIM, COLOR_BG, 1);
 	}
 	b[0] = 'W';
 	b[1] = 'X';
@@ -126,6 +127,5 @@ static AppsResult_t tick(bool full)
 	return APPS_STAY;
 }
 
-const AppDef_t APP_WEATHER = { "WEATHER", enter, key, tick, leave, false, false,
-	"NOAA / CANADA WEATHER\n1-7     CHANNEL\nUP/DN   NEXT ONE\n*       STRONGEST\nEXIT    LEAVE", 0 };
+const AppDef_t APP_WEATHER = { TR(S_APP_WEATHER), enter, key, tick, leave, false, false, TR(S_WX_HELP), 0 };
 #endif

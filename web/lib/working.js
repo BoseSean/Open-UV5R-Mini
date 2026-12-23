@@ -4,6 +4,8 @@
 //   working.begin('Updating the radio'); working.say('Sending'); working.progress(5, 10); working.line('...');
 //   working.end('Done', 'good')
 
+import { t, onLangChange } from './i18n.js';
+
 const ID = 'working-pop';
 let pop = null, busy = false;
 const stay = e => { e.preventDefault(); e.returnValue = ''; };
@@ -16,8 +18,8 @@ function dialog() {
   pop.id = ID;
   pop.setAttribute('aria-labelledby', ID + '-h');
   const h = make('h2'), msg = make('p', 'pop-msg'), bar = make('progress'), log = make('p', 'small pop-log');
-  const warn = make('p', 'pop-warn', 'Do not leave this page while the flash is in progress.');
-  const close = make('button', '', 'Close'), acts = make('div', 'leaving-acts');
+  const warn = make('p', 'pop-warn', t('Do not leave this page while the flash is in progress.'));
+  const close = make('button', '', t('Close')), acts = make('div', 'leaving-acts');
   h.id = ID + '-h';
   msg.setAttribute('aria-live', 'polite');
   bar.hidden = true;
@@ -29,13 +31,17 @@ function dialog() {
   pop.addEventListener('cancel', e => { if (busy) e.preventDefault(); });      // Esc does not close it while work is going on
   document.body.append(pop);
   pop.parts = { h, msg, bar, log, warn, close };
+  onLangChange(() => {
+    pop.parts.warn.textContent = t('Do not leave this page while the flash is in progress.');
+    pop.parts.close.textContent = t('Close');
+  });
   watch(bar);
   return pop;
 }
 
 export const working = {
   get active() { return busy; },
-  begin(title = 'Updating the radio', text = '') {
+  begin(title = t('Updating the radio'), text = '') {
     const p = dialog().parts;
     busy = true;
     p.h.textContent = title;
@@ -64,7 +70,7 @@ export const working = {
     busy = false;
     removeEventListener('beforeunload', stay);
     if (text != null) { p.msg.textContent = text; p.msg.className = 'pop-msg ' + kind; }
-    p.h.textContent = 'Finished';
+    p.h.textContent = t('Finished');
     p.warn.hidden = true; p.bar.hidden = true; p.close.hidden = false;
     p.close.focus();
   },

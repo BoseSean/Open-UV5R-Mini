@@ -76,7 +76,7 @@ CFG_NAMES := $(shell sed -n 's/^\([A-Z][A-Z0-9_]*\)[[:space:]]*?=.*/\1/p' featur
 CFG_DEFS := $(shell sed -n 's/^\([A-Z][A-Z0-9_]*\)[[:space:]]*?=[[:space:]]*\([0-9]*\).*/\1=\2/p' features.mk)
 cfgdef = $(patsubst $(1)=%,%,$(filter $(1)=%,$(CFG_DEFS)))
 cfgval = $(if $(filter $(1)=%,$(MAKEOVERRIDES)),$(patsubst $(1)=%,%,$(filter $(1)=%,$(MAKEOVERRIDES))),$(call cfgdef,$(1)))
-CFG_BITS := $(foreach n,$(CFG_NAMES),$(if $(filter REGION,$(n)),$(if $(filter 2 3,$(call cfgval,$(n))),1,0) $(if $(filter 1 3,$(call cfgval,$(n))),1,0),$(if $(filter 1,$(call cfgval,$(n))),1,0)))
+CFG_BITS := $(foreach n,$(CFG_NAMES),$(if $(filter REGION UI_LANG,$(n)),$(if $(filter 2 3,$(call cfgval,$(n))),1,0) $(if $(filter 1 3,$(call cfgval,$(n))),1,0),$(if $(filter 1,$(call cfgval,$(n))),1,0)))
 CFG_HEX := $(if $(CFG_BITS),$(shell v=0; for b in $(CFG_BITS); do v=$$((v*2+b)); done; printf '%x' $$v))
 
 # The build id in MENU -> ABOUT: the git commit, "-dirty" with uncommitted changes, the switches' code. version.o is
@@ -220,6 +220,10 @@ NRFHW10_UFW := build/open-uv5r-mini-nrf-hw1.0.ufw
 assets:
 	$(PYTHON) tools/mkassets.py
 
+# Translations and CJK bitmap subset: assets/i18n/*.json -> src/ui/i18n_*.h / font_cjk.c.
+i18n:
+	$(PYTHON) tools/mki18n.py
+
 $(REF_UFW): $(STOCK_UFW) $(TO_STOCK_PATCH)
 	@mkdir -p build
 	$(PYTHON) tools/ufwpatch.py apply $(TO_STOCK_PATCH) $(STOCK_UFW) -o $@
@@ -267,6 +271,8 @@ check:
 	$(PYTHON) tests/scan_candidate_host.py
 	$(PYTHON) tests/scanskip_host.py
 	$(PYTHON) tools/mkassets.py --check
+	$(PYTHON) tools/mki18n.py --check
+	$(PYTHON) tests/i18n_host.py
 	$(PYTHON) tools/mkapi.py --check
 	$(PYTHON) tests/help_host.py
 	$(PYTHON) tests/api_baseline_host.py
@@ -317,6 +323,7 @@ check:
 	gcc -fsyntax-only -std=c11 -Wall -Wextra -Wno-int-to-pointer-cast -Isrc -DSPLIT_IMAGE=1 $(FEATURE_FLAGS) $(SRC)
 	gcc -fsyntax-only -std=c11 -Wall -Wextra -Isrc -DSPLIT_IMAGE=1 -DCORE_BUILD=1 $(CORE_SRC)
 	gcc -fsyntax-only -std=c11 -Wall -Wextra -Isrc $(filter-out -DINPUT_ENABLE=%,$(FEATURE_FLAGS)) -DINPUT_ENABLE=0 $(SRC)
+	gcc -fsyntax-only -std=c11 -Wall -Wextra -Isrc $(filter-out -DUI_LANG=%,$(FEATURE_FLAGS)) -DUI_LANG=1 $(filter-out src/ui/font_cjk.c,$(SRC)) src/ui/font_cjk.c
 	gcc -fsyntax-only -std=c11 -Wall -Wextra -Isrc src/variant/nrfb.c
 
 clean:
@@ -327,4 +334,4 @@ ISA ?= ../pi32v2-isa
 matching:
 	$(PYTHON) tools/build_matching.py --toolchain $(TOOLCHAIN) --isa $(ISA)
 
-.PHONY: all nrfb assets check clean ufw ufw-nrfb flashimg matching FORCE
+.PHONY: all nrfb assets i18n check clean ufw ufw-nrfb flashimg matching FORCE

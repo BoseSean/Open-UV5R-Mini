@@ -30,6 +30,7 @@
 #endif
 #include "radio/radio.h"
 #include "radio/rds.h"
+#include "ui/i18n.h"
 #include "ui/screen_apps.h"
 #include "driver/system.h"
 #include "ui/helper.h"
@@ -37,7 +38,7 @@
 
 #define FM_SEEK_STEP 100u                /* kHz */
 #if APP_FMTX_ENABLE
-#define APP_FMTX_HELP "0       TRANSMIT\n"
+#define APP_FMTX_HELP TR(S_FM_TX_HELP)
 #else
 #define APP_FMTX_HELP ""
 #endif
@@ -109,7 +110,7 @@ static void say(const char *t, bool warn)
 
 static void hint(void)
 {
-	copy(s_f.bottom, s_seek ? "SEARCHING..." : "=SEEK A/B RDS * F+UP", sizeof s_f.bottom);
+	copy(s_f.bottom, s_seek ? TR(S_FM_SEARCHING) : TR(S_FM_HINT), sizeof s_f.bottom);
 	s_f.bottom_warn = false;
 }
 
@@ -117,7 +118,7 @@ static void typed_text(void)
 {
 	char *p = s_f.bottom;
 
-	copy(p, "TUNE ", sizeof s_f.bottom);
+	copy(p, TR(S_FM_TUNE_PREFIX), sizeof s_f.bottom);
 	while (*p)
 		p++;
 	p = APPS_PutInt(p, (int)s_typed_v);
@@ -224,7 +225,7 @@ static void rds_page(bool full)
 	put_str(p, r->ptyn);
 	p = put_str(s_r.line[4], r->tp ? "TP1 " : "TP0 ");   /* "TP1 TA0 MUSIC DI 0001" */
 	p = put_str(p, r->ta ? "TA1 " : "TA0 ");
-	p = put_str(p, r->ms ? "MUSIC DI " : "SPEECH DI ");
+	p = put_str(p, r->ms ? TR(S_FM_RDS_MUSIC) : TR(S_FM_RDS_SPEECH));
 	for (int b = 3; b >= 0; b--)
 		*p++ = (char)('0' + ((r->di >> b) & 1u));
 	*p = 0;
@@ -242,7 +243,7 @@ static void rds_page(bool full)
 		put_2(p, r->ct_min);
 		m = (int32_t)r->ct_hour * 60 + r->ct_min + r->ct_offset * 30;
 		m = (m % 1440 + 1440) % 1440;
-		p = put_str(s_r.line[6], "LOCAL ");
+		p = put_str(s_r.line[6], TR(S_FM_RDS_LOCAL));
 		p = put_2(p, (unsigned)(m / 60));
 		*p++ = ':';
 		p = put_2(p, (unsigned)(m % 60));
@@ -254,7 +255,7 @@ static void rds_page(bool full)
 			p = put_str(p, h & 1u ? ".5H" : ".0H");
 		}
 	} else
-		put_str(s_r.line[5], "UTC NOT YET (4A)");
+		put_str(s_r.line[5], TR(S_FM_RDS_NO_CT));
 	p = put_str(s_r.line[7], "AF");                  /* as many as fit */
 	for (unsigned i = 0; i < r->naf && p - s_r.line[7] <= 15; i++) {
 		*p++ = ' ';
@@ -322,7 +323,7 @@ static void typed_tune(void)
 	else if (v >= 64u && v <= 108u)
 		khz = v * 1000u;
 	else {
-		say("64-108 MHZ ONLY", true);
+		say(TR(S_FM_RANGE_ERR), true);
 		return;
 	}
 	hint();
@@ -337,15 +338,15 @@ static void start(uint32_t mode)
 {
 	s_mode = mode;
 	s_started = true;
-	copy(s_f.bottom, "STARTING...", sizeof s_f.bottom);
+	copy(s_f.bottom, TR(S_FM_STARTING), sizeof s_f.bottom);
 	draw(false);
 	FMRX_SetVolume(s_vol);
 	s_ok = FMDIAG_Open(s_khz, mode);
 	diag();
 	if (!s_ok)
-		say(FMRX_TooFast() ? "FM CLOCK WRONG: OFF" : "FM DID NOT START", true);
+		say(FMRX_TooFast() ? TR(S_FM_CLOCK_ERR) : TR(S_FM_NO_START), true);
 	else if (!(mode & FMRX_RX))
-		copy(s_f.bottom, "1KHZ TONE VOL * F+UP", sizeof s_f.bottom);
+		copy(s_f.bottom, TR(S_FM_TONE_HINT), sizeof s_f.bottom);
 	else
 		hint();
 	draw(false);
@@ -407,17 +408,17 @@ static void morse_tick(void)
 
 static void tx_text(void)
 {
-	static const char *const WHAT[] = { "CARRIER", "1KHZ TONE", "MORSE ID" };
+	static const char *const WHAT[] = { TR(S_FM_TX_CARRIER), TR(S_FM_TX_TONE), TR(S_FM_TX_MORSE) };
 	char *p = s_f.diag[0];
 	p = APPS_PutInt((char *)copy_to(p, "ON AIR  PWR "), s_tx_pwr);
 	*p = 0;
 	copy(s_f.diag[1], WHAT[s_tx_what], sizeof s_f.diag[1]);
-	p = (char *)copy_to(s_f.diag[2], "RATE ");
+	p = (char *)copy_to(p, "RATE ");
 	p = APPS_PutInt(p, (int)FMTX_RateHz());
 	p = (char *)copy_to(p, "  T ");
 	p = APPS_PutInt(p, s_tx_s);
 	*p = 0;
-	copy(s_f.bottom, "0 RX = SOUND * # PWR", sizeof s_f.bottom);
+	copy(s_f.bottom, TR(S_FM_TX_HINT), sizeof s_f.bottom);
 	s_f.bottom_warn = true;
 	s_f.ps[0] = s_f.rt[0] = 0;
 }
@@ -426,7 +427,7 @@ static void tx_on(bool on)
 {
 	if (on) {
 		if (s_khz < FMTX_MIN_KHZ || s_khz > FMTX_MAX_KHZ) {
-			say("TX 87.5-108 MHZ ONLY", true);
+			say(TR(S_FM_TX_RANGE_ERR), true);
 			return;
 		}
 		FMRX_Close();
@@ -439,7 +440,7 @@ static void tx_on(bool on)
 		s_mo_on = false;
 		FMTX_SetAudio(s_tx_what, 1000);
 		if (!FMTX_Open(s_khz, s_tx_pwr)) {
-			say("FM TX DID NOT START", true);
+			say(TR(S_FM_TX_NO_START), true);
 			start(FMRX_DAC | FMRX_RX | FMRX_FAST);
 			return;
 		}
@@ -483,7 +484,7 @@ static void enter(void)
 	s_rds_view = false;
 	freq_text();
 	last_try();
-	copy(s_f.bottom, "STARTING...", sizeof s_f.bottom);
+	copy(s_f.bottom, TR(S_FM_STARTING), sizeof s_f.bottom);
 	s_f.bottom_warn = true;
 	draw(true);
 	RADIO_ProbeBegin();                  /* the BK4819 quiet: no squelch, no audio */
@@ -620,7 +621,7 @@ static AppsResult_t tick(bool full)
 			FMTX_Second();
 			if (++s_tx_s >= TX_LIMIT_S) {
 				tx_on(false);
-				say("TX TIME LIMIT", true);
+				say(TR(S_FM_TX_LIMIT), true);
 				return APPS_STAY;
 			}
 			tx_text();
@@ -679,5 +680,5 @@ static AppsResult_t tick(bool full)
 	return APPS_STAY;
 }
 
-const AppDef_t APP_FM = { "FM RADIO", enter, key, tick, leave, false, false, "UP/DN   TUNE\n0-9     FREQUENCY\n=       SEEK ON/OFF\n" APP_FMTX_HELP "* F+DN  VOLUME -\nF+UP    VOLUME +\nA/B     RDS PAGE\nEXIT    LEAVE", 0 };
+const AppDef_t APP_FM = { TR(S_APP_FM), enter, key, tick, leave, false, false, TR(S_FM_HELP) APP_FMTX_HELP TR(S_FM_HELP_TAIL), 0 };
 #endif

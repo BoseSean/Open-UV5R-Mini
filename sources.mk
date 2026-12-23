@@ -102,3 +102,7 @@ endif
 ifeq ($(ENABLE_APP_FM),0)
 FW_SRC := $(filter-out src/app/fmradio.c src/app/fmdiag.c src/app/bcast.c src/platform/jl_sdk/fmrx.c src/platform/jl_sdk/fm_glue.c src/radio/rds.c,$(FW_SRC))
 endif
+# Optional non-ASCII bitmap font for localized firmware builds (UI_LANG != 0)
+ifneq ($(UI_LANG),0)
+FW_SRC += src/ui/font_cjk.c
+endif

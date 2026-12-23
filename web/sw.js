@@ -1,7 +1,7 @@
 // The pages without a network: always the newest from the server, and the last seen ones when there is none. Only the
 // pages themselves: what builds firmware (versions, market, toolchain, sdk) is never answered from here.
-const KEEP = 'pages-1';
-const SHELL = ['remote.html', 'style.css', 'app.webmanifest', 'cps.js', 'lib/cps.js', 'img/app-192.png'];
+const KEEP = 'pages-2';
+const SHELL = ['remote.html', 'style.css', 'app.webmanifest', 'cps.js', 'lib/cps.js', 'lib/i18n.js', 'lib/i18n-zh.js', 'img/app-192.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();

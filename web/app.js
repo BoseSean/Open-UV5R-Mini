@@ -9,7 +9,9 @@ import { remember } from './lib/buildcache.js';
 import { roomOfVersion, appBySwitch, appPicture, appText, modulesOfVersion } from './lib/appinfo.js';
 import { working } from './lib/working.js';
 import { flashRadio, WebSerialLink, APP_BAUD } from './lib/flasher.js';
+import { initI18n, isZh, t, tr, trCat, trApp, trFeatName, trFeatGroup, trFeatHelp, trFeatVal, onLangChange } from './lib/i18n.js';
 
+initI18n();
 const $ = id => document.getElementById(id);
 const BASE = new URL('.', import.meta.url).href;
 const state = { variant: null, stock: null, patch: null, bin: null, img: null, checks: null, building: false,
@@ -66,7 +68,9 @@ document.querySelectorAll('input[name=rkind]').forEach(r => r.addEventListener('
   if (nrf === (fw === '27' || fw === '26')) setVariant(nrf ? (fw === '26' ? 'nrfhw10' : 'nrf') : fw === '05' ? 'nrfb05' : 'nrfb');
   else {
     clearVariant();
-    msg($('variant-msg'), `V0.${fw} and ${nrf ? 'NRF' : 'NRFB'} don't go together. Check both on the radio before going on.`, 'bad');
+    msg($('variant-msg'), isZh()
+      ? `V0.${fw} 与 ${nrf ? 'NRF' : 'NRFB'} 不匹配。请先在对讲机上核对这两项再继续。`
+      : `V0.${fw} and ${nrf ? 'NRF' : 'NRFB'} don't go together. Check both on the radio before going on.`, 'bad');
   }
 }));
 const SWAP = 'ENABLE_SWAP_PTT';
@@ -80,10 +84,14 @@ function applyHw() {
     box.checked = hw === 'other';
     saveFeatures(); state.bin = null; state.img = null; state.checks = null; showChecks(); featureHints();
   }
-  msg($('hw-msg'), hw !== 'other' ? '' : 'Hardware V1.0 is experimental: we have no V1.0 radio to test on, so you flash at your own risk. '
-    + 'Keep a flash dump if you can. Update mode on these radios is PTT-B + =. '
-    + (box ? '' : 'This version cannot swap PTT-A and PTT-B; pick a newer one. ')
-    + (movedFrom ? 'The newest version is picked, because ' + movedFrom + ' cannot swap them.' : ''), 'warn');
+  msg($('hw-msg'), hw !== 'other' ? '' : isZh()
+    ? '硬件 V1.0 为实验性支持：我们没有 V1.0 实机可测试，刷写风险自负。如条件允许请保留闪存转储。这类机器的升级模式是 PTT-B + =。'
+      + (box ? '' : '此版本不支持交换 PTT-A 和 PTT-B，请选择更新的版本。')
+      + (movedFrom ? `已自动切换到最新版本，因为 ${movedFrom} 不支持交换这两个按键。` : '')
+    : 'Hardware V1.0 is experimental: we have no V1.0 radio to test on, so you flash at your own risk. '
+      + 'Keep a flash dump if you can. Update mode on these radios is PTT-B + =. '
+      + (box ? '' : 'This version cannot swap PTT-A and PTT-B; pick a newer one. ')
+      + (movedFrom ? 'The newest version is picked, because ' + movedFrom + ' cannot swap them.' : ''), 'warn');
 }
 // nothing of one kind may be left over for the other: files, build and ticks all start again
 function dropKind(v) {
@@ -100,33 +108,45 @@ function clearVariant() {
   $('nrfb-risk').hidden = true;
   showChecks(); refresh();
 }
-function setVariant(v) {
-  if (state.variant !== v) dropKind(v);
+function updateVariantTexts(extra = '') {
+  const v = state.variant;
+  if (!v) return;
   const k = kind();
-  msg($('variant-msg'), { nrf: 'NRF (V0.27): the kind our firmware runs on. Many people have flashed it successfully, but we cannot guarantee it will work perfectly the first time.',
+  const baseMsg = {
+    nrf: 'NRF (V0.27): the kind our firmware runs on. Many people have flashed it successfully, but we cannot guarantee it will work perfectly the first time.',
     nrfb: 'NRFB (V0.04): our firmware has been run on this kind by a few people. Only for a radio that shipped with V0.04: a V0.05 radio would not start. We cannot guarantee it will work perfectly the first time.',
     nrfb05: 'NRFB (V0.05): several people have flashed a V0.05 radio successfully, but some radios failed. We cannot guarantee it will work perfectly the first time.',
-    nrfhw10: 'NRF (V0.26, hardware V1.0): people report successful flashes of V0.26 radios, but we cannot guarantee it will work perfectly the first time.' }[v],
-    v === 'nrf' ? 'good' : 'warn');
+    nrfhw10: 'NRF (V0.26, hardware V1.0): people report successful flashes of V0.26 radios, but we cannot guarantee it will work perfectly the first time.',
+  }[v];
+  msg($('variant-msg'), t(baseMsg) + extra, v === 'nrf' && !extra ? 'good' : 'warn');
   const v10 = picked('hw') === 'other';   // a V1.0 radio gets its own words, not V1.7's
-  if (v10) msg($('variant-msg'), k.v026
+  if (v10) msg($('variant-msg'), t(k.v026
     ? 'V1.0 with V0.26: people report successful flashes, but we have not tried it ourselves and cannot guarantee it will work perfectly the first time. It uses the V0.26 file, and PTT-A and PTT-B are swapped. '
       + 'Going back to stock writes a V0.26 file we assembled from another radio\'s flash dump. If what you flash '
       + 'does not start, the cable may not bring the radio back: you would have to open it and use USB rescue mode.'
     : 'V1.0 with V0.27: others report that it flashes; we have not tried it. Swap PTT-A and PTT-B is ticked under Features: an owner '
       + 'reported that this puts the buttons right (issue 62). Going back to stock writes a V0.27 file made for V1.7, which is expected to leave '
-      + 'A and B reversed.', 'warn');
-  $('files').hidden = false;
-  $('nrfb-risk').hidden = k.label === 'NRF';
-  $('stock-text').textContent = `${k.v026 ? `A ${k.stockName} update file we assembled from a flash dump` : `Baofeng's ${k.stockName} update file`}` + (SOURCES[v].stock ? ' (an unofficial copy on MEGA).' : ' (your own copy: load it below).');
+      + 'A and B reversed.') + extra, 'warn');
+  $('stock-text').textContent = isZh()
+    ? `${k.v026 ? `我们由另一台机器闪存转储拼装的 ${k.stockName} 升级文件` : `宝锋原厂 ${k.stockName} 升级文件`}${SOURCES[v].stock ? '（MEGA 上的非官方副本）。' : '（请使用您自己的副本，在下方选择）。'}`
+    : `${k.v026 ? `A ${k.stockName} update file we assembled from a flash dump` : `Baofeng's ${k.stockName} update file`}` + (SOURCES[v].stock ? ' (an unofficial copy on MEGA).' : ' (your own copy: load it below).');
   $('n-stock').textContent = k.stockFile;
   $('n-patch').textContent = SOURCES[v].patch;
-  $('stock-sub').textContent = `back to ${k.v026 ? 'stock' : "Baofeng's"} ${k.stockName}`
-    + (picked('hw') !== 'other' ? '' : k.v026 ? ': assembled by us, untried' : ': the V1.7 file, A and B will likely be reversed');
+  $('stock-sub').textContent = isZh()
+    ? `恢复${k.v026 ? '原厂' : '宝锋原厂'} ${k.stockName}${picked('hw') !== 'other' ? '' : k.v026 ? '（由我们拼装，未实测）' : '（V1.7 文件，A/B 键预期相反）'}`
+    : `back to ${k.v026 ? 'stock' : "Baofeng's"} ${k.stockName}`
+      + (picked('hw') !== 'other' ? '' : k.v026 ? ': assembled by us, untried' : ': the V1.7 file, A and B will likely be reversed');
+}
+function setVariant(v) {
+  if (state.variant !== v) dropKind(v);
+  const k = kind();
+  updateVariantTexts();
+  $('files').hidden = false;
+  $('nrfb-risk').hidden = k.label === 'NRF';
   fetchBoth();
   if (version && !buildsKind(version)) {       // and back again for the other kind
     state.before = version.sha;
-    msg($('variant-msg'), $('variant-msg').textContent + ' The version you had can\'t be built for it, so the newest one is picked below.', 'warn');
+    updateVariantTexts(isZh() ? ' 您之前选中的版本不支持此机型，已在下方自动切换为最新版本。' : ' The version you had can\'t be built for it, so the newest one is picked below.');
     pickVersion(index.head);
   } else if (state.before && v === 'nrf') { pickVersion(state.before); state.before = null; }
   showChecks(); refresh();
@@ -139,17 +159,17 @@ async function fetchBoth() {
   const v = state.variant, still = () => state.variant === v;   // the other kind may be picked meanwhile
   $('b-fetch').disabled = true;
   const jobs = [];
-  if (!state.stock && !SOURCES[v].stock) msg($('m-stock'), `Load your own ${KINDS[v].stockFile} below.`, 'warn');
+  if (!state.stock && !SOURCES[v].stock) msg($('m-stock'), isZh() ? `请在下方选择您自己的 ${KINDS[v].stockFile}。` : `Load your own ${KINDS[v].stockFile} below.`, 'warn');
   else if (!state.stock) jobs.push((async () => {
-    msg($('m-stock'), 'Downloading from MEGA...');
+    msg($('m-stock'), t('Downloading from MEGA...'));
     try {
-      const b = await fetchStock(v, (g, t) => still() && msg($('m-stock'), `Downloading from MEGA... ${Math.floor(100 * g / (t || g))} %`));
+      const b = await fetchStock(v, (g, tot) => still() && msg($('m-stock'), tr(`Downloading from MEGA... ${Math.floor(100 * g / (tot || g))} %`)));
       if (still()) await setStock(b);
-    } catch (e) { if (still()) msg($('m-stock'), 'Could not fetch it: ' + e.message + '. Load the file by hand below.', 'bad'); }
+    } catch (e) { if (still()) msg($('m-stock'), tr('Could not fetch it: ' + e.message + '. Load the file by hand below.'), 'bad'); }
   })());
   if (!state.patch) jobs.push((async () => {
-    msg($('m-patch'), 'Downloading...');
-    try { const p = await fetchPatch(v, BASE); if (still()) setPatch(p); } catch (e) { if (still()) msg($('m-patch'), 'Could not fetch it: ' + e.message + '. Load the file by hand below.', 'bad'); }
+    msg($('m-patch'), t('Downloading...'));
+    try { const p = await fetchPatch(v, BASE); if (still()) setPatch(p); } catch (e) { if (still()) msg($('m-patch'), tr('Could not fetch it: ' + e.message + '. Load the file by hand below.'), 'bad'); }
   })());
   await Promise.all(jobs);
   $('b-fetch').disabled = false;
@@ -166,9 +186,9 @@ $('f-stock').addEventListener('change', async e => {
 async function setStock(b) {
   const s = await sha256(b);
   const k = kind(), o = Object.values(KINDS).find(x => x !== k && x.stockSha === s);
-  if (s === k.stockSha) { state.stock = b; msg($('m-stock'), `ok: ${k.stockFile} (SHA-256 matches)`, 'good'); }
-  else if (o) msg($('m-stock'), `This is the stock file for ${o.label} ${o.stockName} radios. You picked ${k.label} ${k.stockName}.`, 'bad');
-  else msg($('m-stock'), `Not ${k.stockFile} (SHA-256 ${s.slice(0, 16)}…). Use the unchanged stock file.`, 'bad');
+  if (s === k.stockSha) { state.stock = b; msg($('m-stock'), tr(`ok: ${k.stockFile} (SHA-256 matches)`), 'good'); }
+  else if (o) msg($('m-stock'), tr(`This is the stock file for ${o.label} ${o.stockName} radios. You picked ${k.label} ${k.stockName}.`), 'bad');
+  else msg($('m-stock'), tr(`Not ${k.stockFile} (SHA-256 ${s.slice(0, 16)}…). Use the unchanged stock file.`), 'bad');
 }
 
 $('f-patch').addEventListener('change', async e => {
@@ -185,9 +205,9 @@ function setPatch(p) {
     // V0.26 takes the V0.27 patch (lib/ufw.js applyPatch)
     if (p.stock?.['.ufw']?.sha256 !== (k.v026 ? KINDS.nrf : k).stockSha) throw new Error('this patch is not made from ' + k.stockFile);
     state.patch = p;
-    msg($("m-patch"), `ok: ${p.build?.name || p.version || "patch"} (adds the loader to ${k.base})`, "good");
+    msg($("m-patch"), tr(`ok: ${p.build?.name || p.version || "patch"} (adds the loader to ${k.base})`), "good");
   } catch (err) {
-    msg($('m-patch'), err.message, 'bad');
+    msg($('m-patch'), tr(err.message), 'bad');
   }
 }
 
@@ -203,29 +223,35 @@ function renderVersions(selected) {
     sel.append(g);
   };
   const bySha = Object.fromEntries(index.commits.map(c => [c.sha, c]));
-  group('Releases', index.releases.map(r => [r.sha, `${r.tag} · ${r.date}`]));
-  group('Branches', index.branches.map(b => index.commits.find(c => (c.tips || []).includes(b)))
+  group(t('Releases'), index.releases.map(r => [r.sha, `${r.tag} · ${r.date}`]));
+  group(t('Branches'), index.branches.map(b => index.commits.find(c => (c.tips || []).includes(b)))
     .filter(Boolean).map(c => [c.sha, `${c.tips.join(', ')} · ${short(c)} · ${c.date}`]));
-  group('Recent commits', index.commits.map(c => [c.sha, `${short(c)} · ${c.date} · ${trim(c.subject, 60)}`]));
-  if (selected && !bySha[selected]) group('From GitHub', [[selected, `${selected.slice(0, 7)} · ${version ? version.date + ' · ' + trim(version.subject, 60) : ''}`]]);
+  group(t('Recent commits'), index.commits.map(c => [c.sha, `${short(c)} · ${c.date} · ${trim(c.subject, 60)}`]));
+  if (selected && !bySha[selected]) group(t('From GitHub'), [[selected, `${selected.slice(0, 7)} · ${version ? version.date + ' · ' + trim(version.subject, 60) : ''}`]]);
   sel.value = selected || '';
 }
+function showVersionMsg() {
+  if (!version) return;
+  const v = version;
+  const rel = index.releases.find(r => r.sha === v.sha);
+  const tips = (index.commits.find(c => c.sha === v.sha)?.tips || []);
+  msg($('ver-msg'), [rel ? (isZh() ? '发布版 ' + rel.tag : 'Release ' + rel.tag) : tips.length ? (isZh() ? tips.join(', ') + ' 最新提交' : 'Newest on ' + tips.join(', ')) : (isZh() ? '提交' : 'Commit'),
+    v.sha.slice(0, 10), v.date, v.subject].filter(Boolean).join(' · ') +
+    (v.from === 'github' ? (isZh() ? '（来自 GitHub）' : ' (fetched from GitHub)') : '') +
+    ('src/module/map.h' in v.files ? (isZh() ? '。后续可在线增删应用，无需重新刷机。' : '. Apps can be changed later without flashing.') : '') +
+    (feats.length ? '' : (isZh() ? '。此版本无 features.mk，将按原样使用其 Makefile 编译。' : '. This version has no features.mk: it builds with its Makefile as it is.')), feats.length ? '' : 'warn');
+}
 async function pickVersion(ref) {
-  msg($('ver-msg'), 'Loading ' + ref.slice(0, 40) + '...');
-  $('st-ver').textContent = 'loading'; $('st-ver').className = 'v';
+  msg($('ver-msg'), tr('Loading ' + ref.slice(0, 40) + '...'));
+  $('st-ver').textContent = t('loading'); $('st-ver').className = 'v';
   try {
-    const v = await loadVersion(BASE, index, ref, s => msg($('ver-msg'), s));
+    const v = await loadVersion(BASE, index, ref, s => msg($('ver-msg'), tr(s)));
     version = v; feats = v.features;
     try { localStorage.setItem('uv5r-version', defaultSha(index) + ' ' + v.sha); } catch { /* private window */ }
     renderVersions(v.sha);
-    const rel = index.releases.find(r => r.sha === v.sha);
-    const tips = (index.commits.find(c => c.sha === v.sha)?.tips || []);
-    msg($('ver-msg'), [rel ? 'Release ' + rel.tag : tips.length ? 'Newest on ' + tips.join(', ') : 'Commit',
-      v.sha.slice(0, 10), v.date, v.subject].filter(Boolean).join(' · ') +
-      (v.from === 'github' ? ' (fetched from GitHub)' : '') + ('src/module/map.h' in v.files ? '. Apps can be changed later without flashing.' : '') +
-      (feats.length ? '' : '. This version has no features.mk: it builds with its Makefile as it is.'), feats.length ? '' : 'warn');
+    showVersionMsg();
   } catch (e) {
-    msg($('ver-msg'), e.message, 'bad');
+    msg($('ver-msg'), tr(e.message), 'bad');
     if (version) renderVersions(version.sha);
   }
   state.bin = null; state.img = null; state.checks = null;
@@ -262,8 +288,10 @@ const NAMES = {
   ENABLE_APP_BTINFO: 'BT info', ENABLE_APP_BTBEACON: 'BT beacon', ENABLE_APP_FINDHUB: 'Find Hub tracker', ENABLE_APP_TEXT: 'Text messages', ENABLE_APP_BTSERIAL: 'BT serial terminal',
   ENABLE_APP_BTCHIRP: 'CHIRP over Bluetooth',
   ENABLE_SWAP_PTT: 'Swap PTT-A and PTT-B', ENABLE_LCD_SPI: 'Fast screen and flash (SPI1 hardware)', ENABLE_KEYTEST: 'Key test', ENABLE_DEBUGGING: 'Debug output',
+  UI_LANG: 'Language',
 };
 const GROUPS = [
+  ['Language', ['UI_LANG']],
   ['Transmit', ['ENABLE_TX', 'ENABLE_REGIONS', 'REGION', 'ENABLE_TX_UNLOCK']],
   ['Programming and memory', ['ENABLE_CHIRP', 'ENABLE_SAVE', 'ENABLE_CHANNEL_NAMES16', 'ENABLE_SCREEN_TEST']],
   ['Receive', ['ENABLE_RX_PRIORITY', 'ENABLE_FAST_SCAN', 'ENABLE_CW_DECODE']],
@@ -300,17 +328,17 @@ function renderFeatures() {
   for (const [title, names] of groups) {
     const items = names.filter(n => byName[n]);
     if (!items.length) continue;
-    const g = el('div', 'group'); g.append(el('h3', null, title));
+    const g = el('div', 'group'); g.append(el('h3', null, trFeatGroup(title)));
     for (const n of items) {
       const f = byName[n];
       const v = n in saved ? saved[n] : pageDefault(f);
       const row = el('div', 'feat' + (f.values ? ' select' : '')); row.id = 'fd-' + n;
       const lab = el('label'); lab.htmlFor = 'ft-' + n;
-      lab.append(el('span', 'name', NAMES[n] || n), el('span', 'sw', n));
-      if (EXPERIMENTAL.has(n)) lab.append(el('span', 'exp', 'experimental'));
+      lab.append(el('span', 'name', trFeatName(n, NAMES[n] || n)), el('span', 'sw', n));
+      if (EXPERIMENTAL.has(n)) lab.append(el('span', 'exp', t('experimental')));
       if (f.values) {
         const sel = el('select'); sel.id = 'ft-' + n;
-        for (const [k, t] of Object.entries(f.values)) sel.add(new Option(t, k));
+        for (const [k, txt] of Object.entries(f.values)) sel.add(new Option(trFeatVal(n, k, txt), k));
         sel.value = String(v);
         const ctl = el('div', 'ctl'); ctl.append(lab, document.createTextNode(' '), sel);
         row.append(ctl);
@@ -319,7 +347,7 @@ function renderFeatures() {
         const ctl = el('div', 'ctl'); ctl.append(c);
         row.append(ctl, lab);
       }
-      const help = el('div', 'help', firstSentence(f.help)); help.title = f.help;
+      const help = el('div', 'help', trFeatHelp(n, firstSentence(f.help))); help.title = trFeatHelp(n, f.help);
       row.append(help, el('div', 'needs'));
       g.append(row);
     }
@@ -331,23 +359,25 @@ const isApp = f => /^ENABLE_APP_/.test(f.name) && f.name !== 'ENABLE_APP_FMTX' &
 function renderApps(saved, byName) {
   const box = $('app-picker'); box.textContent = '';
   const mods = version ? modulesOfVersion(version.files) : {};
-  const list = feats.filter(isApp).map(f => ({ f, a: appBySwitch(f.name) || { title: NAMES[f.name] || f.name, cat: 'Other', text: firstSentence(f.help), img: null } }));
+  const list = feats.filter(isApp).map(f => ({ f, a: trApp(appBySwitch(f.name) || { title: NAMES[f.name] || f.name, cat: 'Other', text: firstSentence(f.help), img: null }) }));
   for (const cat of ['Tools', 'Listen', 'Digital', 'Games', 'Bluetooth', 'Other']) {
     const rows = list.filter(x => x.a.cat === cat);
     if (!rows.length) continue;
-    box.append(el('h3', 'sub-h', cat));
+    box.append(el('h3', 'sub-h', trCat(cat)));
     const g = el('div', 'app-grid');
     for (const { f, a } of rows) {
       const c = el('article', 'app-card'), b = el('div', 'app-body'), head = el('div', 'app-head');
       c.id = 'fd-' + f.name;
       head.append(el('h3', null, a.title));
-      if (EXPERIMENTAL.has(f.name)) head.append(el('span', 'exp', 'experimental'));
+      if (EXPERIMENTAL.has(f.name)) head.append(el('span', 'exp', t('experimental')));
       const lab = el('label', 'add'), i = el('input');
       i.type = 'checkbox'; i.id = 'ft-' + f.name; i.checked = !!+(f.name in saved ? saved[f.name] : pageDefault(f));
-      lab.append(i, document.createTextNode('In this build'));
+      lab.append(i, document.createTextNode(t('In this build')));
       const acts = el('div', 'app-acts'); acts.append(lab);
       const m = mods[f.name];
-      b.append(head, ...(a.warn ? [cardText('app-warn', a.warn)] : []), cardText('app-text', a.text), el('p', 'app-meta', m ? `takes ${m.kb} KB` : a.builtin ? 'in the system' : ''), el('div', 'needs'), acts);
+      b.append(head, ...(a.warn ? [cardText('app-warn', a.warn)] : []), cardText('app-text', a.text),
+        el('p', 'app-meta', m ? (isZh() ? `占用 ${m.kb} KB` : `takes ${m.kb} KB`) : a.builtin ? t('in the system') : ''),
+        el('div', 'needs'), acts);
       c.append(appPicture(a), b);
       g.append(c);
     }
@@ -359,8 +389,9 @@ function appRoom() {
   const f = features(), mods = version ? modulesOfVersion(version.files) : {};
   const on = feats.filter(x => isApp(x) && f[x.name]);
   const n = on.reduce((t, x) => t + (mods[x.name]?.kb || 0), 0);
-  $('app-room').textContent = !Object.keys(mods).length ? `${on.length} apps picked. In this version apps can't be changed after flashing.`
-    : `${on.length} apps picked, ${n} of ${roomOfVersion(version.files)} KB of the main flash. More apps are on the Apps page: they go into the external flash later, without flashing again.`;
+  $('app-room').textContent = !Object.keys(mods).length
+    ? tr(`${on.length} apps picked. In this version apps can't be changed after flashing.`)
+    : tr(`${on.length} apps picked, ${n} of ${roomOfVersion(version.files)} KB of the main flash. More apps are on the Apps page: they go into the external flash later, without flashing again.`);
 }
 $('app-picker').addEventListener('change', e => {
   const sw = e.target.id.replace(/^ft-/, ''), a = appBySwitch(sw);
@@ -381,9 +412,11 @@ function changed() {
 function featureHints() {
   const f = features();
   for (const x of feats) {
-    const blocked = (DEPS[x.name] || []).filter(([dep, want]) => dep in f && f[dep] !== want).map(([dep]) => NAMES[dep] || dep);
+    const blocked = (DEPS[x.name] || []).filter(([dep, want]) => dep in f && f[dep] !== want).map(([dep]) => trFeatName(dep, NAMES[dep] || dep));
     const needs = document.querySelector('#fd-' + x.name + ' .needs');
-    if (needs) needs.textContent = blocked.length && f[x.name] ? 'Has no effect without ' + blocked.join(' and ') + '.' : '';
+    if (needs) needs.textContent = blocked.length && f[x.name]
+      ? (isZh() ? '需要同时启用：' + blocked.join('、') + '，否则此开关不生效。' : 'Has no effect without ' + blocked.join(' and ') + '.')
+      : '';
   }
   appRoom();
   $('make-cmd').textContent = (version ? `git checkout ${version.sha.slice(0, 7)} && ` : '') +
@@ -403,19 +436,19 @@ $('b-build').addEventListener('click', async () => {
   $('build-details').open = true;
   state.building = true; state.bin = null; state.img = null; showChecks(); refresh();
   try {
-    if (!version) throw new Error('no version loaded');
-    if (!state.variant) throw new Error('pick your radio in step 1 first: the two kinds get different builds');
+    if (!version) throw new Error(t('no version loaded'));
+    if (!state.variant) throw new Error(t('pick your radio in step 1 first: the two kinds get different builds'));
     const v = version, k = kind();
-    if (!buildsKind(v)) throw new Error('this version cannot be built for NRFB radios; pick a newer one');
+    if (!buildsKind(v)) throw new Error(t('this version cannot be built for NRFB radios; pick a newer one'));
     log(`Version ${v.sha.slice(0, 10)} (${v.date}): ${v.subject}`);
     const r = await buildFirmware(BASE, v, changed(), buildName(index, v, cfgCode(feats, features())), log, k.goal);
-    if (k !== kind()) throw new Error('the radio kind changed during the build; build again');
-    if (v !== version) throw new Error('the version changed during the build; build again');
+    if (k !== kind()) throw new Error(t('the radio kind changed during the build; build again'));
+    if (v !== version) throw new Error(t('the version changed during the build; build again'));
     state.bin = r.bin; state.build = r.build;
     remember(r.bin, changed(), v.sha);               // a later update then sends only what changed (remote.html)
     await combine(log);
   } catch (e) {
-    log('FAILED: ' + e.message);
+    log(tr('FAILED: ' + e.message));
   }
   state.building = false; refresh();
 });
@@ -432,33 +465,35 @@ async function combine(log = logTo($('build-log'))) {
       if (!state.bin) { showChecks(); return; }
       const { img, crcs, checks, slot } = await prepareImage(state.stock, state.patch, state.bin, state.variant);
       state.img = img; state.checks = checks; state.crcs = crcs; state.slot = slot; state.appCheck = state.bin;
-      log(`Combined with your stock file and loader: ${img.length} bytes, every CRC checked.`);
+      log(tr(`Combined with your stock file and loader: ${img.length} bytes, every CRC checked.`));
       msg($('src-msg'), '');
     } else if (state.source === 'stock') {
       const img = await applyPatch(state.patch, state.stock);
       state.img = img; state.crcs = ufwcheck(img); state.checks = await checkImage(img, state.stock, state.variant);
       state.build = `stock-${kind().base}-with-loader`;
-      srcLog(`Stock ${kind().stockName} with the update loader added: ${img.length} bytes. It puts Baofeng's firmware back; ` +
-        'your channels, settings and calibration stay as they are.');
+      srcLog(isZh()
+        ? `原厂 ${kind().stockName}（已加入升级引导器）：${img.length} 字节。将恢复宝锋原厂固件；信道、设置与校准保持不变。`
+        : `Stock ${kind().stockName} with the update loader added: ${img.length} bytes. It puts Baofeng's firmware back; ` +
+          'your channels, settings and calibration stay as they are.');
     } else if (state.own) {
       const b = state.own;
       if (/\.bin$/i.test(state.ownName)) {
         const { img, crcs, checks, slot } = await prepareImage(state.stock, state.patch, b, state.variant);
         state.img = img; state.checks = checks; state.crcs = crcs; state.slot = slot; state.appCheck = b;
         state.build = state.ownName.replace(/\.bin$/i, '');
-        srcLog(`${state.ownName}: ${b.length} bytes, combined with your stock file and loader.`);
+        srcLog(isZh() ? `${state.ownName}：${b.length} 字节，已与原厂文件和引导器合并。` : `${state.ownName}: ${b.length} bytes, combined with your stock file and loader.`);
       } else {
         state.crcs = ufwcheck(b); state.checks = await checkImage(b, state.stock, state.variant); state.img = b;
         state.build = state.ownName.replace(/\.ufw$/i, '');
-        srcLog(`${state.ownName}: ${b.length} bytes, checked against your stock file.`);
+        srcLog(isZh() ? `${state.ownName}：${b.length} 字节，已与原厂文件比对校验。` : `${state.ownName}: ${b.length} bytes, checked against your stock file.`);
       }
     } else {
-      msg($('src-msg'), 'Load your file above.');
+      msg($('src-msg'), t('Load your file above.'));
     }
   } catch (e) {
     state.img = null; state.checks = null;
-    srcLog('Not flashable: ' + e.message);
-    if (state.source !== 'build') msg($('src-msg'), 'Not flashable: ' + e.message, 'bad');
+    srcLog(tr('Not flashable: ' + e.message));
+    if (state.source !== 'build') msg($('src-msg'), tr('Not flashable: ' + e.message), 'bad');
   }
   showChecks();
 }
@@ -473,36 +508,40 @@ $('f-own').addEventListener('change', async e => {
   const f = e.target.files[0];
   if (f) {
     const b = new Uint8Array(await f.arrayBuffer());
-    if (!/\.(ufw|bin)$/i.test(f.name)) msg($('m-own'), 'Pick a .ufw or a .bin file.', 'bad');
-    else if (/\.bin$/i.test(f.name) && b.length > 0x80000) msg($('m-own'), 'Too big for a firmware.bin: is this a whole flash dump? Those are not flashed from here.', 'bad');
-    else { state.own = b; state.ownName = f.name; msg($('m-own'), `${f.name}: ${b.length.toLocaleString('en')} bytes`, 'good'); }
+    if (!/\.(ufw|bin)$/i.test(f.name)) msg($('m-own'), t('Pick a .ufw or a .bin file.'), 'bad');
+    else if (/\.bin$/i.test(f.name) && b.length > 0x80000) msg($('m-own'), t('Too big for a firmware.bin: is this a whole flash dump? Those are not flashed from here.'), 'bad');
+    else { state.own = b; state.ownName = f.name; msg($('m-own'), `${f.name}: ${b.length.toLocaleString('en')} ${isZh() ? '字节' : 'bytes'}`, 'good'); }
   }
   await combine(); refresh();
 });
 
 function showChecks() {
   $('checks').textContent = ''; $('src-checks').textContent = '';
-  const t = state.source === 'build' ? $('checks') : $('src-checks');
+  const t_ = state.source === 'build' ? $('checks') : $('src-checks');
   $('slot').hidden = !state.bin;
   if (state.bin) {
     const slot = state.slot, n = state.bin.length;
     $('slot-fill').style.width = slot ? (100 * n / slot).toFixed(1) + '%' : '0';
     $('slot-text').textContent = slot
-      ? `firmware.bin ${n.toLocaleString('en')} B of the ${slot.toLocaleString('en')} B app slot (${(100 * n / slot).toFixed(0)} %)`
-      : `firmware.bin ${n.toLocaleString('en')} B. Load your stock file to see how much of the app slot it fills.`;
+      ? (isZh()
+        ? `firmware.bin 占用应用槽 ${n.toLocaleString('en')} / ${slot.toLocaleString('en')} 字节（${(100 * n / slot).toFixed(0)}%）`
+        : `firmware.bin ${n.toLocaleString('en')} B of the ${slot.toLocaleString('en')} B app slot (${(100 * n / slot).toFixed(0)} %)`)
+      : (isZh()
+        ? `firmware.bin 共 ${n.toLocaleString('en')} 字节。加载原厂文件后可查看应用槽占用比例。`
+        : `firmware.bin ${n.toLocaleString('en')} B. Load your stock file to see how much of the app slot it fills.`);
   }
   if (!state.checks) { $('rescue').hidden = true; return; }
   const rows = [...state.crcs.res.map(([w, ok]) => [w, ok, '']), ...state.checks];
   for (const [what, ok, detail] of rows) {
     const li = el('li');
-    li.append(el('span', 'r ' + (ok ? 'ok' : 'bad'), ok ? 'OK' : 'FAIL'));
-    const d = el('span', null, what);
-    if (detail) d.append(el('span', 'd', ' · ' + detail));
+    li.append(el('span', 'r ' + (ok ? 'ok' : 'bad'), ok ? t('OK') : t('FAIL')));
+    const d = el('span', null, tr(what));
+    if (detail) d.append(el('span', 'd', ' · ' + tr(detail)));
     li.append(d);
-    t.append(li);
+    t_.append(li);
   }
   $('rescue').hidden = !needsRescueWarning(state.checks);
-  $('rescue-text').textContent = RESCUE_WARNING;
+  $('rescue-text').textContent = tr(RESCUE_WARNING);
 }
 
 const suffix = () => (kind()?.goal === 'nrfb' ? '-nrfb' : '');
@@ -526,9 +565,9 @@ $('b-flash').addEventListener('click', async () => {
   const log = logTo($('flash-log'));
   $('flash-log').textContent = '';
   state.trace = []; state.cancel = false; state.flashing = true; refresh();
-  working.begin('Flashing the radio', 'Starting. Keep the radio connected and switched on.');
-  const log0 = log, show = t => { log0(t); working.line(t); };
-  let link, last = ['Stopped.', 'bad'];
+  working.begin(t('Flashing the radio'), t('Starting. Keep the radio connected and switched on.'));
+  const log0 = log, show = line => { const s = tr(line); log0(s); working.line(s); };
+  let link, last = [t('Stopped.'), 'bad'];
   try {
     const port = await navigator.serial.requestPort();
     link = new WebSerialLink(port);
@@ -538,12 +577,14 @@ $('b-flash').addEventListener('click', async () => {
       trace: l => state.trace.push(l),
       updateKey: document.querySelector('input[name=hw]:checked')?.value === 'other' ? 'PTT-B' : 'PTT-A',
     });
-    log((ok ? 'OK: ' : 'NOT DONE: ') + text);
-    last = [(ok ? 'OK: ' : 'NOT DONE: ') + text, ok ? 'good' : 'bad'];
+    const out = tr((ok ? 'OK: ' : 'NOT DONE: ') + text);
+    log(out);
+    last = [out, ok ? 'good' : 'bad'];
   } catch (e) {
-    log('Stopped: ' + e.message);
-    last = ['Stopped: ' + e.message, 'bad'];
-    if (/open/i.test(e.message)) log('Another program probably has the cable port open (CHIRP, a serial monitor, another flasher, or this page in a second tab). Close it and press Flash again.');
+    const out = tr('Stopped: ' + e.message);
+    log(out);
+    last = [out, 'bad'];
+    if (/open/i.test(e.message)) log(t('Another program probably has the cable port open (CHIRP, a serial monitor, another flasher, or this page in a second tab). Close it and press Flash again.'));
   }
   if (link) await link.close();
   working.end(...last);
@@ -555,7 +596,7 @@ $('b-dl-trace').addEventListener('click', () => download(state.trace.join('\n') 
 // --- 5. radio tools: the power-on picture (lib/radio.js, program.c "P"/"Q")
 let pic = null;
 async function withProgLink(job) {
-  if (!('serial' in navigator)) throw new Error('This browser has no Web Serial (use Chrome or Edge on a computer).');
+  if (!('serial' in navigator)) throw new Error(t('This browser has no Web Serial (use Chrome or Edge on a computer).'));
   const port = await navigator.serial.requestPort();
   const link = new WebSerialLink(port);
   await link.open(PROG_BAUD);
@@ -567,34 +608,35 @@ async function showPic() {
   if (pic) drawRgb565($('pic'), pic);
   $('b-pic-up').disabled = !pic; $('b-pic-dl').disabled = !pic;
 }
-$('f-pic').addEventListener('change', () => showPic().catch(e => msg($('pic-msg'), 'Not a picture: ' + e.message, 'bad')));
+$('f-pic').addEventListener('change', () => showPic().catch(e => msg($('pic-msg'), tr('Not a picture: ' + e.message), 'bad')));
 $('pic-fit').addEventListener('change', () => showPic().catch(() => {}));
 async function picJob(what, job, writing = false) {
   for (const b of ['b-pic-up', 'b-pic-read', 'b-pic-off']) $(b).disabled = true;
-  msg($('pic-msg'), what + '...');
-  if (writing) working.begin(/picture/.test(what) ? what : what + ' the picture', 'The radio is receiving it.');
+  const label = t(what);
+  msg($('pic-msg'), label + '...');
+  if (writing) working.begin(label, t('The radio is receiving it.'));
   try { await withProgLink(job); if (writing) working.end($('pic-msg').textContent, 'good'); }
-  catch (e) { msg($('pic-msg'), e.message, 'bad'); if (writing) working.end('Not done: ' + e.message, 'bad'); }
+  catch (e) { msg($('pic-msg'), tr(e.message), 'bad'); if (writing) working.end(tr('Not done: ' + e.message), 'bad'); }
   $('b-pic-up').disabled = !pic; $('b-pic-read').disabled = false; $('b-pic-off').disabled = false;
 }
 const picProgress = p => { $('pic-progress').value = p; working.progress(p, 1); };
 $('b-pic-up').addEventListener('click', () => picJob('Uploading', async link => {
   await writePicture(link, pic, { progress: picProgress });
-  msg($('pic-msg'), 'Done and read back. Switch the radio off and on to see it.', 'good');
+  msg($('pic-msg'), t('Done and read back. Switch the radio off and on to see it.'), 'good');
 }, true));
 $('b-pic-off').addEventListener('click', () => picJob('Removing the picture', async link => {
-  if (!confirm('Remove the power-on picture from the radio? Its own boot picture is gone after this unless you have a copy (Read from radio first).')) {
-    msg($('pic-msg'), 'Nothing removed.');
+  if (!confirm(t('Remove the power-on picture from the radio? Its own boot picture is gone after this unless you have a copy (Read from radio first).'))) {
+    msg($('pic-msg'), t('Nothing removed.'));
     return;
   }
   await writePicture(link, BLANK_PICTURE(), { progress: picProgress });
-  msg($('pic-msg'), 'Removed: the radio starts straight on its main screen.', 'good');
+  msg($('pic-msg'), t('Removed: the radio starts straight on its main screen.'), 'good');
 }, true));
 $('b-pic-read').addEventListener('click', () => picJob('Reading', async link => {
   pic = await readPicture(link, { progress: picProgress });
   drawRgb565($('pic'), pic);
   $('b-pic-dl').disabled = false; $('b-pic-up').disabled = false;
-  msg($('pic-msg'), pic.every(x => x === 0xFF) ? 'The radio has no picture.' : 'Read the picture from the radio.', 'good');
+  msg($('pic-msg'), pic.every(x => x === 0xFF) ? t('The radio has no picture.') : t('Read the picture from the radio.'), 'good');
 }));
 $('b-pic-dl').addEventListener('click', () => download(pic, 'power-on-picture-128x128-rgb565.bin'));
 
@@ -610,10 +652,10 @@ function refresh() {
   $('b-cancel').disabled = !state.flashing;
   $('b-dl-trace').disabled = !state.trace.length;
   const s = $('serial-msg');
-  if (!('serial' in navigator)) msg(s, 'This browser has no Web Serial: flashing needs Chrome or Edge on a desktop computer. You can still build and download the .ufw.', 'bad');
-  else if (!state.img) msg(s, state.source === 'build' ? 'Flash unlocks once there is a build combined with your stock files (steps 1 and 3).'
-    : 'Flash unlocks once your stock files (step 1) and the file to flash are loaded and pass every check.');
-  else if (!state.checks.every(c => c[1])) msg(s, 'A check failed: this image will not be flashed.', 'bad');
+  if (!('serial' in navigator)) msg(s, t('This browser has no Web Serial: flashing needs Chrome or Edge on a desktop computer. You can still build and download the .ufw.'), 'bad');
+  else if (!state.img) msg(s, t(state.source === 'build' ? 'Flash unlocks once there is a build combined with your stock files (steps 1 and 3).'
+    : 'Flash unlocks once your stock files (step 1) and the file to flash are loaded and pass every check.'));
+  else if (!state.checks.every(c => c[1])) msg(s, t('A check failed: this image will not be flashed.'), 'bad');
   else msg(s, '');
   status();
 }
@@ -621,19 +663,29 @@ function refresh() {
 // the strip at the top: where each step stands
 function status() {
   const set = (id, text, kind = '') => { $(id).textContent = text; $(id).className = 'v ' + kind; };
-  set('st-radio', state.variant ? `${kind().label} ${kind().stockName}` : 'not chosen', state.variant ? 'ok' : '');
-  set('st-stock', state.stock ? kind().stockName + ', checked' : 'not loaded', state.stock ? 'ok' : '');
-  set('st-patch', state.patch ? kind().loaderText : 'not loaded', state.patch ? 'ok' : '');
+  set('st-radio', state.variant ? `${kind().label} ${kind().stockName}` : t('not chosen'), state.variant ? 'ok' : '');
+  set('st-stock', state.stock ? tr(kind().stockName + ', checked') : t('not loaded'), state.stock ? 'ok' : '');
+  set('st-patch', state.patch ? kind().loaderText : t('not loaded'), state.patch ? 'ok' : '');
   const rel = version && index.releases.find(r => r.sha === version.sha);
-  set('st-ver', version ? (rel ? rel.tag : version.sha.slice(0, 7)) : 'none', version ? 'ok' : 'bad');
-  set('st-fw', state.building ? 'building...' : state.bin ? state.bin.length.toLocaleString('en') + ' B' : 'not built',
+  set('st-ver', version ? (rel ? rel.tag : version.sha.slice(0, 7)) : t('none'), version ? 'ok' : 'bad');
+  set('st-fw', state.building ? t('building...') : state.bin ? state.bin.length.toLocaleString('en') + ' B' : t('not built'),
     state.bin ? 'ok' : '');
   if (!state.checks) set('st-checks', '–');
   else {
     const all = [...state.crcs.res, ...state.checks], bad = all.filter(c => !c[1]).length;
-    set('st-checks', bad ? bad + ' failed' : all.length + ' passed', bad ? 'bad' : 'ok');
+    set('st-checks', tr(bad ? bad + ' failed' : all.length + ' passed'), bad ? 'bad' : 'ok');
   }
 }
+
+onLangChange(() => {
+  if (picked('hw')) applyHw();
+  if (state.variant) updateVariantTexts();
+  if (index) renderVersions(version?.sha);
+  if (version) showVersionMsg();
+  if (feats.length) renderFeatures();
+  showChecks();
+  refresh();
+});
 
 (async () => {
   meta = await fetch(BASE + 'meta.json').then(r => r.json());
